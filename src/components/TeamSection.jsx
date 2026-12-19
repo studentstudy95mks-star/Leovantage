@@ -16,9 +16,10 @@ export default function TeamSection({ navigate }) {
             <h2 className="headline-section">MEET OUR FOUNDERS.</h2>
           </div>
           <a
-            href="#/team"
+            href="/team"
             className="btn-pill-dark"
             onClick={(e) => {
+              if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
               e.preventDefault();
               navigate('team');
             }}
@@ -57,7 +58,7 @@ export default function TeamSection({ navigate }) {
                 <div className="founder-photo-clip-wrap">
                   <img
                     src={founder.image}
-                    alt={founder.name}
+                    alt={`${founder.name} — ${founder.role} at LeoVantage Web Studio`}
                     className="founder-card-photo"
                     loading="lazy"
                     decoding="async"

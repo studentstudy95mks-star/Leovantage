@@ -3,6 +3,31 @@ import { FOUNDERS, CORE_TEAM, VALUES } from '../data/team';
 import { useScrollReveal } from '../utils/motion';
 import FounderDetailModal from '../components/FounderDetailModal';
 
+function renderValueIcon(idx) {
+  if (idx === 0) {
+    return (
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <polygon points="12 2 2 7 12 12 22 7 12 2" />
+        <polyline points="2 17 12 22 22 17" />
+        <polyline points="2 12 12 17 22 12" />
+      </svg>
+    );
+  }
+  if (idx === 1) {
+    return (
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+        <polyline points="9 12 11 14 15 10" />
+      </svg>
+    );
+  }
+  return (
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+    </svg>
+  );
+}
+
 export default function TeamView({ navigate }) {
   const { ref: foundersRef, isRevealed: foundersRevealed } = useScrollReveal();
   const { ref: specialistsRef, isRevealed: specialistsRevealed } = useScrollReveal();
@@ -58,7 +83,7 @@ export default function TeamView({ navigate }) {
                 <div className="founder-photo-clip-wrap">
                   <img
                     src={founder.image}
-                    alt={founder.name}
+                    alt={`${founder.name} — ${founder.role} at LeoVantage Web Studio`}
                     className="founder-card-photo"
                     loading="lazy"
                     decoding="async"
@@ -100,8 +125,18 @@ export default function TeamView({ navigate }) {
               style={{ '--card-idx': idx }}
               tabIndex={0}
             >
-              <div className="team-avatar-box">
-                {member.initials}
+              <div className={`team-avatar-box ${member.image ? 'has-photo' : ''}`}>
+                {member.image ? (
+                  <img
+                    src={member.image}
+                    alt={member.name}
+                    className="team-avatar-img"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                ) : (
+                  member.initials
+                )}
               </div>
               <h3 className="team-name">{member.name}</h3>
               <div className="team-role">{member.role}</div>
@@ -119,19 +154,24 @@ export default function TeamView({ navigate }) {
 
         {/* Values / Culture Block */}
         <div className="team-values-block">
-          <div style={{ textAlign: 'center', maxWidth: '700px', margin: '0 auto 50px auto' }}>
-            <div className="sub-title light">OUR VALUES</div>
-            <h2 className="headline-section light">WHAT WE STAND FOR.</h2>
+          <div className="team-values-header">
+            <div className="sub-title">OUR VALUES</div>
+            <h2 className="headline-section">WHAT WE STAND FOR.</h2>
+            <p className="team-values-subtitle">
+              Practical principles that guide every design decision, line of code, and client conversation.
+            </p>
           </div>
-          <div className="pricing-table-grid" style={{ marginTop: 0 }}>
-            {VALUES.map((val) => (
-              <div key={val.title}>
-                <h3 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.25rem', color: 'var(--brand-lime)', marginBottom: '10px' }}>
-                  {val.title}
-                </h3>
-                <p style={{ color: 'var(--text-light-secondary)', fontSize: '0.92rem', lineHeight: 1.6 }}>
-                  {val.desc}
-                </p>
+          <div className="team-values-grid">
+            {VALUES.map((val, idx) => (
+              <div key={val.title} className="team-value-card">
+                <div className="team-value-card-top">
+                  <div className="team-value-icon-box" aria-hidden="true">
+                    {renderValueIcon(idx % 3)}
+                  </div>
+                  <span className="team-value-num">0{idx + 1}</span>
+                </div>
+                <h3 className="team-value-title">{val.title}</h3>
+                <p className="team-value-desc">{val.desc}</p>
               </div>
             ))}
           </div>
@@ -139,15 +179,16 @@ export default function TeamView({ navigate }) {
 
         {/* Careers Teaser */}
         <div className="team-careers-block">
-          <h3 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.4rem', color: 'var(--text-dark)', marginBottom: '10px' }}>
+          <div className="team-careers-badge">CAREERS</div>
+          <h3 className="team-careers-title">
             Interested in working with us?
           </h3>
-          <p style={{ color: 'var(--text-dark-secondary)', fontSize: '0.95rem', marginBottom: '24px' }}>
+          <p className="team-careers-desc">
             We're always looking for talented frontend engineers and thoughtful UI designers.
           </p>
           <a
-            href="mailto:careers@leovantage.com"
-            className="btn-pill-dark"
+            href="mailto:info@leovantagewebstudio.com?subject=Career%20Inquiry%20%E2%80%94%20LeoVantage%20Web%20Studio"
+            className="btn-careers-light"
           >
             <span>VIEW CAREER OPPORTUNITIES</span>
             <span className="btn-arrow">↗</span>

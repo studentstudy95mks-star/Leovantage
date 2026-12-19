@@ -86,9 +86,10 @@ export default function ProcessTimeline({ navigate }) {
               Every project follows a clear, step-by-step plan from discovery to launch. You always know what is being built, what comes next, and when it will be ready.
             </p>
             <a
-              href="#/process"
+              href="/process"
               className="btn-pill-mint"
               onClick={(e) => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
                 e.preventDefault();
                 navigate('process');
               }}

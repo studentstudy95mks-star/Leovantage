@@ -28,9 +28,10 @@ export default function FeaturedProjects({ navigate }) {
             <h2 className="headline-section">RECENT PROJECTS.</h2>
           </div>
           <a
-            href="#/work"
+            href="/work"
             className="btn-pill-dark"
             onClick={(e) => {
+              if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
               e.preventDefault();
               navigate('work');
             }}
@@ -61,9 +62,10 @@ export default function FeaturedProjects({ navigate }) {
                 </div>
                 <div>
                   <a
-                    href={`#/work/${project.id}`}
+                    href={`/work/${project.id}`}
                     className="btn-pill-dark"
                     onClick={(e) => {
+                      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
                       e.preventDefault();
                       navigate(`work/${project.id}`);
                     }}

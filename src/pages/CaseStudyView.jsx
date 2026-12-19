@@ -2,19 +2,25 @@ import React, { useState, useEffect } from 'react';
 import { PROJECTS } from '../data/projects';
 import { getProjectBySlug } from '../services/publicContentService';
 import { useScrollReveal } from '../utils/motion';
+import { applyRouteSeo } from '../utils/seo';
 
 export default function CaseStudyView({ slug, navigate }) {
-  const [project, setProject] = useState(() => PROJECTS.find((p) => p.id === slug) || PROJECTS[0]);
+  const fallbackProject = PROJECTS.find((p) => p.id === slug) || PROJECTS[0];
+  const [loadedProject, setLoadedProject] = useState(null);
+  const project = loadedProject?.id === slug ? loadedProject : fallbackProject;
 
   useEffect(() => {
     let isMounted = true;
+    applyRouteSeo(`work/${slug}`, fallbackProject);
+
     getProjectBySlug(slug).then((proj) => {
       if (isMounted && proj) {
-        setProject(proj);
+        setLoadedProject(proj);
+        applyRouteSeo(`work/${slug}`, proj);
       }
     });
     return () => { isMounted = false; };
-  }, [slug]);
+  }, [slug, fallbackProject]);
 
   const { ref: contentRef, isRevealed } = useScrollReveal();
 
@@ -23,10 +29,11 @@ export default function CaseStudyView({ slug, navigate }) {
       <div className="case-study-hero" id="caseStudyHero">
         <div className="container">
           <a
-            href="#/work"
+            href="/work"
             className="btn-link-subtle"
             style={{ marginBottom: '24px' }}
             onClick={(e) => {
+              if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
               e.preventDefault();
               navigate('work');
             }}
@@ -180,9 +187,10 @@ export default function CaseStudyView({ slug, navigate }) {
           {/* Navigation Controls */}
           <div className="cs-bottom-nav">
             <a
-              href="#/work"
+              href="/work"
               className="btn-pill-dark"
               onClick={(e) => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
                 e.preventDefault();
                 navigate('work');
               }}
@@ -190,9 +198,10 @@ export default function CaseStudyView({ slug, navigate }) {
               ← ALL PROJECTS
             </a>
             <a
-              href="#/contact"
+              href="/contact"
               className="btn-pill-mint"
               onClick={(e) => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
                 e.preventDefault();
                 navigate('contact');
               }}

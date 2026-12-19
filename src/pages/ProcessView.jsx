@@ -212,9 +212,10 @@ export default function ProcessView({ navigate }) {
         {/* Bottom CTA Bar */}
         <div style={{ textAlign: 'center', marginTop: '70px' }}>
           <a
-            href="#/contact"
+            href="/contact"
             className="btn-pill-dark"
             onClick={(e) => {
+              if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
               e.preventDefault();
               navigate('contact');
             }}

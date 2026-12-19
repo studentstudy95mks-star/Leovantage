@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import Preloader from './components/Preloader';
 import CustomCursor from './components/CustomCursor';
 import Navbar from './components/Navbar';
@@ -15,39 +15,87 @@ import AboutView from './pages/AboutView';
 import ContactView from './pages/ContactView';
 import { PrivacyView, TermsView } from './pages/LegalView';
 
+import { routeToPath } from './data/seo';
+import { applyRouteSeo, trackPageView } from './utils/seo';
+
+const ROUTE_ALIASES = {
+  '': 'home',
+  'index.html': 'home',
+  'home': 'home',
+  'leovantage-privacy-policy.html': 'privacy',
+  'leovantage-privacy-policy': 'privacy',
+  'privacy-policy': 'privacy',
+  'leovantage-terms-and-conditions.html': 'terms',
+  'leovantage-terms-and-conditions': 'terms',
+  'terms-and-conditions': 'terms',
+  'terms-of-service': 'terms'
+};
+
+function parseRouteFromLocation() {
+  const hash = window.location.hash || '';
+  if (hash.startsWith('#/')) {
+    const rawHashRoute = hash.slice(2).replace(/^\/+|\/+$/g, '');
+    const normalized = ROUTE_ALIASES[rawHashRoute.toLowerCase()] || rawHashRoute || 'home';
+    return { route: normalized, shouldNormalizeUrl: true };
+  }
+
+  const rawPath = window.location.pathname.replace(/^\/+|\/+$/g, '');
+  const alias = ROUTE_ALIASES[rawPath.toLowerCase()];
+  if (alias !== undefined) {
+    const shouldNormalizeUrl = rawPath !== '' && rawPath !== alias;
+    return { route: alias, shouldNormalizeUrl };
+  }
+
+  return { route: rawPath || 'home', shouldNormalizeUrl: false };
+}
+
 export default function App() {
-  const [currentRoute, setCurrentRoute] = useState(() => {
-    const hash = window.location.hash.replace('#/', '');
-    return hash || 'home';
-  });
+  const [currentRoute, setCurrentRoute] = useState(() => parseRouteFromLocation().route);
 
   useEffect(() => {
-    const handleHashChange = () => {
-      const hash = window.location.hash.replace('#/', '') || 'home';
-      setCurrentRoute(hash);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-
-      // Update document title
-      let title = 'LeoVantage Web Studio | PLAN. BUILD. LAUNCH.';
-      if (hash.startsWith('work/')) {
-        const slug = hash.replace('work/', '');
-        title = `${slug.toUpperCase()} | Case Study | LeoVantage`;
-      } else if (hash !== 'home') {
-        const formatted = hash.charAt(0).toUpperCase() + hash.slice(1);
-        title = `${formatted} | LeoVantage Web Studio`;
+    const { route, shouldNormalizeUrl } = parseRouteFromLocation();
+    if (shouldNormalizeUrl) {
+      const targetPath = routeToPath(route);
+      if (window.location.pathname !== targetPath || window.location.hash) {
+        window.history.replaceState({}, '', targetPath);
       }
-      document.title = title;
+    }
+
+    const handleLocationChange = () => {
+      const parsed = parseRouteFromLocation();
+      if (parsed.shouldNormalizeUrl) {
+        const targetPath = routeToPath(parsed.route);
+        if (window.location.pathname !== targetPath || window.location.hash) {
+          window.history.replaceState({}, '', targetPath);
+        }
+      }
+      setCurrentRoute(parsed.route);
     };
 
-    window.addEventListener('hashchange', handleHashChange);
-    handleHashChange();
-
-    return () => window.removeEventListener('hashchange', handleHashChange);
+    window.addEventListener('popstate', handleLocationChange);
+    window.addEventListener('hashchange', handleLocationChange);
+    return () => {
+      window.removeEventListener('popstate', handleLocationChange);
+      window.removeEventListener('hashchange', handleLocationChange);
+    };
   }, []);
 
-  const navigate = (route) => {
-    window.location.hash = `#/${route}`;
-  };
+  useEffect(() => {
+    const seo = applyRouteSeo(currentRoute);
+    trackPageView(currentRoute, seo.title);
+  }, [currentRoute]);
+
+  const navigate = useCallback((route) => {
+    const cleaned = String(route || 'home').replace(/^#?\/+|\/+$/g, '') || 'home';
+    const normalized = ROUTE_ALIASES[cleaned.toLowerCase()] || cleaned;
+    const nextPath = routeToPath(normalized);
+
+    if (window.location.pathname !== nextPath || window.location.hash) {
+      window.history.pushState({}, '', nextPath);
+    }
+    setCurrentRoute(normalized);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
 
   const renderCurrentPage = () => {
     if (currentRoute === 'home') return <HomeView navigate={navigate} />;
@@ -62,13 +110,16 @@ export default function App() {
     if (currentRoute === 'reviews') return <ReviewsView navigate={navigate} />;
     if (currentRoute === 'about') return <AboutView navigate={navigate} />;
     if (currentRoute === 'contact') return <ContactView navigate={navigate} />;
-    if (currentRoute === 'privacy') return <PrivacyView />;
-    if (currentRoute === 'terms') return <TermsView />;
+    if (currentRoute === 'privacy') return <PrivacyView navigate={navigate} />;
+    if (currentRoute === 'terms') return <TermsView navigate={navigate} />;
     return <HomeView navigate={navigate} />;
   };
 
   return (
     <>
+      <a href="#appPages" className="skip-to-content">
+        Skip to main content
+      </a>
       <Preloader />
       <CustomCursor />
       <Navbar currentRoute={currentRoute} navigate={navigate} />

@@ -80,34 +80,38 @@ export const FOUNDERS = [
 
 export const CORE_TEAM = [
   {
-    id: 'aarav',
-    name: 'Aarav Kapoor',
+    id: 'anmol',
+    name: 'Anmol Shrivastava',
     role: 'Senior UI/UX Designer',
-    initials: 'AK',
-    bio: 'Focuses on user research, clear component layouts, and accessible design systems in Figma.',
-    skills: ['Figma', 'Prototyping', 'WCAG AA', 'Design Tokens']
+    initials: 'AS',
+    image: 'https://res.cloudinary.com/hmot4fv1/image/upload/v1797662849/Anmol_Shrivastav.jpg',
+    bio: 'Focuses on user research, clear component layouts, and accessible design systems in Stitch.',
+    skills: ['Stitch', 'Prototyping', 'WCAG AA', 'Design Tokens']
   },
   {
-    id: 'pooja',
-    name: 'Pooja Sharma',
+    id: 'tushar',
+    name: 'Tushar Patel',
     role: 'Frontend Motion Engineer',
-    initials: 'PS',
+    initials: 'TP',
+    image: 'https://res.cloudinary.com/hmot4fv1/image/upload/v1797663277/Tushar_Patel.png',
     bio: 'Specializes in modern React frontends, responsive animations, and fast web performance.',
     skills: ['React', 'CSS 3D', 'Three.js / WebGL', 'Performance']
   },
   {
-    id: 'varun',
-    name: 'Varun Rao',
+    id: 'dushyant',
+    name: 'Dushyant',
     role: 'Mobile Architect (Expo)',
-    initials: 'VR',
+    initials: 'D',
+    image: 'https://res.cloudinary.com/hmot4fv1/image/upload/v1797664103/Dushyant.jpg',
     bio: 'Builds cross-platform mobile apps with React Native, emphasizing offline reliability and clean navigation.',
     skills: ['React Native', 'Expo', 'Mobile Security', 'Offline First']
   },
   {
-    id: 'tanvi',
-    name: 'Tanvi Nair',
+    id: 'manish',
+    name: 'Manish',
     role: 'SEO & Growth Analyst',
-    initials: 'TN',
+    initials: 'M',
+    image: 'https://res.cloudinary.com/hmot4fv1/image/upload/v1797668688/Manish.png',
     bio: 'Focuses on technical SEO, semantic HTML structure, and conversion-friendly page layouts.',
     skills: ['Technical SEO', 'Schema Markup', 'Analytics', 'Conversion Rate']
   }

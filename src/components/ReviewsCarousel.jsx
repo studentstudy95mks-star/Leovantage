@@ -19,9 +19,10 @@ export default function ReviewsCarousel({ navigate }) {
             <h2 className="headline-section">WHAT CLIENTS SAY.</h2>
           </div>
           <a
-            href="#/reviews"
+            href="/reviews"
             className="btn-pill-dark"
             onClick={(e) => {
+              if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
               e.preventDefault();
               navigate('reviews');
             }}

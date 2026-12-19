@@ -1,6 +1,8 @@
 {
   "name": "LeoVantage Web Studio",
   "short_name": "LeoVantage",
+  "description": "AI-powered web development, custom web applications, mobile apps, and UI/UX design agency.",
+  "start_url": "/",
   "icons": [
     {
       "src": "/android-chrome-192x192.png",

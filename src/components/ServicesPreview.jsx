@@ -63,9 +63,10 @@ export default function ServicesPreview({ navigate }) {
             <h2 className="headline-section">SERVICES WE PROVIDE</h2>
           </div>
           <a
-            href="#/services"
+            href="/services"
             className="btn-pill-dark"
             onClick={(e) => {
+              if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
               e.preventDefault();
               navigate('services');
             }}
@@ -93,9 +94,10 @@ export default function ServicesPreview({ navigate }) {
               <div className="service-card-footer">
                 <span className="service-timeline-tag">{service.timeline}</span>
                 <a
-                  href="#/services"
+                  href="/services"
                   className="service-arrow-link"
                   onClick={(e) => {
+                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
                     e.preventDefault();
                     navigate('services');
                   }}

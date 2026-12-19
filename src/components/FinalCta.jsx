@@ -15,9 +15,10 @@ export default function FinalCta({ navigate }) {
           </p>
           <div style={{ display: 'flex', gap: '16px', justifyContent: 'center', flexWrap: 'wrap' }}>
             <a
-              href="#/contact"
+              href="/contact"
               className="btn-pill-mint"
               onClick={(e) => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
                 e.preventDefault();
                 navigate('contact');
               }}
@@ -26,9 +27,10 @@ export default function FinalCta({ navigate }) {
               <span className="btn-arrow">↗</span>
             </a>
             <a
-              href="#/work"
+              href="/work"
               className="btn-pill-outline"
               onClick={(e) => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
                 e.preventDefault();
                 navigate('work');
               }}

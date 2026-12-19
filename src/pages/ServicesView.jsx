@@ -105,10 +105,11 @@ export default function ServicesView({ navigate }) {
               <div className="service-card-footer">
                 <span className="service-timeline-tag">{service.timeline}</span>
                 <a
-                  href="#/contact"
+                  href="/contact"
                   className="btn-pill-dark"
                   style={{ padding: '8px 18px', fontSize: '0.72rem' }}
                   onClick={(e) => {
+                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
                     e.preventDefault();
                     navigate('contact');
                   }}
@@ -156,10 +157,11 @@ export default function ServicesView({ navigate }) {
                 ))}
               </ul>
               <a
-                href="#/contact"
+                href="/contact"
                 className={pkg.btnClass}
                 style={{ justifyContent: 'center' }}
                 onClick={(e) => {
+                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
                   e.preventDefault();
                   navigate('contact');
                 }}

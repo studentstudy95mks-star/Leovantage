@@ -336,9 +336,10 @@ export default function Hero({ navigate }) {
         {/* Action Buttons */}
         <div className="hero-cta-group">
           <a
-            href={`#/${customHero?.primaryCtaLink || 'services'}`}
+            href={`/${(customHero?.primaryCtaLink || 'services').replace(/^#?\/+/, '')}`}
             className="btn-pill-dark"
             onClick={(e) => {
+              if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
               e.preventDefault();
               navigate(customHero?.primaryCtaLink || 'services');
             }}
@@ -351,9 +352,10 @@ export default function Hero({ navigate }) {
             <span className="btn-arrow">↗</span>
           </a>
           <a
-            href={`#/${customHero?.secondaryCtaLink || 'work'}`}
+            href={`/${(customHero?.secondaryCtaLink || 'work').replace(/^#?\/+/, '')}`}
             className="btn-pill-outline"
             onClick={(e) => {
+              if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
               e.preventDefault();
               navigate(customHero?.secondaryCtaLink || 'work');
             }}
@@ -575,9 +577,10 @@ export default function Hero({ navigate }) {
       {/* Hero Bottom Bar */}
       <div className="hero-footer-bar">
         <a
-          href="#/work"
+          href="/work"
           className="hero-portfolio-link"
           onClick={(e) => {
+            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
             e.preventDefault();
             navigate('work');
           }}

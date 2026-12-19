@@ -191,10 +191,11 @@ export default function WorkView({ navigate }) {
               <div className="service-card-footer">
                 <span className="project-year">{project.tech.slice(0, 2).join(' / ')}</span>
                 <a
-                  href={`#/work/${project.id}`}
+                  href={`/work/${project.id}`}
                   className="btn-pill-dark"
                   style={{ padding: '8px 16px', fontSize: '0.72rem' }}
                   onClick={(e) => {
+                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
                     e.preventDefault();
                     navigate(`work/${project.id}`);
                   }}

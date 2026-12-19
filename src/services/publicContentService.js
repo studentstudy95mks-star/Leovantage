@@ -230,7 +230,7 @@ export async function getSiteHero() {
  */
 export async function submitContactInquiry(briefData) {
   if (!db) {
-    throw new Error('Database service is temporarily unavailable. Please email us at contact@leovantage.com');
+    throw new Error('Database service is temporarily unavailable. Please email us at info@leovantagewebstudio.com');
   }
 
   const { name, email, phone, service, budget, timeline, message } = briefData;

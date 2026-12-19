@@ -86,10 +86,13 @@ export default function Navbar({ currentRoute, navigate }) {
   ];
 
   const handleNavClick = (route, e) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
     e.preventDefault();
     navigate(route);
     setMobileOpen(false);
   };
+
+  const toHref = (route) => (route === 'home' ? '/' : `/${route}`);
 
   useEffect(() => {
     const handleKeyDown = (e) => {
@@ -122,7 +125,7 @@ export default function Navbar({ currentRoute, navigate }) {
           <div className="header-nav-wrap">
             {/* Brand Logo */}
             <a
-              href="#/home"
+              href="/"
               className="brand-logo-wrap"
               onClick={(e) => handleNavClick('home', e)}
               aria-label="LeoVantage Web Studio Home"
@@ -139,7 +142,7 @@ export default function Navbar({ currentRoute, navigate }) {
                   return (
                     <li key={item.route} className="nav-item">
                       <a
-                        href={`#/${item.route}`}
+                        href={toHref(item.route)}
                         className={`nav-link ${isActive ? 'active' : ''}`}
                         onClick={(e) => handleNavClick(item.route, e)}
                       >
@@ -155,7 +158,7 @@ export default function Navbar({ currentRoute, navigate }) {
             {/* Nav Actions */}
             <div className="nav-actions">
               <a
-                href="#/contact"
+                href="/contact"
                 className="btn-nav-cta"
                 onClick={(e) => handleNavClick('contact', e)}
               >
@@ -197,7 +200,7 @@ export default function Navbar({ currentRoute, navigate }) {
           {navItems.map((item) => (
             <li key={item.route}>
               <a
-                href={`#/${item.route}`}
+                href={toHref(item.route)}
                 className="mobile-nav-link"
                 onClick={(e) => handleNavClick(item.route, e)}
               >
@@ -208,7 +211,7 @@ export default function Navbar({ currentRoute, navigate }) {
         </ul>
         <div style={{ marginTop: '30px', width: '100%', maxWidth: '280px' }}>
           <a
-            href="#/contact"
+            href="/contact"
             className="btn-nav-cta"
             style={{ display: 'block', textAlign: 'center', width: '100%' }}
             onClick={(e) => handleNavClick('contact', e)}
