@@ -23,8 +23,10 @@ const ROUTE_ALIASES = {
   'index.html': 'home',
   'home': 'home',
   'leovantage-privacy-policy.html': 'privacy',
+  'leovantage-privacy-policy': 'privacy',
   'privacy-policy': 'privacy',
   'leovantage-terms-and-conditions.html': 'terms',
+  'leovantage-terms-and-conditions': 'terms',
   'terms-and-conditions': 'terms',
   'terms-of-service': 'terms'
 };

@@ -11,7 +11,17 @@
       "permanent": true
     },
     {
+      "source": "/leovantage-privacy-policy",
+      "destination": "/privacy",
+      "permanent": true
+    },
+    {
       "source": "/leovantage-terms-and-conditions.html",
+      "destination": "/terms",
+      "permanent": true
+    },
+    {
+      "source": "/leovantage-terms-and-conditions",
       "destination": "/terms",
       "permanent": true
     },
