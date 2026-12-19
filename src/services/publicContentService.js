@@ -6,6 +6,7 @@ import {
   addDoc, 
   query, 
   where, 
+  onSnapshot,
   serverTimestamp 
 } from 'firebase/firestore';
 import { db } from '../firebase';
@@ -144,8 +145,63 @@ export async function getPublishedTeam() {
   };
 }
 
+const sanitizeText = (val, maxLen) =>
+  Array.from(String(val || ''))
+    .filter((ch) => {
+      const code = ch.charCodeAt(0);
+      return code === 9 || code === 10 || code === 13 || (code >= 32 && code !== 127);
+    })
+    .join('')
+    .trim()
+    .slice(0, maxLen);
+
+function sortPublishedReviews(reviews) {
+  return [...reviews].sort((a, b) => {
+    const orderA = typeof a.order === 'number' ? a.order : 9999;
+    const orderB = typeof b.order === 'number' ? b.order : 9999;
+    if (orderA !== orderB) return orderA - orderB;
+    const timeA = a.createdAt?.seconds || (a.submittedAt ? new Date(a.submittedAt).getTime() / 1000 : 0);
+    const timeB = b.createdAt?.seconds || (b.submittedAt ? new Date(b.submittedAt).getTime() / 1000 : 0);
+    return timeB - timeA;
+  });
+}
+
+export function computeReviewStats(reviews = []) {
+  const total = reviews.length;
+  if (total === 0) {
+    return {
+      score: '0.0',
+      count: 0,
+      fiveStarPct: '0%',
+      fourStarPct: '0%',
+      threeStarPct: '0%'
+    };
+  }
+
+  let sum = 0;
+  let five = 0;
+  let four = 0;
+  let threeOrLess = 0;
+
+  reviews.forEach((r) => {
+    const stars = Math.min(5, Math.max(1, parseInt(r.stars, 10) || 5));
+    sum += stars;
+    if (stars === 5) five++;
+    else if (stars === 4) four++;
+    else threeOrLess++;
+  });
+
+  return {
+    score: (sum / total).toFixed(1),
+    count: total,
+    fiveStarPct: `${Math.round((five / total) * 100)}%`,
+    fourStarPct: `${Math.round((four / total) * 100)}%`,
+    threeStarPct: `${Math.round((threeOrLess / total) * 100)}%`
+  };
+}
+
 /**
- * Fetch published reviews.
+ * Fetch published reviews directly from Firebase Firestore.
  */
 export async function getPublishedReviews() {
   if (!db) return fallbackReviews;
@@ -156,15 +212,113 @@ export async function getPublishedReviews() {
       where('status', '==', 'Published')
     );
     const rSnap = await getDocs(rQuery);
-    if (!rSnap.empty) {
-      const reviews = rSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
-      reviews.sort((a, b) => (a.order || 0) - (b.order || 0));
-      return reviews;
-    }
+    const reviews = rSnap.docs.map((d) => ({ ...d.data(), id: d.id }));
+    return sortPublishedReviews(reviews);
   } catch (err) {
-    console.warn('[LeoVantage] Falling back to static reviews:', err.message);
+    console.warn('[LeoVantage] Unable to load reviews from Firebase:', err.message);
+    return [];
   }
-  return fallbackReviews;
+}
+
+/**
+ * Real-time subscription to Published reviews in Firebase Firestore.
+ */
+export function subscribePublishedReviews(callback, onError) {
+  if (!db) {
+    callback(fallbackReviews);
+    return () => {};
+  }
+
+  const rQuery = query(
+    collection(db, 'reviews'),
+    where('status', '==', 'Published')
+  );
+
+  return onSnapshot(
+    rQuery,
+    (snap) => {
+      const reviews = snap.docs.map((d) => ({ ...d.data(), id: d.id }));
+      callback(sortPublishedReviews(reviews));
+    },
+    (err) => {
+      console.warn('[LeoVantage] Live reviews listener error:', err.message);
+      if (onError) onError(err);
+      callback([]);
+    }
+  );
+}
+
+/**
+ * Submit a client review to Firestore with Pending status for Admin moderation.
+ * Matches firestore.rules isValidReviewCreate() strictly.
+ */
+export async function submitClientReview(reviewData) {
+  if (!db) {
+    throw new Error('Review service is temporarily unavailable. Please try again later.');
+  }
+
+  const name = sanitizeText(reviewData.name, 100);
+  const designation = sanitizeText(reviewData.designation, 60);
+  const business = sanitizeText(reviewData.business, 60);
+  const rawRole = sanitizeText(reviewData.role, 120);
+  const role = rawRole || [designation, business].filter(Boolean).join(', ');
+  const project = sanitizeText(reviewData.project, 100);
+  const quote = sanitizeText(reviewData.quote, 1200);
+  const stars = parseInt(reviewData.stars, 10);
+
+  if (name.length < 2) {
+    throw new Error('Please enter your name (at least 2 characters).');
+  }
+  if (role.length < 2) {
+    throw new Error('Please enter your role and business or service name.');
+  }
+  if (project.length < 2) {
+    throw new Error('Please mention the project or service we worked on.');
+  }
+  if (!Number.isInteger(stars) || stars < 1 || stars > 5) {
+    throw new Error('Please select a star rating between 1 and 5.');
+  }
+  if (quote.length < 10) {
+    throw new Error('Please write at least 10 characters in your review description.');
+  }
+
+  // Client rate-limit cooldown
+  const lastKey = 'lvws_last_review_at';
+  const lastTime = localStorage.getItem(lastKey);
+  const now = Date.now();
+  if (lastTime && now - parseInt(lastTime, 10) < 30000) {
+    const waitSec = Math.ceil((30000 - (now - parseInt(lastTime, 10))) / 1000);
+    throw new Error(`Please wait ${waitSec} seconds before submitting another review.`);
+  }
+
+  const words = name.split(/\s+/).filter(Boolean);
+  const initials = (
+    words.length >= 2
+      ? `${words[0][0]}${words[words.length - 1][0]}`
+      : name.slice(0, 2)
+  )
+    .toUpperCase()
+    .slice(0, 6);
+
+  const formattedQuote = quote.startsWith('"') && quote.endsWith('"') ? quote : `"${quote}"`;
+
+  const payload = {
+    name,
+    role: role.slice(0, 120),
+    project: project.toUpperCase().slice(0, 100),
+    stars,
+    quote: formattedQuote.slice(0, 1200),
+    initials,
+    status: 'Pending',
+    createdAt: serverTimestamp(),
+    submittedAt: new Date().toISOString().slice(0, 40),
+    source: 'Website Review Form'
+  };
+
+  const docRef = await addDoc(collection(db, 'reviews'), payload);
+  localStorage.setItem(lastKey, now.toString());
+
+  return { id: docRef.id, success: true };
 }
 
 /**

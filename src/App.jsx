@@ -86,15 +86,26 @@ export default function App() {
   }, [currentRoute]);
 
   const navigate = useCallback((route) => {
-    const cleaned = String(route || 'home').replace(/^#?\/+|\/+$/g, '') || 'home';
+    const [rawRoutePart, hashPart] = String(route || 'home').split('#');
+    const cleaned = rawRoutePart.replace(/^#?\/+|\/+$/g, '') || 'home';
     const normalized = ROUTE_ALIASES[cleaned.toLowerCase()] || cleaned;
-    const nextPath = routeToPath(normalized);
+    const basePath = routeToPath(normalized);
+    const nextUrl = hashPart ? `${basePath}#${hashPart}` : basePath;
 
-    if (window.location.pathname !== nextPath || window.location.hash) {
-      window.history.pushState({}, '', nextPath);
+    if (window.location.pathname + window.location.hash !== nextUrl) {
+      window.history.pushState({}, '', nextUrl);
     }
     setCurrentRoute(normalized);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (hashPart) {
+      window.setTimeout(() => {
+        const target = document.getElementById(hashPart);
+        if (target) {
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }, 120);
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   }, []);
 
   const renderCurrentPage = () => {

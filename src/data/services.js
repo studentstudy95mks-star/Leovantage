@@ -117,15 +117,15 @@ export const PRICING_PACKAGES = [
   {
     id: 'starter',
     name: 'Starter',
-    subtitle: 'Best for new businesses, consultants, and local services.',
-    price: '₹45,000',
+    subtitle: 'Best for new businesses, local services, and portfolios.',
+    price: '₹6,000',
     unit: '/ project',
     featured: false,
     badge: null,
     features: [
-      'Custom 5-page responsive website',
-      'Clean, custom UI design in Figma',
-      'Contact and inquiry form with email notifications',
+      'Custom responsive website (up to 5 pages)',
+      'Clean, mobile-first UI design & layout',
+      'Contact form and WhatsApp chat integration',
       'Fast loading speeds and mobile optimization',
       'Basic search engine setup and Google Analytics',
       '15 days of post-launch technical support'
@@ -136,18 +136,18 @@ export const PRICING_PACKAGES = [
   {
     id: 'growth',
     name: 'Growth / App',
-    subtitle: 'For businesses that need custom web applications or mobile apps.',
-    price: '₹1,25,000',
+    subtitle: 'For growing businesses needing dynamic web apps or online stores.',
+    price: '₹18,000',
     unit: '/ project',
     featured: true,
     badge: 'MOST POPULAR',
     features: [
-      'Custom web application or mobile app',
-      'Complete interface design and interactive prototype',
+      'Dynamic web application, CMS, or online store',
+      'Complete custom interface design and prototype',
       'Database setup and user account authentication',
       'Payment gateway integration and admin dashboard',
-      'Technical search engine optimization',
-      '45 days of post-launch priority support'
+      'Technical search engine optimization (SEO)',
+      '30 days of post-launch priority support'
     ],
     btnText: 'CHOOSE GROWTH',
     btnClass: 'btn-pill-mint'
@@ -155,18 +155,18 @@ export const PRICING_PACKAGES = [
   {
     id: 'enterprise',
     name: 'Enterprise ERP',
-    subtitle: 'For institutions, school networks, and multi-user platforms.',
-    price: '₹2,80,000+',
+    subtitle: 'For institutions, coaching networks, and multi-user platforms.',
+    price: '₹45,000+',
     unit: '/ project',
     featured: false,
     badge: null,
     features: [
-      'Full school ERP or enterprise platform',
-      'Web portal with companion mobile applications',
+      'Custom school ERP or multi-user platform',
+      'Web portal with companion mobile application',
       'Role-based permissions (admin, staff, user)',
-      'High-volume automated notifications (SMS and push)',
+      'Automated WhatsApp, email, or push notifications',
       'Dedicated cloud infrastructure and database setup',
-      '6 months of dedicated technical support and maintenance'
+      '3 months of dedicated technical support and care'
     ],
     btnText: 'DISCUSS ENTERPRISE',
     btnClass: 'btn-pill-dark'
