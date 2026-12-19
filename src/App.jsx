@@ -1,0 +1,128 @@
+import React, { useState, useEffect, useCallback } from 'react';
+import Preloader from './components/Preloader';
+import CustomCursor from './components/CustomCursor';
+import Navbar from './components/Navbar';
+import Footer from './components/Footer';
+
+import HomeView from './pages/HomeView';
+import ServicesView from './pages/ServicesView';
+import WorkView from './pages/WorkView';
+import CaseStudyView from './pages/CaseStudyView';
+import ProcessView from './pages/ProcessView';
+import TeamView from './pages/TeamView';
+import ReviewsView from './pages/ReviewsView';
+import AboutView from './pages/AboutView';
+import ContactView from './pages/ContactView';
+import { PrivacyView, TermsView } from './pages/LegalView';
+
+import { routeToPath } from './data/seo';
+import { applyRouteSeo, trackPageView } from './utils/seo';
+
+const ROUTE_ALIASES = {
+  '': 'home',
+  'index.html': 'home',
+  'home': 'home',
+  'leovantage-privacy-policy.html': 'privacy',
+  'privacy-policy': 'privacy',
+  'leovantage-terms-and-conditions.html': 'terms',
+  'terms-and-conditions': 'terms',
+  'terms-of-service': 'terms'
+};
+
+function parseRouteFromLocation() {
+  const hash = window.location.hash || '';
+  if (hash.startsWith('#/')) {
+    const rawHashRoute = hash.slice(2).replace(/^\/+|\/+$/g, '');
+    const normalized = ROUTE_ALIASES[rawHashRoute.toLowerCase()] || rawHashRoute || 'home';
+    return { route: normalized, shouldNormalizeUrl: true };
+  }
+
+  const rawPath = window.location.pathname.replace(/^\/+|\/+$/g, '');
+  const alias = ROUTE_ALIASES[rawPath.toLowerCase()];
+  if (alias !== undefined) {
+    const shouldNormalizeUrl = rawPath !== '' && rawPath !== alias;
+    return { route: alias, shouldNormalizeUrl };
+  }
+
+  return { route: rawPath || 'home', shouldNormalizeUrl: false };
+}
+
+export default function App() {
+  const [currentRoute, setCurrentRoute] = useState(() => parseRouteFromLocation().route);
+
+  useEffect(() => {
+    const { route, shouldNormalizeUrl } = parseRouteFromLocation();
+    if (shouldNormalizeUrl) {
+      const targetPath = routeToPath(route);
+      if (window.location.pathname !== targetPath || window.location.hash) {
+        window.history.replaceState({}, '', targetPath);
+      }
+    }
+
+    const handleLocationChange = () => {
+      const parsed = parseRouteFromLocation();
+      if (parsed.shouldNormalizeUrl) {
+        const targetPath = routeToPath(parsed.route);
+        if (window.location.pathname !== targetPath || window.location.hash) {
+          window.history.replaceState({}, '', targetPath);
+        }
+      }
+      setCurrentRoute(parsed.route);
+    };
+
+    window.addEventListener('popstate', handleLocationChange);
+    window.addEventListener('hashchange', handleLocationChange);
+    return () => {
+      window.removeEventListener('popstate', handleLocationChange);
+      window.removeEventListener('hashchange', handleLocationChange);
+    };
+  }, []);
+
+  useEffect(() => {
+    const seo = applyRouteSeo(currentRoute);
+    trackPageView(currentRoute, seo.title);
+  }, [currentRoute]);
+
+  const navigate = useCallback((route) => {
+    const cleaned = String(route || 'home').replace(/^#?\/+|\/+$/g, '') || 'home';
+    const normalized = ROUTE_ALIASES[cleaned.toLowerCase()] || cleaned;
+    const nextPath = routeToPath(normalized);
+
+    if (window.location.pathname !== nextPath || window.location.hash) {
+      window.history.pushState({}, '', nextPath);
+    }
+    setCurrentRoute(normalized);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const renderCurrentPage = () => {
+    if (currentRoute === 'home') return <HomeView navigate={navigate} />;
+    if (currentRoute === 'services') return <ServicesView navigate={navigate} />;
+    if (currentRoute === 'work') return <WorkView navigate={navigate} />;
+    if (currentRoute.startsWith('work/')) {
+      const slug = currentRoute.replace('work/', '');
+      return <CaseStudyView slug={slug} navigate={navigate} />;
+    }
+    if (currentRoute === 'process') return <ProcessView navigate={navigate} />;
+    if (currentRoute === 'team') return <TeamView navigate={navigate} />;
+    if (currentRoute === 'reviews') return <ReviewsView navigate={navigate} />;
+    if (currentRoute === 'about') return <AboutView navigate={navigate} />;
+    if (currentRoute === 'contact') return <ContactView navigate={navigate} />;
+    if (currentRoute === 'privacy') return <PrivacyView navigate={navigate} />;
+    if (currentRoute === 'terms') return <TermsView navigate={navigate} />;
+    return <HomeView navigate={navigate} />;
+  };
+
+  return (
+    <>
+      <a href="#appPages" className="skip-to-content">
+        Skip to main content
+      </a>
+      <Preloader />
+      <CustomCursor />
+      <Navbar currentRoute={currentRoute} navigate={navigate} />
+      <main id="appPages">{renderCurrentPage()}</main>
+      <Footer navigate={navigate} />
+    </>
+  );
+}
