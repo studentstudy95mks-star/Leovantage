@@ -1,104 +1,160 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useScrollReveal } from '../utils/motion';
+
+const FULL_STEPS = [
+  {
+    num: '01.',
+    title: 'Discovery & Planning',
+    desc: 'We discuss your goals, outline the features needed, identify your audience, and plan the technical structure of your website or app.',
+    timeline: 'Week 1',
+    deliverables: 'Project scope document, site map or architecture plan, and project timeline.'
+  },
+  {
+    num: '02.',
+    title: 'Design & Prototyping',
+    desc: 'We build clear wireframes and interactive Figma prototypes so you can click through the screens and confirm the layout before we start writing code.',
+    timeline: 'Weeks 2–3',
+    deliverables: 'Clickable Figma prototype, mobile and desktop layouts, and design components.'
+  },
+  {
+    num: '03.',
+    title: 'Frontend & Backend Development',
+    desc: 'We write clean, reliable code for both user interfaces and backend systems. You receive access to a private preview link to test the progress firsthand.',
+    timeline: 'Weeks 4–7',
+    deliverables: 'Private preview links, organized code repository, and secure backend integrations.'
+  },
+  {
+    num: '04.',
+    title: 'Testing & Quality Assurance',
+    desc: 'We test your website or app across popular browsers and mobile devices, verify form submissions, optimize loading speeds, and fix any functional bugs.',
+    timeline: 'Week 8',
+    deliverables: 'Cross-browser and mobile test checklist, speed audit, and bug resolution.'
+  },
+  {
+    num: '05.',
+    title: 'Launch & Handover',
+    desc: 'We connect your custom domain, set up secure hosting and SSL certificates, publish mobile apps where applicable, and hand over all account access to you.',
+    timeline: 'Launch Day',
+    deliverables: 'Live website or app, full source code and design files, and administrative credentials.'
+  },
+  {
+    num: '06.',
+    title: 'Post-Launch Support',
+    desc: 'Every project includes 30 days of post-launch support for bug fixes, performance monitoring, and team walkthroughs. Ongoing maintenance plans are also available.',
+    timeline: 'Ongoing',
+    deliverables: '30 days bug-fixing support, system walkthrough, and optional maintenance plans.'
+  }
+];
 
 export default function ProcessView({ navigate }) {
   const [activeStep, setActiveStep] = useState(0);
+  const [dotOffsets, setDotOffsets] = useState([]);
+  const [scrollProgress, setScrollProgress] = useState(0);
   const stepRefs = useRef([]);
+  const listRef = useRef(null);
+  const railRef = useRef(null);
   const userInteractedRef = useRef(false);
-  const { ref: containerRef, isRevealed } = useScrollReveal();
+  const manualTimerRef = useRef(null);
+  const { ref: containerRef, isRevealed } = useScrollReveal({ threshold: 0.04, rootMargin: '0px 0px -20px 0px' });
 
-  const fullSteps = [
-    {
-      num: '01.',
-      title: 'Discovery & Planning',
-      desc: 'We discuss your goals, outline the features needed, identify your audience, and plan the technical structure of your website or app.',
-      timeline: 'Week 1',
-      deliverables: 'Project scope document, site map or architecture plan, and project timeline.'
-    },
-    {
-      num: '02.',
-      title: 'Design & Prototyping',
-      desc: 'We build clear wireframes and interactive Figma prototypes so you can click through the screens and confirm the layout before we start writing code.',
-      timeline: 'Weeks 2–3',
-      deliverables: 'Clickable Figma prototype, mobile and desktop layouts, and design components.'
-    },
-    {
-      num: '03.',
-      title: 'Frontend & Backend Development',
-      desc: 'We write clean, reliable code for both user interfaces and backend systems. You receive access to a private preview link to test the progress firsthand.',
-      timeline: 'Weeks 4–7',
-      deliverables: 'Private preview links, organized code repository, and secure backend integrations.'
-    },
-    {
-      num: '04.',
-      title: 'Testing & Quality Assurance',
-      desc: 'We test your website or app across popular browsers and mobile devices, verify form submissions, optimize loading speeds, and fix any functional bugs.',
-      timeline: 'Week 8',
-      deliverables: 'Cross-browser and mobile test checklist, speed audit, and bug resolution.'
-    },
-    {
-      num: '05.',
-      title: 'Launch & Handover',
-      desc: 'We connect your custom domain, set up secure hosting and SSL certificates, publish mobile apps where applicable, and hand over all account access to you.',
-      timeline: 'Launch Day',
-      deliverables: 'Live website or app, full source code and design files, and administrative credentials.'
-    },
-    {
-      num: '06.',
-      title: 'Post-Launch Support',
-      desc: 'Every project includes 30 days of post-launch support for bug fixes, performance monitoring, and team walkthroughs. Ongoing maintenance plans are also available.',
-      timeline: 'Ongoing',
-      deliverables: '30 days bug-fixing support, system walkthrough, and optional maintenance plans.'
-    }
-  ];
+  const measureDots = useCallback(() => {
+    const listEl = listRef.current;
+    if (!listEl || listEl.offsetHeight === 0) return;
+
+    const totalHeight = listEl.offsetHeight;
+    const offsets = stepRefs.current.map((el) => {
+      if (!el) return 0;
+      const anchor = el.offsetTop + Math.min(el.offsetHeight * 0.34, 64);
+      return Math.max(0, Math.min(1, anchor / totalHeight));
+    });
+    setDotOffsets(offsets);
+  }, []);
+
+  const syncScrollTimeline = useCallback(() => {
+    const listEl = listRef.current;
+    if (!listEl) return;
+
+    const readingLine = window.innerHeight * 0.44;
+    const cards = stepRefs.current.filter(Boolean);
+    if (cards.length === 0) return;
+
+    const listTop = listEl.getBoundingClientRect().top;
+    const firstAnchor = listTop + cards[0].offsetTop + Math.min(cards[0].offsetHeight * 0.34, 64);
+    const lastCard = cards[cards.length - 1];
+    const lastAnchor = listTop + lastCard.offsetTop + Math.min(lastCard.offsetHeight * 0.34, 64);
+    const span = Math.max(1, lastAnchor - firstAnchor);
+    const rawProgress = (readingLine - firstAnchor) / span;
+    const clampedProgress = Math.max(0, Math.min(1, rawProgress));
+    setScrollProgress(clampedProgress);
+
+    let closestIdx = 0;
+    let minDistance = Infinity;
+    cards.forEach((el, idx) => {
+      const anchor = listTop + el.offsetTop + Math.min(el.offsetHeight * 0.34, 64);
+      const dist = Math.abs(anchor - readingLine);
+      if (dist < minDistance) {
+        minDistance = dist;
+        closestIdx = idx;
+      }
+    });
+
+    setActiveStep((prev) => (prev === closestIdx ? prev : closestIdx));
+  }, []);
 
   useEffect(() => {
+    measureDots();
+    syncScrollTimeline();
+
     let ticking = false;
-
-    const updateActiveStep = () => {
-      if (userInteractedRef.current) {
-        ticking = false;
-        return;
-      }
-      const readingLine = window.innerHeight * 0.45;
-
-      let closestIdx = 0;
-      let minDistance = Infinity;
-
-      stepRefs.current.forEach((el, idx) => {
-        if (!el) return;
-        const rect = el.getBoundingClientRect();
-        const cardCenter = rect.top + rect.height / 2;
-        const dist = Math.abs(cardCenter - readingLine);
-        if (dist < minDistance && rect.bottom > 80 && rect.top < window.innerHeight - 80) {
-          minDistance = dist;
-          closestIdx = idx;
-        }
-      });
-
-      setActiveStep((prev) => (prev === closestIdx ? prev : closestIdx));
-      ticking = false;
-    };
-
     const handleScroll = () => {
       if (userInteractedRef.current) return;
       if (!ticking) {
         ticking = true;
-        window.requestAnimationFrame(updateActiveStep);
+        window.requestAnimationFrame(() => {
+          syncScrollTimeline();
+          ticking = false;
+        });
+      }
+    };
+
+    const handleResize = () => {
+      measureDots();
+      if (!userInteractedRef.current) {
+        syncScrollTimeline();
       }
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+    window.addEventListener('resize', handleResize, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', handleResize);
+      if (manualTimerRef.current) {
+        clearTimeout(manualTimerRef.current);
+      }
+    };
+  }, [measureDots, syncScrollTimeline]);
 
   const handleManualSelect = (idx) => {
     userInteractedRef.current = true;
     setActiveStep(idx);
-    setTimeout(() => {
+    if (dotOffsets[idx] !== undefined && dotOffsets.length > 1) {
+      const start = dotOffsets[0];
+      const end = dotOffsets[dotOffsets.length - 1];
+      const ratio = (dotOffsets[idx] - start) / Math.max(0.0001, end - start);
+      setScrollProgress(Math.max(0, Math.min(1, ratio)));
+    }
+    if (manualTimerRef.current) {
+      clearTimeout(manualTimerRef.current);
+    }
+    manualTimerRef.current = setTimeout(() => {
       userInteractedRef.current = false;
-    }, 1200);
+    }, 1100);
   };
+
+  const railStart = dotOffsets.length > 0 ? dotOffsets[0] : 0;
+  const railEnd = dotOffsets.length > 1 ? dotOffsets[dotOffsets.length - 1] : 1;
+  const markerPosition = (railStart + (railEnd - railStart) * scrollProgress) * 100;
 
   return (
     <div className="page-view">
@@ -116,97 +172,85 @@ export default function ProcessView({ navigate }) {
         className={`container page-content-container ${isRevealed ? 'is-revealed' : ''}`}
         ref={containerRef}
       >
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '24px', maxWidth: '960px', margin: '0 auto' }}>
-          {fullSteps.map((step, idx) => {
-            const isActive = activeStep === idx;
-            return (
+        <div className="process-page-timeline-wrap">
+          {/* Left scroll-driven vertical progress rail */}
+          <div className="process-page-rail" ref={railRef} aria-hidden="true">
+            <div
+              className="process-page-rail-segment"
+              style={{
+                top: `${railStart * 100}%`,
+                height: `${Math.max(0, (railEnd - railStart) * 100)}%`
+              }}
+            >
               <div
-                key={step.num}
-                ref={(el) => (stepRefs.current[idx] = el)}
-                className={`process-page-card ${isActive ? 'active' : ''}`}
-                tabIndex={0}
-                onMouseEnter={() => handleManualSelect(idx)}
-                onFocus={() => handleManualSelect(idx)}
-                onClick={() => handleManualSelect(idx)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    handleManualSelect(idx);
-                  }
+                className="process-page-rail-fill"
+                style={{
+                  transform: `scaleY(${scrollProgress})`
                 }}
-              >
-                {/* Subtle active indicator bar */}
-                <div
-                  style={{
-                    position: 'absolute',
-                    top: 0,
-                    left: 0,
-                    bottom: 0,
-                    width: '4px',
-                    background: isActive ? 'var(--brand-lime)' : 'transparent',
-                    transition: 'background 0.3s ease'
-                  }}
-                  aria-hidden="true"
-                />
+              />
+            </div>
 
-                <div
-                  style={{
-                    fontFamily: 'var(--font-display)',
-                    fontWeight: 900,
-                    fontSize: '2.2rem',
-                    letterSpacing: '-0.04em',
-                    lineHeight: 1,
-                    color: isActive ? 'var(--brand-navy)' : 'var(--text-dark-secondary)',
-                    marginBottom: '12px',
-                    transition: 'color 0.3s ease'
+            {dotOffsets.map((offset, idx) => {
+              const isCompleted = idx < activeStep;
+              const isCurrent = idx === activeStep;
+              return (
+                <span
+                  key={FULL_STEPS[idx].num}
+                  className={`process-page-step-dot ${isCompleted ? 'is-done' : ''} ${isCurrent ? 'is-current' : ''}`}
+                  style={{ top: `${offset * 100}%` }}
+                />
+              );
+            })}
+
+            <span
+              className="process-page-rail-marker"
+              style={{ top: `${markerPosition}%` }}
+            />
+          </div>
+
+          <div className="process-page-list" ref={listRef} role="list">
+            {FULL_STEPS.map((step, idx) => {
+              const isActive = activeStep === idx;
+              const isCompleted = idx < activeStep;
+              return (
+                <article
+                  key={step.num}
+                  ref={(el) => (stepRefs.current[idx] = el)}
+                  className={`process-page-card ${isActive ? 'active' : ''} ${isCompleted ? 'completed' : ''}`}
+                  style={{ '--step-delay': `${Math.min(idx * 55, 280)}ms` }}
+                  role="listitem"
+                  aria-current={isActive ? 'step' : undefined}
+                  tabIndex={0}
+                  onMouseEnter={() => handleManualSelect(idx)}
+                  onFocus={() => handleManualSelect(idx)}
+                  onClick={() => handleManualSelect(idx)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      handleManualSelect(idx);
+                    }
                   }}
                 >
-                  {step.num}
-                </div>
-                <h3
-                  style={{
-                    fontFamily: 'var(--font-heading)',
-                    fontWeight: 800,
-                    fontSize: '1.35rem',
-                    color: 'var(--text-dark)',
-                    marginBottom: '10px'
-                  }}
-                >
-                  {step.title}
-                </h3>
-                <p
-                  style={{
-                    fontSize: '0.94rem',
-                    color: 'var(--text-dark-secondary)',
-                    lineHeight: 1.65,
-                    marginBottom: '16px'
-                  }}
-                >
-                  {step.desc}
-                </p>
-                <div
-                  style={{
-                    paddingTop: '14px',
-                    borderTop: '1px solid var(--border-light-subtle)',
-                    fontSize: '0.88rem',
-                    color: 'var(--text-dark-secondary)',
-                    display: 'flex',
-                    flexWrap: 'wrap',
-                    gap: '12px'
-                  }}
-                >
-                  <span>
-                    <strong style={{ color: 'var(--brand-navy)' }}>TIMELINE: </strong>
-                    {step.timeline}
-                  </span>
-                  <span>•</span>
-                  <span>
-                    <strong style={{ color: 'var(--brand-navy)' }}>DELIVERABLES: </strong>
-                    {step.deliverables}
-                  </span>
-                </div>
-              </div>
-            );
-          })}
+                  <div className="process-page-card-head">
+                    <div className="process-page-num-wrap">
+                      <span className="process-page-num">{step.num}</span>
+                      <span className="process-page-num-underline" aria-hidden="true" />
+                    </div>
+                    <span className="process-page-timeline-pill">{step.timeline}</span>
+                  </div>
+
+                  <h3 className="process-page-title">{step.title}</h3>
+                  <p className="process-page-desc">{step.desc}</p>
+
+                  <div className="process-page-meta">
+                    <span className="process-page-meta-item">
+                      <strong>DELIVERABLES:</strong> {step.deliverables}
+                    </span>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
         </div>
 
         {/* Bottom CTA Bar */}

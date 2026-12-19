@@ -109,7 +109,7 @@ export default function TeamView({ navigate }) {
 
         {/* Core Team Members */}
         <div style={{ marginBottom: '30px' }}>
-          <div className="sub-title">SPECIALISTS</div>
+          <div className="sub-title">CORE TEAM</div>
           <h2 className="headline-section">DESIGN &amp; DEVELOPMENT TEAM.</h2>
         </div>
 
@@ -141,13 +141,6 @@ export default function TeamView({ navigate }) {
               <h3 className="team-name">{member.name}</h3>
               <div className="team-role">{member.role}</div>
               <p className="team-bio">{member.bio}</p>
-              <div className="team-skills-row">
-                {member.skills.map((s) => (
-                  <span key={s} className="team-skill-tag">
-                    {s}
-                  </span>
-                ))}
-              </div>
             </div>
           ))}
         </div>

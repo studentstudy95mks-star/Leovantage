@@ -3,6 +3,7 @@ export const SERVICES = [
     id: 'web-dev',
     number: '01',
     title: 'Custom Web Development',
+    image: 'https://res.cloudinary.com/hmot4fv1/image/upload/v1797708849/web-dev.jpg',
     desc: 'We build fast, secure websites and web applications tailored to your business operations and customer needs.',
     deliverables: [
       'Custom frontend built with modern React',
@@ -17,6 +18,7 @@ export const SERVICES = [
     id: 'ui-ux',
     number: '02',
     title: 'UI/UX & Interface Design',
+    image: 'https://res.cloudinary.com/hmot4fv1/image/upload/v1797708849/ui-ux.jpg',
     desc: 'We design clear wireframes, interactive prototypes, and design systems in Figma so your product is easy for customers to navigate.',
     deliverables: [
       'Complete Figma design files and component libraries',
@@ -31,6 +33,7 @@ export const SERVICES = [
     id: 'mobile-app',
     number: '03',
     title: 'Mobile App Development',
+    image: 'https://res.cloudinary.com/hmot4fv1/image/upload/v1797708849/mobile-app.jpg',
     desc: 'We build cross-platform mobile apps for iOS and Android using React Native, giving you one codebase that is easy to maintain.',
     deliverables: [
       'Single codebase for both iOS and Android',
@@ -45,6 +48,7 @@ export const SERVICES = [
     id: 'education',
     number: '04',
     title: 'School & Education Platforms',
+    image: 'https://res.cloudinary.com/hmot4fv1/image/upload/v1797708850/education.jpg',
     desc: 'Comprehensive school management systems, student-parent communication tools, and online fee collection portals.',
     deliverables: [
       'Role-based dashboards for admins, teachers, and parents',
@@ -59,6 +63,7 @@ export const SERVICES = [
     id: 'ecommerce',
     number: '05',
     title: 'E-Commerce & Online Stores',
+    image: 'https://res.cloudinary.com/hmot4fv1/image/upload/v1797708850/ecommerce.jpg',
     desc: 'Clean, easy-to-use online stores with simple checkout flows, secure payment gateways, and automated order tracking.',
     deliverables: [
       'Simple checkout with UPI, cards, and payment gateways',
@@ -73,6 +78,7 @@ export const SERVICES = [
     id: 'seo-perf',
     number: '06',
     title: 'Speed & Search Optimization',
+    image: 'https://res.cloudinary.com/hmot4fv1/image/upload/v1797708849/seo-perf.jpg',
     desc: 'We improve your website\'s technical structure, page speed, and search metadata so your business is easy to find on Google.',
     deliverables: [
       'Technical speed audits and performance tuning',
@@ -87,6 +93,7 @@ export const SERVICES = [
     id: 'branding',
     number: '07',
     title: 'Branding & Visual Identity',
+    image: 'https://res.cloudinary.com/hmot4fv1/image/upload/v1797708849/branding.jpg',
     desc: 'Distinctive logos, color palettes, and typography guidelines that give your business a consistent, professional look.',
     deliverables: [
       'Vector logo files for print, web, and social media',
@@ -101,6 +108,7 @@ export const SERVICES = [
     id: 'maintenance',
     number: '08',
     title: 'Website Care & Support',
+    image: 'https://res.cloudinary.com/hmot4fv1/image/upload/v1797708849/maintenance.jpg',
     desc: 'Ongoing maintenance, server monitoring, security updates, and dependable technical support after launch.',
     deliverables: [
       'Continuous uptime monitoring and issue alerts',

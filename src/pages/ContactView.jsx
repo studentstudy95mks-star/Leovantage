@@ -5,6 +5,12 @@ import { unlockAudioContext, playSuccessChime } from '../utils/sound';
 // Tracks inquiry submission per browser page load (resets only on full page refresh)
 let hasSubmittedInquiryInPageSession = false;
 
+const WHATSAPP_URL =
+  'https://wa.me/919584940595?text=' +
+  encodeURIComponent(
+    'Hello LeoVantage Web Studio! I visited your website and would like to discuss a project.'
+  );
+
 const SPARK_PARTICLES = [
   { tx: '-54px', ty: '-36px', rot: '-25deg', color: '#10B981', delay: '0.12s', pill: true },
   { tx: '56px', ty: '-34px', rot: '30deg', color: '#0B1020', delay: '0.14s', pill: false },
@@ -153,7 +159,7 @@ export default function ContactView() {
                   </div>
                   <div className="inquiry-success-meta-row">
                     <span>Direct WhatsApp</span>
-                    <a href="https://wa.me/919584940595" target="_blank" rel="noopener noreferrer">
+                    <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">
                       +91 95849 40595 ↗
                     </a>
                   </div>
@@ -162,7 +168,7 @@ export default function ContactView() {
             </div>
           ) : (
             <div className="contact-form-card">
-              <h3 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.5rem', marginBottom: '24px', color: 'var(--text-dark)' }}>
+              <h3 className="contact-form-heading">
                 Start a Project
               </h3>
               <form onSubmit={handleSubmit}>
@@ -262,7 +268,7 @@ export default function ContactView() {
                   <textarea
                     id="message"
                     className="form-control"
-                    rows="4"
+                    rows="3"
                     placeholder="Tell us what you want to build, key features you need, and any reference websites..."
                     value={formData.message}
                     onChange={handleChange}
@@ -312,43 +318,41 @@ export default function ContactView() {
 
           {/* Right: Direct Contact & Location Map */}
           <div className="contact-info-col">
-            <div className="contact-card-item">
-              <div className="contact-icon-bubble">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <a
+              href="mailto:info@leovantagewebstudio.com"
+              className="contact-card-item contact-card-link is-email"
+            >
+              <div className="contact-icon-bubble" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
                   <polyline points="22,6 12,13 2,6" />
                 </svg>
               </div>
-              <div>
-                <strong style={{ display: 'block', fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-dark-secondary)' }}>
-                  Direct Email
-                </strong>
-                <a href="mailto:info@leovantagewebstudio.com" style={{ fontSize: '1.05rem', fontWeight: 700, color: 'var(--brand-navy)' }}>
-                  info@leovantagewebstudio.com
-                </a>
+              <div className="contact-card-body">
+                <span className="contact-card-label">Direct Email</span>
+                <span className="contact-card-value">info@leovantagewebstudio.com</span>
               </div>
-            </div>
+              <span className="contact-card-arrow" aria-hidden="true">↗</span>
+            </a>
 
-            <div className="contact-card-item">
-              <div className="contact-icon-bubble">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+            <a
+              href={WHATSAPP_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="contact-card-item contact-card-link is-whatsapp"
+              aria-label="Chat with LeoVantage Web Studio on WhatsApp"
+            >
+              <div className="contact-icon-bubble" aria-hidden="true">
+                <svg width="23" height="23" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm0 18.15c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.21 8.21 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.25-8.24 4.54 0 8.24 3.7 8.24 8.24 0 4.55-3.7 8.24-8.24 8.24zm4.52-6.17c-.25-.12-1.47-.72-1.7-.81-.23-.08-.39-.12-.56.13-.16.24-.64.8-.78.97-.15.16-.29.18-.54.06-.25-.13-1.05-.39-2-1.23-.74-.66-1.24-1.47-1.38-1.72-.15-.25-.02-.38.11-.5.11-.11.25-.29.37-.44.12-.14.16-.24.25-.41.08-.17.04-.31-.02-.44-.06-.12-.56-1.35-.77-1.85-.2-.49-.41-.42-.56-.43l-.48-.01c-.17 0-.44.06-.67.31-.22.25-.87.85-.87 2.08 0 1.22.89 2.41 1.02 2.57.12.17 1.76 2.69 4.27 3.77.6.26 1.06.41 1.42.52.6.19 1.14.17 1.57.1.48-.07 1.47-.6 1.68-1.18.2-.58.2-1.07.14-1.18-.06-.1-.23-.16-.48-.29z" />
                 </svg>
               </div>
-              <div>
-                <strong style={{ display: 'block', fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-dark-secondary)' }}>
-                  WhatsApp Only
-                </strong>
-                <a
-                  href="https://wa.me/919584940595"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  style={{ fontSize: '1.05rem', fontWeight: 700, color: 'var(--brand-navy)' }}
-                >
-                  +91 95849 40595
-                </a>
+              <div className="contact-card-body">
+                <span className="contact-card-label">WhatsApp Only</span>
+                <span className="contact-card-value">+91 95849 40595</span>
               </div>
-            </div>
+              <span className="contact-card-arrow" aria-hidden="true">↗</span>
+            </a>
 
             {/* Stylized CSS Map Card */}
             <div className="styled-map-container" title="LeoVantage Web Studio Headquarters">
@@ -359,36 +363,6 @@ export default function ContactView() {
                   Durg, Chhattisgarh, India
                 </span>
               </div>
-            </div>
-
-            {/* Schedule Call Callout */}
-            <div
-              style={{
-                background: 'var(--brand-navy)',
-                padding: '30px',
-                borderRadius: 'var(--radius-lg)',
-                color: 'var(--text-light)',
-                textAlign: 'center',
-                border: '1px solid rgba(255, 255, 255, 0.12)',
-                boxShadow: 'var(--shadow-card)'
-              }}
-            >
-              <h4 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.15rem', marginBottom: '8px', color: 'var(--text-light)' }}>
-                Prefer a direct conversation?
-              </h4>
-              <p style={{ color: 'var(--text-light-secondary)', fontSize: '0.85rem', marginBottom: '18px' }}>
-                Book a 20-minute video call to discuss your project requirements with our founders.
-              </p>
-              <a
-                href="https://calendly.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-pill-mint"
-                style={{ justifyContent: 'center', width: '100%' }}
-              >
-                <span>SCHEDULE A 20-MIN CALL</span>
-                <span>↗</span>
-              </a>
             </div>
           </div>
         </div>

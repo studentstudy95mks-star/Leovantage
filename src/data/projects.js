@@ -1,7 +1,19 @@
+export const PROJECT_IMAGES = {
+  'pid-education': '/images/projects/pid-education.jpg',
+  hisaab: '/images/projects/hisaab.jpg',
+  nextstep: '/images/projects/nextstep.jpg',
+  savor: '/images/projects/savor.jpg',
+  haven: '/images/projects/haven.jpg',
+  aura: '/images/projects/aura.jpg',
+  medicore: '/images/projects/medicore.jpg',
+  pulse: '/images/projects/pulse.jpg'
+};
+
 export const PROJECTS = [
   {
     id: 'pid-education',
     title: 'PID Education Platform',
+    image: PROJECT_IMAGES['pid-education'],
     category: 'education mobile',
     categoryLabel: 'EDUCATION ERP • DUAL MOBILE APPS',
     tagline: 'School management platform with an administrative web portal and dedicated mobile apps for parents and students.',
@@ -26,6 +38,7 @@ export const PROJECTS = [
   {
     id: 'hisaab',
     title: 'Hisaab — Personal Finance',
+    image: PROJECT_IMAGES.hisaab,
     category: 'web',
     categoryLabel: 'FINTECH • LOCAL-FIRST PWA',
     tagline: 'Fast personal ledger and budgeting web app with offline entry, multi-currency support, and private local storage.',
@@ -50,6 +63,7 @@ export const PROJECTS = [
   {
     id: 'nextstep',
     title: 'NEXTSTEP Academy',
+    image: PROJECT_IMAGES.nextstep,
     category: 'education web',
     categoryLabel: 'EDTECH • GAMIFIED LMS',
     tagline: 'Interactive online learning platform with browser coding exercises, live mentor sessions, and verified course completion certificates.',
@@ -74,6 +88,7 @@ export const PROJECTS = [
   {
     id: 'savor',
     title: 'Savor Artisan Bistro',
+    image: PROJECT_IMAGES.savor,
     category: 'branding web',
     categoryLabel: 'HOSPITALITY • QR ORDERING',
     tagline: 'QR table ordering, online table reservations, kitchen ticket management, and UPI payment integration.',
@@ -98,6 +113,7 @@ export const PROJECTS = [
   {
     id: 'haven',
     title: 'Haven Luxury Properties',
+    image: PROJECT_IMAGES.haven,
     category: 'web',
     categoryLabel: 'REAL ESTATE DISCOVERY PORTAL',
     tagline: 'Map-based property discovery portal with interactive floor plans and direct broker messaging.',
@@ -122,6 +138,7 @@ export const PROJECTS = [
   {
     id: 'aura',
     title: 'Aura Botanicals D2C',
+    image: PROJECT_IMAGES.aura,
     category: 'branding',
     categoryLabel: 'D2C • BRANDING & COMMERCE',
     tagline: 'Custom e-commerce storefront for organic skincare with flexible recurring subscriptions.',
@@ -146,6 +163,7 @@ export const PROJECTS = [
   {
     id: 'medicore',
     title: 'MediCore Telehealth',
+    image: PROJECT_IMAGES.medicore,
     category: 'web mobile',
     categoryLabel: 'HEALTHCARE • TELEMEDICINE',
     tagline: 'Patient appointment scheduling, secure lab report delivery, and video consultation portal.',
@@ -170,6 +188,7 @@ export const PROJECTS = [
   {
     id: 'pulse',
     title: 'Pulse City Daily',
+    image: PROJECT_IMAGES.pulse,
     category: 'web',
     categoryLabel: 'MEDIA • REAL-TIME CMS',
     tagline: 'Fast community news portal designed to deliver breaking local stories without slowing down during traffic spikes.',

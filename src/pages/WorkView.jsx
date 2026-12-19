@@ -1,9 +1,28 @@
 import React, { useState, useEffect } from 'react';
-import { PROJECTS as defaultProjects } from '../data/projects';
+import { PROJECTS as defaultProjects, PROJECT_IMAGES } from '../data/projects';
 import { getPublishedProjects } from '../services/publicContentService';
 import { useScrollReveal } from '../utils/motion';
 
 function ProjectVisualPreview({ project }) {
+  const imageSrc = project.image || PROJECT_IMAGES[project.id];
+
+  if (imageSrc) {
+    return (
+      <div className="project-archive-visual has-photo">
+        <img
+          src={imageSrc}
+          alt={`${project.title} — ${project.client || 'LeoVantage Web Studio'}`}
+          className="project-archive-photo"
+          loading="lazy"
+          decoding="async"
+        />
+        {project.timeline && (
+          <span className="project-thumb-badge">{project.timeline}</span>
+        )}
+      </div>
+    );
+  }
+
   return (
     <div className="project-archive-visual">
       <div

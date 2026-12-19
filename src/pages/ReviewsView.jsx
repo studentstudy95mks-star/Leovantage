@@ -60,10 +60,47 @@ export default function ReviewsView() {
 
   const stats = computeReviewStats(reviews);
 
-  const getBarWidth = (pct) => {
-    if (prefersReduced || summaryRevealed) return pct;
-    return '0%';
-  };
+  const starCounts = reviews.reduce(
+    (acc, rev) => {
+      const s = Math.min(5, Math.max(1, parseInt(rev.stars, 10) || 5));
+      if (s === 5) acc.five += 1;
+      else if (s === 4) acc.four += 1;
+      else acc.other += 1;
+      return acc;
+    },
+    { five: 0, four: 0, other: 0 }
+  );
+
+  const totalCount = reviews.length;
+  const numericScore = totalCount > 0 ? parseFloat(stats.score) : 0;
+  const ratingRows = [
+    {
+      label: '5 Stars',
+      pct: stats.fiveStarPct,
+      ratio: totalCount > 0 ? starCounts.five / totalCount : 0,
+      count: starCounts.five,
+      delay: '0ms',
+      isTop: true
+    },
+    {
+      label: '4 Stars',
+      pct: stats.fourStarPct,
+      ratio: totalCount > 0 ? starCounts.four / totalCount : 0,
+      count: starCounts.four,
+      delay: '70ms',
+      isTop: false
+    },
+    {
+      label: '3 & under',
+      pct: stats.threeStarPct,
+      ratio: totalCount > 0 ? starCounts.other / totalCount : 0,
+      count: starCounts.other,
+      delay: '140ms',
+      isTop: false
+    }
+  ];
+
+  const getBarScale = (ratio) => (prefersReduced || summaryRevealed ? ratio : 0);
 
   const scrollToForm = (e) => {
     e.preventDefault();
@@ -130,78 +167,81 @@ export default function ReviewsView() {
       </div>
 
       <div className="container reviews-view-container">
-        {/* Live Rating Summary Bar Breakdown */}
+        {/* Live Rating Overview Card */}
         <div
           ref={summaryRef}
           className={`rating-summary-card ${summaryRevealed ? 'is-revealed' : ''}`}
         >
-          <div style={{ textAlign: 'center' }}>
+          <div className="rating-score-block">
+            <div className="rating-score-value-row">
+              <span className="rating-score-value">
+                {stats.count > 0 ? stats.score : '—'}
+              </span>
+              {stats.count > 0 && <span className="rating-score-max">/ 5</span>}
+            </div>
             <div
-              style={{
-                fontFamily: 'var(--font-display)',
-                fontSize: '3.6rem',
-                fontWeight: 900,
-                lineHeight: 1,
-                color: 'var(--brand-navy)'
-              }}
+              className="rating-stars-row"
+              aria-label={stats.count > 0 ? `${stats.score} out of 5 stars` : 'No ratings yet'}
             >
-              {stats.count > 0 ? stats.score : '—'}
+              {[1, 2, 3, 4, 5].map((starIdx) => (
+                <span
+                  key={starIdx}
+                  className={starIdx <= Math.round(numericScore) ? 'is-filled' : 'is-empty'}
+                  aria-hidden="true"
+                >
+                  ★
+                </span>
+              ))}
             </div>
-            <div className="review-stars" style={{ fontSize: '1.4rem', margin: '8px 0', color: '#F59E0B' }}>
-              ★★★★★
-            </div>
-            <div style={{ fontSize: '0.85rem', color: 'var(--text-dark-secondary)', fontWeight: 600 }}>
-              {stats.count > 0
-                ? `Based on ${stats.count} verified ${stats.count === 1 ? 'review' : 'reviews'}`
-                : 'Verified reviews from Firebase'}
+            <div className="rating-verified-badge">
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <circle cx="8" cy="8" r="7" fill="#121A2E" />
+                <path d="M5 8.1L7.1 10.2L11.2 6" stroke="#C7F36B" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              <span>
+                {stats.count > 0
+                  ? `${stats.count} verified ${stats.count === 1 ? 'review' : 'reviews'}`
+                  : 'Verified client reviews'}
+              </span>
             </div>
           </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', fontSize: '0.85rem', color: 'var(--text-dark)' }}>
-              <span style={{ width: '55px', fontWeight: 600 }}>5 Stars</span>
-              <div style={{ flex: 1, height: '8px', background: 'rgba(18, 26, 46, 0.08)', borderRadius: '4px', overflow: 'hidden' }}>
-                <div
-                  style={{
-                    width: getBarWidth(stats.fiveStarPct),
-                    height: '100%',
-                    background: 'var(--brand-navy)',
-                    borderRadius: '4px',
-                    transition: prefersReduced ? 'none' : 'width 0.8s cubic-bezier(0.16, 1, 0.3, 1)'
-                  }}
-                />
+
+          <div className="rating-breakdown" aria-label="Rating distribution">
+            {ratingRows.map((row) => (
+              <div key={row.label} className="rating-bar-row">
+                <span className="rating-bar-label">{row.label}</span>
+                <div className="rating-bar-track">
+                  <div
+                    className={`rating-bar-fill ${row.isTop ? 'is-top' : ''}`}
+                    style={{
+                      transform: `scaleX(${getBarScale(row.ratio)})`,
+                      transitionDelay: prefersReduced ? '0ms' : row.delay
+                    }}
+                  />
+                </div>
+                <span className="rating-bar-pct">
+                  {row.pct}
+                  <small>({row.count})</small>
+                </span>
               </div>
-              <span style={{ fontWeight: 700, width: '40px', textAlign: 'right' }}>{stats.fiveStarPct}</span>
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', fontSize: '0.85rem', color: 'var(--text-dark)' }}>
-              <span style={{ width: '55px', fontWeight: 600 }}>4 Stars</span>
-              <div style={{ flex: 1, height: '8px', background: 'rgba(18, 26, 46, 0.08)', borderRadius: '4px', overflow: 'hidden' }}>
-                <div
-                  style={{
-                    width: getBarWidth(stats.fourStarPct),
-                    height: '100%',
-                    background: 'var(--brand-navy)',
-                    borderRadius: '4px',
-                    transition: prefersReduced ? 'none' : 'width 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.1s'
-                  }}
-                />
+            ))}
+          </div>
+
+          <div className="rating-snapshot">
+            <div className="rating-snapshot-grid">
+              <div className="rating-stat-box">
+                <span className="rating-stat-num">{stats.count}</span>
+                <span className="rating-stat-lbl">Published</span>
               </div>
-              <span style={{ fontWeight: 700, width: '40px', textAlign: 'right' }}>{stats.fourStarPct}</span>
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', fontSize: '0.85rem', color: 'var(--text-dark)' }}>
-              <span style={{ width: '55px', fontWeight: 600 }}>3 Stars</span>
-              <div style={{ flex: 1, height: '8px', background: 'rgba(18, 26, 46, 0.08)', borderRadius: '4px', overflow: 'hidden' }}>
-                <div
-                  style={{
-                    width: getBarWidth(stats.threeStarPct),
-                    height: '100%',
-                    background: 'var(--brand-navy)',
-                    borderRadius: '4px',
-                    transition: prefersReduced ? 'none' : 'width 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.2s'
-                  }}
-                />
+              <div className="rating-stat-box">
+                <span className="rating-stat-num">{stats.fiveStarPct}</span>
+                <span className="rating-stat-lbl">5-Star Rate</span>
               </div>
-              <span style={{ fontWeight: 700, width: '40px', textAlign: 'right' }}>{stats.threeStarPct}</span>
             </div>
+            <a href="#write-review" onClick={scrollToForm} className="rating-write-link">
+              <span>Share your review</span>
+              <span aria-hidden="true">↓</span>
+            </a>
           </div>
         </div>
 
@@ -252,6 +292,13 @@ export default function ReviewsView() {
 
         {/* Client Review Submission Section */}
         <section id="write-review" className="write-review-section" aria-labelledby="writeReviewHeading">
+          <div className="write-review-section-head">
+            <div className="sub-title">SUBMIT A REVIEW</div>
+            <h2 id="writeReviewHeading" className="write-review-section-title">
+              Worked with us? Share your experience.
+            </h2>
+          </div>
+
           {submitted ? (
             <div
               className={`contact-form-card is-submitted write-review-card ${justSubmitted ? 'is-celebrating' : 'is-settled'}`}
@@ -298,16 +345,16 @@ export default function ReviewsView() {
           ) : (
             <div className="write-review-card">
               <div className="write-review-header">
-                <div className="sub-title">SHARE YOUR FEEDBACK</div>
-                <h2 id="writeReviewHeading" className="headline-section">WRITE A CLIENT REVIEW.</h2>
-                <p className="write-review-sub">
-                  Worked with LeoVantage Web Studio? Share your rating and project experience. Submitted reviews are verified by our team before publishing.
-                </p>
-              </div>
+                <div className="write-review-heading-group">
+                  <div className="sub-title">SHARE YOUR FEEDBACK</div>
+                  <h3 className="write-review-title">WRITE A CLIENT REVIEW.</h3>
+                  <p className="write-review-sub">
+                    Add your rating and project details below.
+                  </p>
+                </div>
 
-              <form onSubmit={handleReviewSubmit} className="write-review-form">
-                <div className="form-group">
-                  <label>Your Rating *</label>
+                <div className="write-review-rating-box">
+                  <span className="write-review-rating-kicker">Your Rating *</span>
                   <div className="star-rating-picker" role="radiogroup" aria-label="Star rating">
                     {[1, 2, 3, 4, 5].map((num) => (
                       <button
@@ -323,11 +370,13 @@ export default function ReviewsView() {
                         ★
                       </button>
                     ))}
-                    <span className="star-rating-label">{STAR_LABELS[activeStars]}</span>
                   </div>
+                  <span className="star-rating-label">{STAR_LABELS[activeStars]}</span>
                 </div>
+              </div>
 
-                <div className="form-row">
+              <form onSubmit={handleReviewSubmit} className="write-review-form">
+                <div className="write-review-grid">
                   <div className="form-group">
                     <label htmlFor="name">Your Name *</label>
                     <input
@@ -342,28 +391,25 @@ export default function ReviewsView() {
                     />
                   </div>
                   <div className="form-group">
-                    <label htmlFor="project">Project / Work Done For You *</label>
+                    <label htmlFor="project">Project / Work Done *</label>
                     <input
                       type="text"
                       id="project"
                       className="form-control"
-                      placeholder="e.g. Business Website, Mobile App, ERP Portal"
+                      placeholder="e.g. Business Website, ERP Portal"
                       value={formData.project}
                       onChange={handleFieldChange}
                       maxLength={100}
                       required
                     />
                   </div>
-                </div>
-
-                <div className="form-row">
                   <div className="form-group">
-                    <label htmlFor="designation">Your Role / Designation *</label>
+                    <label htmlFor="designation">Role / Designation *</label>
                     <input
                       type="text"
                       id="designation"
                       className="form-control"
-                      placeholder="e.g. Founder, Director, Manager"
+                      placeholder="e.g. Founder, Director"
                       value={formData.designation}
                       onChange={handleFieldChange}
                       maxLength={60}
@@ -371,12 +417,12 @@ export default function ReviewsView() {
                     />
                   </div>
                   <div className="form-group">
-                    <label htmlFor="business">Business / Service Name *</label>
+                    <label htmlFor="business">Business / Service *</label>
                     <input
                       type="text"
                       id="business"
                       className="form-control"
-                      placeholder="e.g. Apex Builders, Patel Institute"
+                      placeholder="e.g. Apex Builders"
                       value={formData.business}
                       onChange={handleFieldChange}
                       maxLength={60}
@@ -385,18 +431,18 @@ export default function ReviewsView() {
                   </div>
                 </div>
 
-                <div className="form-group">
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
+                <div className="form-group write-review-textarea-group">
+                  <div className="write-review-label-row">
                     <label htmlFor="quote">Review Description *</label>
-                    <span style={{ fontSize: '0.75rem', color: 'var(--text-dark-secondary)' }}>
+                    <span className="write-review-counter">
                       {formData.quote.length} / 1200
                     </span>
                   </div>
                   <textarea
                     id="quote"
                     className="form-control"
-                    rows="4"
-                    placeholder="Share how our work, communication, and final website or app helped your business..."
+                    rows="3"
+                    placeholder="Share how our work, communication, and final product helped your business..."
                     value={formData.quote}
                     onChange={handleFieldChange}
                     maxLength={1200}
@@ -404,39 +450,31 @@ export default function ReviewsView() {
                   />
                 </div>
 
-                <button
-                  type="submit"
-                  className="btn-pill-mint"
-                  style={{
-                    width: '100%',
-                    justifyContent: 'center',
-                    opacity: isSubmitting ? 0.75 : 1,
-                    cursor: isSubmitting ? 'wait' : 'pointer'
-                  }}
-                  disabled={isSubmitting}
-                >
-                  <span>{isSubmitting ? 'SUBMITTING REVIEW...' : 'SUBMIT REVIEW FOR APPROVAL'}</span>
-                  <span className="btn-arrow">↗</span>
-                </button>
+                <div className="write-review-actions">
+                  <span className="write-review-note">
+                    Verified by our team before publishing live.
+                  </span>
+                  <button
+                    type="submit"
+                    className="btn-pill-mint write-review-submit-btn"
+                    style={{
+                      opacity: isSubmitting ? 0.75 : 1,
+                      cursor: isSubmitting ? 'wait' : 'pointer'
+                    }}
+                    disabled={isSubmitting}
+                  >
+                    <span>{isSubmitting ? 'SUBMITTING...' : 'SUBMIT REVIEW'}</span>
+                    <span className="btn-arrow">↗</span>
+                  </button>
+                </div>
 
                 {errorMessage && (
                   <div
                     className="form-error-banner"
                     role="alert"
                     aria-live="polite"
-                    style={{
-                      display: 'block',
-                      marginTop: '16px',
-                      padding: '14px 18px',
-                      borderRadius: '8px',
-                      backgroundColor: 'rgba(244, 63, 94, 0.12)',
-                      border: '1px solid #F43F5E',
-                      color: '#F43F5E',
-                      fontSize: '0.9rem',
-                      fontWeight: 500
-                    }}
                   >
-                    ⚠️ {errorMessage}
+                    {errorMessage}
                   </div>
                 )}
               </form>
