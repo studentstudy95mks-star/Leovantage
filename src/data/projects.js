@@ -1,19 +1,23 @@
 /**
- * LeoVantage Web Studio — Real Portfolio & Case Study Catalog (8 Projects)
+ * LeoVantage Web Studio — Verified Real Portfolio & Case Study Catalog (11 Projects)
  *
- * NOTE: Fields marked with `isPrototype: true` or `PROTOTYPE` comments contain
- * placeholder data pending final client verification from the founder:
- *   1. Exact Live Website / Google Play Store URLs
- *   2. Final public client naming (Vastu Purush vs Vastutej Infratech) & pricing guide brackets
- *   3. Verified real client quotes / reviews (replace with approved client quotes)
- *   4. Primary phone CTA configuration (see src/data/studioConfig.js)
+ * Includes:
+ *  - 4 Client Web & Ecosystem Flagships (PID, NEXTSTEP, Architect Sohan Mali, Vastutej Infratech)
+ *  - 3 Standalone Client Mobile App Case Studies (PID Student App, PID Parent App, NEXTSTEP App)
+ *  - 3 In-House Google Play Android Products (WakeUp Bell, Consistency, Why Use)
+ *  - 1 In-House Cross-Platform R&D Showcase (Smart Notes)
  */
+
+export const PROJECTS_DATA_VERSION = 2;
 
 export const PROJECT_IMAGES = {
   'pid-education': '/images/projects/pid-education/cover.webp',
   nextstep: '/images/projects/nextstep/cover.webp',
   'sohan-mali-architect': '/images/projects/sohan-mali-architect/cover.webp',
   'vastu-purush': '/images/projects/vastu-purush/cover.webp',
+  'pid-student-app': '/images/projects/pid-student-app/cover.webp',
+  'pid-parent-app': '/images/projects/pid-parent-app/cover.webp',
+  'nextstep-app': '/images/projects/nextstep-app/cover.webp',
   'wakeup-bell': '/images/projects/wakeup-bell/cover.webp',
   consistency: '/images/projects/consistency/cover.webp',
   'why-use': '/images/projects/why-use/cover.webp',
@@ -21,58 +25,63 @@ export const PROJECT_IMAGES = {
 };
 
 export const PROJECT_FILTERS = [
-  { label: 'ALL WORK', val: 'all' },
-  { label: 'CLIENT ECOSYSTEMS', val: 'client' },
-  { label: 'WEB & CMS', val: 'web' },
-  { label: 'MOBILE APPS', val: 'mobile' },
-  { label: 'EDUCATION & ERP', val: 'education' },
-  { label: 'GOOGLE PLAY', val: 'product' },
-  { label: 'IN-HOUSE R&D', val: 'rd' }
+  { label: 'All Work', val: 'all' },
+  { label: 'Client Work', val: 'client' },
+  { label: 'Web & CMS', val: 'web' },
+  { label: 'Mobile Apps', val: 'mobile' },
+  { label: 'Google Play', val: 'product' },
+  { label: 'R&D Lab', val: 'rd' }
 ];
 
 export const PROJECTS = [
+  /* ========================================================================
+     01. PID EDUCATION PLATFORM (FULL ECOSYSTEM)
+     ======================================================================== */
   {
     id: 'pid-education',
+    dataVersion: PROJECTS_DATA_VERSION,
     order: 1,
     title: 'Patel Institute Dongargaon (PID)',
-    projectType: 'client', // 'client' | 'product' | 'rd'
+    projectType: 'client',
     badgeText: 'CLIENT ECOSYSTEM • LIVE',
     image: PROJECT_IMAGES['pid-education'],
+    coverImage: PROJECT_IMAGES['pid-education'],
     category: 'client education web mobile erp',
     categoryLabel: 'EDUCATION ERP • WEB, APPS & IOT',
     tagline:
-      'Complete digital ecosystem uniting the institute website, admin portal, Student & Parent Android apps, and ESP32 RFID smart attendance hardware.',
+      'Complete digital ecosystem uniting the official institute website, admin portal, Student & Parent Android apps, and ESP32 RFID smart attendance hardware.',
     year: '2026',
     tech: ['Next.js 16', 'React 19', 'Firebase', 'Gemini AI', 'Capacitor 8', 'Expo / React Native', 'ESP32 RFID'],
     featured: true,
     status: 'Published',
     verificationStatus: 'Live in Production',
     client: 'Patel Institute Dongargaon',
+    clientFounder: 'Mr. Temlal Patel (Founder & Director)',
+    clientPhone: '+91 8319002877',
+    clientAddress: 'Matiya Road, Near Saket Dham, Dongargaon, Chhattisgarh - 491445',
     location: 'Dongargaon, Chhattisgarh',
     industry: 'Education & Coaching Institute',
-    timeline: '10–12 Weeks', // PROTOTYPE: confirm exact delivery timeline
-    role: 'Full-Stack Architecture, UI/UX, Mobile Apps & IoT Integration',
-    platforms: ['Public Website', 'Admin Portal', 'Student App', 'Parent App', 'ESP32 RFID Hardware'],
-    // PROTOTYPE URLs: confirm exact Play Store & live URLs
-    liveUrl: 'https://patelinstitute.in',
+    timeline: '10–12 Weeks',
+    role: 'Full-Stack Architecture, UI/UX, Dual Android Apps & RFID IoT',
+    platforms: ['Public Website', 'Admin Portal', 'PID Student App', 'PID Parent App', 'ESP32 RFID Hardware'],
+    relatedProjects: ['pid-student-app', 'pid-parent-app'],
+    liveUrl: 'https://www.patelinstitutedgn.in',
     playStoreUrls: [
       {
         label: 'PID Student App',
         url: 'https://play.google.com/store/apps/details?id=in.patelinstitutedgn.studentapp',
-        packageId: 'in.patelinstitutedgn.studentapp',
-        isPrototype: true
+        packageId: 'in.patelinstitutedgn.studentapp'
       },
       {
         label: 'PID Parent App',
         url: 'https://play.google.com/store/apps/details?id=in.patelinstitutedgn.parentapp',
-        packageId: 'in.patelinstitutedgn.parentapp',
-        isPrototype: true
+        packageId: 'in.patelinstitutedgn.parentapp'
       }
     ],
     gallery: [
       {
         url: '/images/projects/pid-education/cover.webp',
-        caption: 'PID Ecosystem Overview — Website, Apps & RFID Hardware',
+        caption: 'PID Digital Ecosystem — Website, Admin Portal, Dual Apps & RFID',
         type: 'desktop'
       },
       {
@@ -81,8 +90,18 @@ export const PROJECTS = [
         type: 'desktop'
       },
       {
+        url: '/images/projects/pid-student-app/cover.webp',
+        caption: 'Companion PID Student Learning App (Live on Google Play)',
+        type: 'desktop'
+      },
+      {
+        url: '/images/projects/pid-parent-app/cover.webp',
+        caption: 'Companion PID Parent Live App (Live on Google Play)',
+        type: 'desktop'
+      },
+      {
         url: '/images/projects/pid-education/campus-01.webp',
-        caption: 'Institute Showcase & Student Activities Gallery',
+        caption: 'Institute Showcase & Classroom Activities Gallery',
         type: 'desktop'
       },
       {
@@ -93,100 +112,108 @@ export const PROJECTS = [
     ],
     videoUrl: '',
     problem:
-      'Managing classes from Class 2nd to 12th, B.Sc., Navodaya, Prayas, JEE, and NEET batches across paper attendance registers, disconnected phone messages, and manual parent updates created daily bottlenecks for faculty and left parents without real-time visibility.',
+      'Managing batches from Class 2nd to 12th, B.Sc., Navodaya, Prayas, JEE, and NEET across paper attendance registers, disconnected phone messages, and manual parent follow-ups created daily operational bottlenecks for faculty and left parents without live attendance or fee visibility.',
     solution:
-      'We engineered a 5-part connected platform: a fast Next.js 16 public website, a centralized Admin Portal, dedicated Student & Parent Android apps (offline-capable with push alerts), Gemini AI-assisted test/attendance APIs, and custom ESP32 RFID firmware (`PID_RFID_v7_3_LightningSync`) syncing student taps directly to the cloud.',
+      'We engineered a 5-part connected platform: a fast Next.js 16 public website (patelinstitutedgn.in), a centralized Admin Portal, dedicated Student & Parent Android apps published on Google Play, Gemini AI-assisted study and attendance APIs, and custom ESP32 RFID firmware (PID_RFID_v7_3_LightningSync) syncing student card taps straight to Firebase.',
     challenges: [
       {
         title: 'Real-Time Physical-to-Cloud Attendance',
-        challenge: 'Attendance registers were slow and prone to missed parent notifications during busy batch shifts.',
-        solution: 'Engineered custom ESP32 RFID firmware with device heartbeat, OTA endpoints, and cached sync (`/api/attendance/sync-rfid`) connected straight to Firebase.',
-        impact: 'Tap-to-cloud attendance records with automated parent alert triggers.'
+        challenge: 'Manual attendance registers were slow and prone to missed parent notifications during busy batch shifts.',
+        solution: 'Engineered custom ESP32 RFID firmware with device heartbeat, OTA endpoints, and cached sync (/api/attendance/sync-rfid) connected straight to Firebase.',
+        impact: 'Instant tap-to-cloud attendance records with automated parent push alerts.'
       },
       {
         title: 'Two Distinct Mobile User Journeys',
-        challenge: 'Students need study materials, PDFs, lectures, and tests; parents need clean attendance, notices, and performance views.',
-        solution: 'Built dedicated Student and Parent Android apps (`in.patelinstitutedgn.studentapp` & `parentapp`) sharing one cloud backend with custom notification sounds.',
-        impact: 'Focused, clutter-free experience for both audiences.'
+        challenge: 'Students need study PDFs, AI doubt solving, and MCQ tests; parents need clean RFID attendance, fee status, notices, and exam rankings.',
+        solution: 'Built dedicated Student and Parent Android apps (in.patelinstitutedgn.studentapp & parentapp) sharing one real-time Firebase backend with custom notification channels.',
+        impact: 'Focused, clutter-free daily experience for both students and guardians.'
       },
       {
-        title: 'AI-Assisted Content & Test Workflows',
-        challenge: 'Manually drafting repetitive test checks and parent summaries consumed significant staff hours.',
-        solution: 'Integrated server-side Gemini AI routes (`/api/gemini`, `/api/attendance/gemini`) with scheduled absent-alert automation.',
-        impact: 'Faster academic workflows managed straight from the web portal.'
+        title: 'AI-Assisted Workflows & Absentee Automation',
+        challenge: 'Manually tracking daily absentees and sending class updates consumed significant staff time every evening.',
+        solution: 'Integrated server-side Gemini AI routes and scheduled daily absent-alert APIs managed directly from the institute admin portal.',
+        impact: 'Faster academic operations with transparent parent communication.'
       }
     ],
     deliverables: [
-      'SEO-Optimized Next.js 16 Institute Website & PWA',
-      'Centralized Admin Panel (Courses, Toppers, Events, Notifications)',
-      'Dedicated Android Student App (Lectures, PDFs, Tests, AI Helper)',
-      'Dedicated Android Parent App (Attendance, Notices, Performance)',
-      'ESP32 RFID Firmware & Device Management APIs (Heartbeat & OTA)',
-      'Privacy Policy & Play Store Compliance Legal Pages'
+      'Official Next.js 16 Institute Website & PWA (www.patelinstitutedgn.in)',
+      'Centralized Admin Portal (Students, Fees, Attendance, Courses, Toppers, Notices)',
+      'Dedicated Android Student App — Live on Google Play',
+      'Dedicated Android Parent App — Live on Google Play',
+      'ESP32 RFID Attendance Firmware & Device Management APIs (Heartbeat & OTA)',
+      'Google Play Store Legal, Privacy & Compliance Pages'
     ],
     stats: [
       { label: 'Connected Platforms', value: '5' },
-      { label: 'Android Apps Shipped', value: '2' },
-      { label: 'Hardware Sync', value: 'ESP32 RFID' }
+      { label: 'Play Store Apps', value: '2 Live' },
+      { label: 'Total Project Value', value: '₹1,20,000' }
     ],
     pricingGuide: {
-      tierLabel: 'Enterprise Multi-App Ecosystem',
-      startingRange: '₹75,000+', // PROTOTYPE: confirm public starting bracket
-      timelineEstimate: '10–14 Weeks',
-      note: 'Indicative range for a custom web portal, admin system, dual mobile apps, and optional IoT/hardware integration. Final quote depends on exact modules.',
-      isPrototype: true
+      tierLabel: 'Complete Education Ecosystem (Delivered)',
+      startingRange: '₹1,20,000',
+      timelineEstimate: '10–12 Weeks',
+      note: 'Actual delivered project value covering the official institute website, admin portal, Student & Parent Google Play apps, and ESP32 RFID hardware integration.',
+      isPrototype: false
     },
     mockTitle: 'PID CONNECTED ECOSYSTEM',
     reviewRefId: '',
-    quote:
-      'Sample placeholder — replace with verified quote from Patel Institute Dongargaon management once approved for public display.',
-    author: 'Patel Institute Dongargaon',
-    authorRole: 'Client Review Pending Verification',
-    verifiedClient: false,
-    isPrototype: true,
+    quote: '',
+    author: 'Mr. Temlal Patel',
+    authorRole: 'Founder & Director, Patel Institute Dongargaon',
+    verifiedClient: true,
+    isPrototype: false,
     whatsappPrompt:
-      'Hi LeoVantage Web Studio! I saw the Patel Institute Dongargaon (Web + Apps + RFID) case study and want to discuss a similar education platform.'
+      'Hi LeoVantage Web Studio! I saw the Patel Institute Dongargaon (Website + Dual Apps + RFID — ₹1,20,000) case study and want to discuss a similar education platform.'
   },
+
+  /* ========================================================================
+     02. NEXTSTEP AI SOLUTIONS (WEBSITE + ADMIN + DESKTOP + APP)
+     ======================================================================== */
   {
     id: 'nextstep',
+    dataVersion: PROJECTS_DATA_VERSION,
     order: 2,
     title: 'NEXTSTEP AI Solutions',
     projectType: 'client',
     badgeText: 'CLIENT ECOSYSTEM • LIVE',
     image: PROJECT_IMAGES.nextstep,
+    coverImage: PROJECT_IMAGES.nextstep,
     category: 'client education web mobile erp',
-    categoryLabel: 'EDTECH • MOBILE APP, ADMIN & DESKTOP',
+    categoryLabel: 'EDTECH • WEBSITE, APP, ADMIN & DESKTOP',
     tagline:
-      'Multi-platform learning academy featuring a Capacitor Android app, React 19 Admin Panel, Windows Desktop (.exe) console, Jitsi live classes, and push alerts.',
+      'Multi-platform AI & tech academy ecosystem combining the official website, Google Play Android student app, React 19 Admin Panel, Windows Desktop (.exe), and Jitsi live classes.',
     year: '2026',
     tech: ['Vite 8', 'Capacitor 8', 'React 19', 'Electron', 'Firebase Functions', 'FCM Push', 'Jitsi Meet', 'PDF.js'],
     featured: true,
     status: 'Published',
     verificationStatus: 'Live in Production',
     client: 'NEXTSTEP AI Solutions',
-    location: 'Chhattisgarh, India',
+    clientFounder: 'Shubham Jadhav (Founder)',
+    clientPhone: '+91 9168482314',
+    clientAddress: '',
+    location: 'Maharashtra, India',
     industry: 'AI & Technical Education',
-    timeline: '8–10 Weeks', // PROTOTYPE
-    role: 'End-to-End Mobile App, Web Admin, Windows Desktop App & Cloud Backend',
-    platforms: ['Android Student App', 'Web Admin Panel', 'Windows Desktop .EXE', 'Live Classrooms', 'Legal Site (Deno)'],
-    liveUrl: 'https://nextstepacademy.online', // PROTOTYPE: confirm exact public URL
+    timeline: '6–8 Weeks',
+    role: 'Website, Android Learning App, Admin Panel & Windows Desktop Packaging',
+    platforms: ['Official Website', 'Android Student App', 'Web Admin Panel', 'Windows Desktop .EXE', 'Jitsi Live Classrooms'],
+    relatedProjects: ['nextstep-app'],
+    liveUrl: 'https://www.nextstepaisolution.online',
     playStoreUrls: [
       {
-        label: 'NEXTSTEP Academy App',
+        label: 'NEXTSTEP AI Solutions App',
         url: 'https://play.google.com/store/apps/details?id=com.nextstep.academy',
-        packageId: 'com.nextstep.academy',
-        isPrototype: true
+        packageId: 'com.nextstep.academy'
       }
     ],
     gallery: [
       {
         url: '/images/projects/nextstep/cover.webp',
-        caption: 'NEXTSTEP AI Solutions — Android Learning App Ecosystem',
+        caption: 'NEXTSTEP AI Solutions — Website, Android App & Desktop Admin Suite',
         type: 'desktop'
       },
       {
         url: '/images/projects/nextstep/app-home.webp',
-        caption: 'Student Home Dashboard with Quick Actions & Enrolled Courses',
+        caption: 'Student App Home Dashboard with Quick Actions & Enrolled Courses',
         type: 'mobile'
       },
       {
@@ -197,98 +224,105 @@ export const PROJECTS = [
     ],
     videoUrl: '',
     problem:
-      'Courses, study PDFs, recorded lectures, live sessions, admissions, and student notices were fragmented across multiple apps and chat groups — creating confusion for learners and extra manual coordination for administrators.',
+      'Courses, study PDFs, recorded lectures, live classes, admissions, and student alerts were spread across separate chat groups and tools — making student onboarding messy and slowing down academy management.',
     solution:
-      'We designed and built a unified EdTech suite: a smooth Capacitor-powered Android student app (`com.nextstep.academy`) with bundled PDF.js viewing and push alerts, a React 19 Admin Panel packaged both for the web and as an installable Windows desktop `.exe`, integrated Jitsi live classrooms, and an automated legal compliance site.',
+      'We built a unified EdTech suite: the official website (nextstepaisolution.online), a Capacitor Android student app on Google Play (com.nextstep.academy) with bundled PDF.js notes viewing and FCM alerts, a React 19 Admin Panel deployed both on web and as an installable Windows Desktop .exe, plus integrated Jitsi live classrooms.',
     challenges: [
       {
         title: 'Reliable In-App PDF & Lecture Delivery',
-        challenge: 'Opening study notes in external apps broke student focus and behaved inconsistently across Android phones.',
-        solution: 'Bundled a dedicated offline-friendly PDF.js viewer (`pdfJsNotesViewer.js`) alongside custom video playback and download management inside the Capacitor shell.',
-        impact: 'Smooth in-app study flow without jumping between third-party viewers.'
+        challenge: 'Opening study notes in external phone apps broke learner focus and failed on older Android devices.',
+        solution: 'Bundled a dedicated PDF.js notes viewer alongside in-app video playback and managed downloads inside the Capacitor Android shell.',
+        impact: 'Seamless in-app study flow without switching between third-party apps.'
       },
       {
-        title: 'Desktop-Speed Admin Operations',
-        challenge: 'Managing admissions, registrations, courses, chapters, teachers, reviews, and live classes needed a fast back-office app.',
-        solution: 'Packaged the React 19 Admin Panel both on Vercel and as an Electron Windows installer (`NEXTSTEP Admin Setup.exe`) with Firebase Auth & Cloud Functions.',
-        impact: 'Unified management for batches, notifications, notes, and live schedules.'
+        title: 'Fast Web + Desktop Admin Operations',
+        challenge: 'Managing admissions, courses, chapters, teachers, reviews, projects, and live classes required a snappy management workspace.',
+        solution: 'Packaged the React 19 Admin Panel both on Vercel and as an Electron Windows installer (.exe) backed by Firebase Auth and Cloud Functions.',
+        impact: 'Single unified back-office for content, admissions, and instant student push alerts.'
       },
       {
-        title: 'Live Classes & Instant Alerts',
-        challenge: 'Students missed scheduled classes and announcements when shared only on messaging groups.',
-        solution: 'Integrated Jitsi live sessions with Firebase Cloud Messaging push notifications and a dedicated Alert Center tab inside the app.',
-        impact: 'Single hub for live class links, announcements, and project submissions.'
+        title: 'Live Class Scheduling & Push Notifications',
+        challenge: 'Students frequently missed live class links shared inside crowded chat channels.',
+        solution: 'Connected Jitsi live sessions with Firebase Cloud Messaging push alerts and a dedicated Alert Center inside the student app.',
+        impact: 'One-tap access to live sessions, study materials, and student projects.'
       }
     ],
     deliverables: [
-      'Student Android App (`com.nextstep.academy`) via Capacitor 8',
+      'Official Website & Legal Compliance Portal (www.nextstepaisolution.online)',
+      'Google Play Student Android App (com.nextstep.academy)',
       'Web Admin Panel (Courses, Lectures, Notes, Admissions, Reviews, Projects)',
-      'Windows Desktop Admin Installer (Electron `.exe`)',
-      'Jitsi Live Classrooms & Firebase Push Notification System',
-      'Firebase Cloud Functions Backend & Firestore Security Setup',
-      'Dedicated Legal / Privacy Site (Deno Deploy & Static Export)'
+      'Installable Windows Desktop Admin Console (Electron .exe)',
+      'Jitsi Live Classrooms & Firebase Push Notification System'
     ],
     stats: [
-      { label: 'Client Surfaces', value: '4' },
+      { label: 'Client Surfaces', value: '5' },
       { label: 'Admin Packaging', value: 'Web + .EXE' },
-      { label: 'Live Delivery', value: 'Jitsi + FCM' }
+      { label: 'Project Value', value: '₹10,000' }
     ],
     pricingGuide: {
-      tierLabel: 'Custom EdTech LMS Suite',
-      startingRange: '₹55,000+', // PROTOTYPE
-      timelineEstimate: '8–12 Weeks',
-      note: 'Indicative range for a branded learning mobile app, full admin panel, live class integration, and optional Windows desktop packaging.',
-      isPrototype: true
+      tierLabel: 'EdTech Website, App & Admin Suite (Delivered)',
+      startingRange: '₹10,000',
+      timelineEstimate: '6–8 Weeks',
+      note: 'Actual delivered project value for NEXTSTEP AI Solutions covering the website, student Android app, admin panel, and live class setup.',
+      isPrototype: false
     },
-    mockTitle: 'NEXTSTEP LEARNING SUITE',
+    mockTitle: 'NEXTSTEP AI SOLUTIONS',
     reviewRefId: '',
-    quote:
-      'Sample placeholder — replace with verified quote from NEXTSTEP AI Solutions team once approved for public display.',
-    author: 'NEXTSTEP AI Solutions',
-    authorRole: 'Client Review Pending Verification',
-    verifiedClient: false,
-    isPrototype: true,
+    quote: '',
+    author: 'Shubham Jadhav',
+    authorRole: 'Founder, NEXTSTEP AI Solutions',
+    verifiedClient: true,
+    isPrototype: false,
     whatsappPrompt:
-      'Hi LeoVantage Web Studio! I saw the NEXTSTEP AI Solutions (EdTech App + Admin + Desktop) case study and want a quote for my academy or LMS.'
+      'Hi LeoVantage Web Studio! I saw the NEXTSTEP AI Solutions (Website + Play Store App + Admin) case study and want to discuss a similar EdTech platform.'
   },
+
+  /* ========================================================================
+     03. ARCHITECT SOHAN MALI (PORTFOLIO WEBSITE + CUSTOM DESKTOP CMS)
+     ======================================================================== */
   {
     id: 'sohan-mali-architect',
+    dataVersion: PROJECTS_DATA_VERSION,
     order: 3,
     title: 'Architect Sohan Mali',
     projectType: 'client',
     badgeText: 'CLIENT WEB + CMS • LIVE',
     image: PROJECT_IMAGES['sohan-mali-architect'],
+    coverImage: PROJECT_IMAGES['sohan-mali-architect'],
     category: 'client web cms architecture',
     categoryLabel: 'ARCHITECTURE • PORTFOLIO & DESKTOP CMS',
     tagline:
-      'Luxury editorial architecture website powered by real-time Firebase sync and a custom Electron + Express + Cloudinary CMS panel supporting bilingual categories.',
+      'Luxury editorial architecture website (architectsohanmali.com) powered by real-time Firebase sync and a custom Electron + Express + Cloudinary CMS panel supporting bilingual categories.',
     year: '2026',
     tech: ['React 18', 'TypeScript', 'Vite', 'Firebase Realtime DB', 'Electron', 'Express.js', 'Cloudinary'],
     featured: true,
     status: 'Published',
     verificationStatus: 'Live in Production',
-    client: 'Architect Sohan Mali Studio',
-    location: 'India', // PROTOTYPE: confirm city
+    client: 'Architect Sohan Mali',
+    clientFounder: 'Ar. Sohan Mali (Founder)',
+    clientPhone: '+91 8237535549',
+    clientAddress: 'F102, Commercial Complex-2, Viraj City, Kagal, Kolhapur',
+    location: 'Kagal, Kolhapur, Maharashtra',
     industry: 'Architecture & Interior Design',
-    timeline: '5–6 Weeks', // PROTOTYPE
-    role: 'Frontend Re-Architecture, Real-Time CMS Integration & Admin Tooling',
+    timeline: '4–5 Weeks',
+    role: 'Frontend Re-Architecture, Real-Time CMS Integration & Desktop Admin Tooling',
     platforms: ['Editorial Public Website', 'Custom Desktop CMS (.EXE)', 'Serverless API (Vercel)', 'Cloudinary Media Pipeline'],
-    liveUrl: '', // PROTOTYPE: add live domain URL
+    liveUrl: 'https://www.architectsohanmali.com',
     playStoreUrls: [],
     gallery: [
       {
         url: '/images/projects/sohan-mali-architect/cover.webp',
-        caption: 'Editorial Portfolio & Real-Time CMS Showcase',
+        caption: 'Architect Sohan Mali — Real-Time Portfolio & CMS Showcase',
         type: 'desktop'
       },
       {
         url: '/images/projects/sohan-mali-architect/arch-01.webp',
-        caption: 'Real Architectural Project Visual from Studio Catalogue',
+        caption: 'Architectural Elevation Showcase from Live Studio Catalogue',
         type: 'desktop'
       },
       {
         url: '/images/projects/sohan-mali-architect/arch-02.webp',
-        caption: 'Responsive Gallery Card & High-Res Detail Preview',
+        caption: 'Interior Craftsmanship & Responsive Detail Modal Gallery',
         type: 'desktop'
       },
       {
@@ -298,154 +332,474 @@ export const PROJECTS = [
       },
       {
         url: '/images/projects/sohan-mali-architect/arch-04.webp',
-        caption: 'Optimized Media Delivery via Cloudinary & Asset Resolver',
+        caption: 'Optimized High-Resolution Media Delivery via Cloudinary',
         type: 'desktop'
       }
     ],
     videoUrl: '',
     problem:
-      'The previous single-file ~99 KB static HTML site broke whenever new projects, categories, or testimonials were added — and its admin panel wrote to three separate places (local JSON, Firebase, and an old HTML publisher) causing live content drift.',
+      'The previous static ~99 KB single-file HTML site broke whenever new projects, categories, or testimonials were added — and its admin panel wrote to three separate stores (local JSON, Firebase, and an HTML publisher), causing constant live-site drift.',
     solution:
-      'We re-architected the public showcase into a strictly typed React 18 + TypeScript app that subscribes directly to Firebase Realtime Database (`onValue`), making every add, edit, or delete in the custom Electron/Express CMS appear instantaneously with zero manual HTML rebuilds.',
+      'We re-architected the public website (architectsohanmali.com) into a strictly typed React 18 + TypeScript app subscribing live to Firebase Realtime Database (onValue), so every project edit, upload, or category added in the custom Electron/Express CMS reflects immediately with zero manual HTML rebuilds.',
     challenges: [
       {
         title: 'Eliminating CMS & Live Site Drift',
-        challenge: 'Previously, adding new featured cards or categories failed silently because the old DOM mutated fixed HTML nodes by index.',
-        solution: 'Replaced static DOM mutation with a single typed data contract (`src/types/content.ts`) and live Firebase `onValue` subscription rendering dynamic arrays.',
-        impact: 'Admin updates appear immediately on the live website with zero publish step.'
+        challenge: 'Adding new featured cards or categories failed silently because legacy DOM scripts mutated fixed HTML elements by index.',
+        solution: 'Replaced static DOM mutation with a typed data contract and live Firebase onValue subscription rendering dynamic project arrays.',
+        impact: 'Admin edits go live instantaneously with zero manual publish steps.'
       },
       {
         title: 'Bilingual & Dynamic Category Engine',
-        challenge: 'The studio needed custom project categories including Hindi (`रेखाटने` — Sketches & Drawings) without hard-coded filters.',
-        solution: 'Built data-driven filter pills and modal galleries derived directly from live database records.',
-        impact: 'Unlimited new categories & galleries manageable directly by the studio.'
+        challenge: 'The studio needed custom categories including Hindi (रेखाटने — Sketches & Drawings) without hard-coded filters.',
+        solution: 'Engineered data-driven category filter pills and lightbox galleries generated directly from live database records.',
+        impact: 'Unlimited project categories manageable directly by the architect.'
       },
       {
         title: 'Hybrid Legacy + Cloud Media Resolution',
-        challenge: 'Over 80 legacy project images lived on relative paths while new uploads went to Cloudinary.',
-        solution: 'Created a unified `assetUrl()` resolver seamlessly supporting both legacy `/media/*` paths and HTTPS Cloudinary URLs.',
-        impact: 'Zero broken images across historical and newly uploaded projects.'
+        challenge: 'Over 80 legacy architectural images used relative file paths while new admin uploads went to Cloudinary.',
+        solution: 'Created a unified assetUrl() resolver seamlessly handling both legacy /media/* paths and HTTPS Cloudinary URLs.',
+        impact: 'Zero broken images across historical and newly published projects.'
       }
     ],
     deliverables: [
-      'Luxury Editorial React 18 + TypeScript Website',
-      'Live Firebase Realtime Database Integration (`onValue`)',
+      'Luxury Editorial React 18 + TypeScript Website (www.architectsohanmali.com)',
+      'Real-Time Firebase Realtime Database Integration (onValue)',
       'Dynamic Filterable Portfolio & Lightbox Modal Galleries',
       'Custom Electron Desktop & Express Admin CMS Panel',
-      'Vercel Serverless API & Cloudinary Media Pipeline',
-      'SEO-Ready Privacy & Responsive Mobile/Desktop Layouts'
+      'Vercel Serverless API & Cloudinary Media Pipeline'
     ],
     stats: [
       { label: 'Media Assets Managed', value: '87+' },
-      { label: 'Initial Catalogue', value: '12+ Projects' },
-      { label: 'Publish Sync', value: 'Real-Time' }
+      { label: 'Publish Sync', value: 'Real-Time' },
+      { label: 'Project Value', value: '₹8,000' }
     ],
     pricingGuide: {
-      tierLabel: 'Custom Portfolio + CMS',
-      startingRange: '₹28,000 – ₹45,000', // PROTOTYPE
-      timelineEstimate: '4–6 Weeks',
-      note: 'Indicative range for a custom-designed brand website with a real-time admin panel, dynamic gallery management, and cloud image uploads.',
-      isPrototype: true
+      tierLabel: 'Custom Architecture Portfolio & CMS (Delivered)',
+      startingRange: '₹8,000',
+      timelineEstimate: '4–5 Weeks',
+      note: 'Actual delivered investment for Architect Sohan Mali covering the custom React portfolio website, real-time Firebase sync, and custom admin CMS.',
+      isPrototype: false
     },
     mockTitle: 'ARCHITECT SOHAN MALI CMS',
     reviewRefId: '',
-    quote:
-      'Sample placeholder — replace with verified quote from Architect Sohan Mali once approved for public display.',
-    author: 'Architect Sohan Mali',
-    authorRole: 'Client Review Pending Verification',
-    verifiedClient: false,
-    isPrototype: true,
+    quote: '',
+    author: 'Ar. Sohan Mali',
+    authorRole: 'Founder, Architect Sohan Mali Studio',
+    verifiedClient: true,
+    isPrototype: false,
     whatsappPrompt:
-      'Hi LeoVantage Web Studio! I saw the Architect Sohan Mali portfolio & custom CMS case study and want a similar website with admin panel.'
+      'Hi LeoVantage Web Studio! I saw the Architect Sohan Mali website & custom CMS case study and want a similar portfolio website.'
   },
+
+  /* ========================================================================
+     04. VASTU PURUSH / VASTUTEJ INFRATECH (BRAND WEBSITE + SITE ERP)
+     ======================================================================== */
   {
     id: 'vastu-purush',
+    dataVersion: PROJECTS_DATA_VERSION,
     order: 4,
-    title: 'Vastu Purush / Vastutej Infratech', // PROTOTYPE: confirm final public brand name
+    title: 'Vastutej Infratech (Vastu Purush)',
     projectType: 'client',
     badgeText: 'CLIENT WEB + ERP • LIVE',
     image: PROJECT_IMAGES['vastu-purush'],
+    coverImage: PROJECT_IMAGES['vastu-purush'],
     category: 'client web erp construction',
-    categoryLabel: 'CONSTRUCTION • BRAND SITE & ERP',
+    categoryLabel: 'CONSTRUCTION • BRAND SITE & SITE ERP',
     tagline:
-      'Brand showcase website paired with a custom React 19 construction site management ERP for multi-site material, labour, billing, and PDF reporting.',
+      'Official construction brand website (vastutejinfratech.com) paired with a custom React 19 site management ERP for multi-site material, labour, billing, and PDF reporting.',
     year: '2026',
     tech: ['React 19', 'Vite 8', 'Firebase', 'Recharts', 'jsPDF + AutoTable', 'HTML/CSS/JS'],
     featured: true,
     status: 'Published',
     verificationStatus: 'Live in Production',
-    client: 'Vastutej Infratech (Vastu Purush)', // PROTOTYPE: confirm exact client name
-    location: 'Maharashtra / India', // PROTOTYPE
+    client: 'Vastutej Infratech (Vastu Purush)',
+    clientFounder: 'Vastutej Infratech Management',
+    clientPhone: '+91 9209912729',
+    clientAddress: 'C S No 1829, Shop No 3, Sangaon Road Naka, Near Dr Kazi Hospital, Kagal - 416216',
+    location: 'Kagal, Maharashtra',
     industry: 'Construction & Infrastructure',
-    timeline: '6–8 Weeks', // PROTOTYPE
-    role: 'Web Showcase Design & Custom Construction ERP Development',
-    platforms: ['Construction Brand Website', 'Internal Site Management ERP', 'PDF Billing Engine', 'Visual Analytics'],
-    liveUrl: '', // PROTOTYPE: confirm live URL (avoid exposing internal GitHub Pages if custom domain exists)
+    timeline: '5–7 Weeks',
+    role: 'Construction Showcase Website & Custom Site Expense ERP Engineering',
+    platforms: ['Official Brand Website', 'Construction ERP Dashboard', 'PDF Billing Engine', 'Expense Analytics'],
+    liveUrl: 'https://www.vastutejinfratech.com',
     playStoreUrls: [],
     gallery: [
       {
         url: '/images/projects/vastu-purush/cover.webp',
-        caption: 'Construction Brand Website & Management ERP Module Overview',
+        caption: 'Vastutej Infratech — Brand Website & Site Management ERP Modules',
         type: 'desktop'
       }
     ],
     videoUrl: '',
     problem:
-      'Construction contractors and site owners often lose track of cement/steel vendor advances, daily labour worker payouts, partial vs paid bills, and true site-level costs when juggling paper notebooks and spreadsheets.',
+      'Construction contractors and project owners struggled to reconcile vendor material deliveries, daily labour advances, partial bill payments, and true per-site profitability when juggling paper registers and spreadsheets.',
     solution:
-      'We built a premium public-facing brand website (`Vastutej Infratech`) alongside a dedicated React 19 Construction Management ERP connected to Firebase — tracking ongoing and completed sites, material ledgers, labour entries, payment modes (`Cash`, `UPI`, `NEFT`, `Cheque`), Recharts financial analytics, and instant `jsPDF` bill exports.',
+      'We launched the official Vastutej Infratech brand showcase website (vastutejinfratech.com) alongside a dedicated React 19 Construction Management ERP synced with Firebase — tracking ongoing & completed sites, material ledgers, labour entries, payment modes (Cash, UPI, NEFT, Cheque), Recharts analytics, and instant jsPDF bill exports.',
     challenges: [
       {
         title: 'Multi-Site Material & Labour Accounting',
-        challenge: 'Each site mixes vendor materials, contractor labour advances, partial settlements, and overheads.',
-        solution: 'Structured separate real-time Firebase collections for sites, material entries, labour entries, and direct bills with live advance/remaining balance computation.',
-        impact: 'Clear financial snapshot per site without manual Excel formulas.'
+        challenge: 'Each active site blends cement/steel vendors, contractor labour payouts, partial advances, and overheads.',
+        solution: 'Structured dedicated real-time Firebase collections for sites, material entries, labour entries, and direct bills with automatic advance/remaining balance totals.',
+        impact: 'Instant financial clarity per construction site without fragile Excel sheets.'
       },
       {
-        title: 'Instant Printable Billing & Financial Visuals',
-        challenge: 'Owners needed ready-to-share PDF summaries and quick cost-breakdown charts on desktop and tablet.',
-        solution: 'Integrated `jsPDF` + `jspdf-autotable` for downloadable tabular bills and `Recharts` for live Material vs Labour vs Revenue comparison.',
-        impact: 'Professional client/contractor statements generated in one click.'
+        title: 'One-Click Printable Billing & Visual Breakdown',
+        challenge: 'Management needed clean downloadable client/contractor bills and quick Material vs Labour cost visuals.',
+        solution: 'Integrated jsPDF + jspdf-autotable for formatted tabular invoices and Recharts for live cost and revenue distribution.',
+        impact: 'Audit-ready site statements generated in a single click.'
       }
     ],
     deliverables: [
-      'Premium Construction Showcase Website (Residential, Commercial, Interior, Infra)',
-      'Custom React 19 Site Management & ERP Dashboard',
-      'Ongoing & Completed Sites Tracker with Progress & Contractors',
+      'Official Construction Brand Website (www.vastutejinfratech.com)',
+      'Custom React 19 Construction Site Management ERP Dashboard',
+      'Ongoing & Completed Sites Tracker with Contractors & Milestones',
       'Material & Labour Expense Ledgers (Paid / Partial / Advance / Unpaid)',
-      'Interactive Cost & Revenue Charts (Recharts)',
-      'One-Click PDF Bill & Report Generator (jsPDF AutoTable)'
+      'Interactive Financial Analytics Charts (Recharts)',
+      'One-Click PDF Bill & Report Export Engine (jsPDF AutoTable)'
     ],
     stats: [
       { label: 'Core ERP Modules', value: '5+' },
-      { label: 'Expense Categories', value: 'Material & Labour' },
-      { label: 'Export Engine', value: 'PDF Bills' }
+      { label: 'Export Engine', value: 'PDF Bills' },
+      { label: 'Project Value', value: '₹15,000' }
     ],
     pricingGuide: {
-      tierLabel: 'Business Website + Custom ERP',
-      startingRange: '₹45,000 – ₹85,000', // PROTOTYPE
-      timelineEstimate: '6–10 Weeks',
-      note: 'Indicative range for a branded business website plus a custom internal operations dashboard with PDF billing and role-based Firebase access.',
-      isPrototype: true
+      tierLabel: 'Construction Website + Site ERP (Delivered)',
+      startingRange: '₹15,000',
+      timelineEstimate: '5–7 Weeks',
+      note: 'Actual delivered investment for Vastutej Infratech covering the official construction website and custom site management & PDF billing dashboard.',
+      isPrototype: false
     },
-    mockTitle: 'VASTUTEJ CONSTRUCTION ERP',
+    mockTitle: 'VASTUTEJ INFRATECH ERP',
     reviewRefId: '',
-    quote:
-      'Sample placeholder — replace with verified quote from Vastu Purush / Vastutej Infratech once approved for public display.',
+    quote: '',
     author: 'Vastutej Infratech',
-    authorRole: 'Client Review Pending Verification',
-    verifiedClient: false,
-    isPrototype: true,
+    authorRole: 'Client, Kagal, Maharashtra',
+    verifiedClient: true,
+    isPrototype: false,
     whatsappPrompt:
-      'Hi LeoVantage Web Studio! I saw the Vastu Purush / Construction ERP case study and want to build a similar site management dashboard.'
+      'Hi LeoVantage Web Studio! I saw the Vastutej Infratech (Website + Construction ERP — ₹15,000) case study and want to discuss a similar project.'
   },
+
+  /* ========================================================================
+     05. PID STUDENT APP (STANDALONE CLIENT MOBILE APP)
+     ======================================================================== */
+  {
+    id: 'pid-student-app',
+    dataVersion: PROJECTS_DATA_VERSION,
+    order: 5,
+    title: 'PID Student App',
+    projectType: 'client',
+    badgeText: 'CLIENT MOBILE APP • PLAY STORE',
+    image: PROJECT_IMAGES['pid-student-app'],
+    coverImage: PROJECT_IMAGES['pid-student-app'],
+    category: 'client mobile education',
+    categoryLabel: 'ANDROID APP • STUDENT LEARNING PORTAL',
+    tagline:
+      'Dedicated Google Play Android app for Patel Institute Dongargaon students — combining chapter-wise PDF study notes, Gemini AI doubt solving, online MCQ tests, and live RFID attendance tracking.',
+    year: '2026',
+    tech: ['Capacitor 8', 'Expo / React Native', 'Firebase Auth & Firestore', 'FCM Push', 'Gemini AI', 'PDF Reader'],
+    featured: false,
+    status: 'Published',
+    verificationStatus: 'Live on Google Play',
+    client: 'Patel Institute Dongargaon',
+    clientFounder: 'Mr. Temlal Patel (Founder & Director)',
+    clientPhone: '+91 8319002877',
+    clientAddress: 'Matiya Road, Near Saket Dham, Dongargaon, Chhattisgarh - 491445',
+    location: 'Dongargaon, Chhattisgarh',
+    industry: 'Education & Student Learning',
+    timeline: 'Part of 10–12 Week PID Build',
+    role: 'Android App Architecture, UI/UX, Offline PDF & AI Integration, Play Store Launch',
+    platforms: ['Android Student App (Google Play)', 'Shared PID Cloud Backend'],
+    parentProjectId: 'pid-education',
+    relatedProjects: ['pid-education', 'pid-parent-app'],
+    liveUrl: 'https://www.patelinstitutedgn.in',
+    playStoreUrls: [
+      {
+        label: 'Google Play — PID Student App',
+        url: 'https://play.google.com/store/apps/details?id=in.patelinstitutedgn.studentapp',
+        packageId: 'in.patelinstitutedgn.studentapp'
+      }
+    ],
+    gallery: [
+      {
+        url: '/images/projects/pid-student-app/cover.webp',
+        caption: 'PID Student App — Monthly Attendance Ring & Learning Hub',
+        type: 'desktop'
+      },
+      {
+        url: '/images/projects/pid-student-app/icon.webp',
+        caption: 'Official PID Student App Google Play Launcher Icon',
+        type: 'desktop'
+      }
+    ],
+    videoUrl: '',
+    problem:
+      'Students across Class 2nd to 12th, JEE, NEET, and Navodaya batches needed one reliable mobile companion for notes, MCQ practice, doubt clearing, and attendance tracking — instead of hunting through scattered WhatsApp attachments.',
+    solution:
+      'We designed and published the official PID Student App (in.patelinstitutedgn.studentapp) on Google Play with a live monthly attendance ring synced to ESP32 RFID logs, structured chapter-wise study materials with offline downloads, an in-app Gemini AI doubt solver, timed MCQ tests, and custom-sound class alerts.',
+    challenges: [
+      {
+        title: 'Real-Time Attendance Calculation with Holidays & Leaves',
+        challenge: 'Showing accurate monthly attendance percentages required accounting for batch start/end dates, class-specific holidays, and approved leave applications.',
+        solution: 'Built a deterministic client-side attendance engine syncing live with Firestore attendance, holiday, and leave collections.',
+        impact: 'Students always see transparent Study Days, Present, Absent, and Monthly % metrics.'
+      },
+      {
+        title: 'Reliable Alerts & Low-Bandwidth Study Access',
+        challenge: 'Students in semi-urban areas often face spotty mobile connectivity while studying notes or waiting for exam notifications.',
+        solution: 'Added managed offline PDF/material downloads, persistent local caching, and custom FCM notification channels with battery-optimization guidance.',
+        impact: 'Uninterrupted revision even offline plus reliable instant institute alerts.'
+      }
+    ],
+    deliverables: [
+      'Live Google Play Android App (in.patelinstitutedgn.studentapp)',
+      'Student Dashboard with Circular Monthly Attendance Ring & Board Chips',
+      'Chapter-Wise Study Materials, Video Lectures & Offline PDF Reader',
+      'Integrated Gemini AI Doubt Solver & Online MCQ Test Engine',
+      'Custom-Sound Firebase Cloud Messaging Push Notifications'
+    ],
+    stats: [
+      { label: 'Store Status', value: 'Google Play' },
+      { label: 'Core Modules', value: '6+' },
+      { label: 'Ecosystem Value', value: '₹1,20,000 Total' }
+    ],
+    pricingGuide: {
+      tierLabel: 'Part of ₹1,20,000 PID Ecosystem',
+      startingRange: 'Included in ₹1,20,000',
+      timelineEstimate: '4–6 Weeks (Standalone App)',
+      note: 'Built and delivered as part of the complete ₹1,20,000 Patel Institute Dongargaon ecosystem (Website + Admin + Student App + Parent App + ESP32 RFID). Contact us for standalone education app pricing.',
+      isPrototype: false
+    },
+    mockTitle: 'PID STUDENT APP',
+    reviewRefId: '',
+    quote: '',
+    author: 'Mr. Temlal Patel',
+    authorRole: 'Founder & Director, Patel Institute Dongargaon',
+    verifiedClient: true,
+    isPrototype: false,
+    whatsappPrompt:
+      'Hi LeoVantage Web Studio! I saw the PID Student App on Google Play and want to build a similar student learning app for my institute.'
+  },
+
+  /* ========================================================================
+     06. PID PARENT APP (STANDALONE CLIENT MOBILE APP)
+     ======================================================================== */
+  {
+    id: 'pid-parent-app',
+    dataVersion: PROJECTS_DATA_VERSION,
+    order: 6,
+    title: 'PID Parent App',
+    projectType: 'client',
+    badgeText: 'CLIENT MOBILE APP • PLAY STORE',
+    image: PROJECT_IMAGES['pid-parent-app'],
+    coverImage: PROJECT_IMAGES['pid-parent-app'],
+    category: 'client mobile education',
+    categoryLabel: 'ANDROID APP • GUARDIAN TRACKING COMPANION',
+    tagline:
+      'Real-time Google Play Android app for Patel Institute Dongargaon parents — delivering live RFID check-in/out status, fee installment tracking, test rankings, and instant absent alerts.',
+    year: '2026',
+    tech: ['Capacitor 8', 'Expo / React Native', 'Firebase Firestore', 'FCM Push', 'ESP32 RFID Cloud Sync'],
+    featured: false,
+    status: 'Published',
+    verificationStatus: 'Live on Google Play',
+    client: 'Patel Institute Dongargaon',
+    clientFounder: 'Mr. Temlal Patel (Founder & Director)',
+    clientPhone: '+91 8319002877',
+    clientAddress: 'Matiya Road, Near Saket Dham, Dongargaon, Chhattisgarh - 491445',
+    location: 'Dongargaon, Chhattisgarh',
+    industry: 'Education & Parent Communication',
+    timeline: 'Part of 10–12 Week PID Build',
+    role: 'Parent UX Design, Real-Time Attendance & Fee Sync, Play Store Launch',
+    platforms: ['Android Parent App (Google Play)', 'Real-Time RFID Notification Bridge'],
+    parentProjectId: 'pid-education',
+    relatedProjects: ['pid-education', 'pid-student-app'],
+    liveUrl: 'https://www.patelinstitutedgn.in',
+    playStoreUrls: [
+      {
+        label: 'Google Play — PID Parent App',
+        url: 'https://play.google.com/store/apps/details?id=in.patelinstitutedgn.parentapp',
+        packageId: 'in.patelinstitutedgn.parentapp'
+      }
+    ],
+    gallery: [
+      {
+        url: '/images/projects/pid-parent-app/cover.webp',
+        caption: 'PID Parent App — Live RFID Status, Fee Tracker & Monthly Attendance',
+        type: 'desktop'
+      },
+      {
+        url: '/images/projects/pid-parent-app/icon.webp',
+        caption: 'Official PID Parent App Google Play Launcher Icon',
+        type: 'desktop'
+      }
+    ],
+    videoUrl: '',
+    problem:
+      'Parents had no instant way to verify whether their child reached coaching on time, check pending fee installments, or review monthly exam progress without calling the office desk.',
+    solution:
+      'We built and launched the dedicated PID Parent App (in.patelinstitutedgn.parentapp) on Google Play — streaming live RFID check-in/check-out timestamps, real-time fee installment balances, color-coded monthly attendance rings, academic performance rankings, batch validity dates, and class-targeted notices straight to parents’ phones.',
+    challenges: [
+      {
+        title: 'Instant Guardian Peace of Mind via RFID',
+        challenge: 'Parents needed immediate confirmation of arrival and absence without refreshing manually.',
+        solution: 'Connected the institute’s ESP32 RFID readers directly to Firebase listeners and scheduled absent-alert notifications targeting each parent’s registered device.',
+        impact: 'Live Present/Absent status with exact check-in time visible right on the home screen.'
+      },
+      {
+        title: 'Zero-Confusion UI for Non-Technical Parents',
+        challenge: 'Many parents prefer simple, visual status cards over dense tables or menus.',
+        solution: 'Designed high-contrast Today Attendance, Fee Status, Monthly Ring, and Notice cards with clear color indicators (Green Paid / Present vs Amber Due / Red Absent).',
+        impact: 'Effortless daily adoption by parents across every age group.'
+      }
+    ],
+    deliverables: [
+      'Live Google Play Android App (in.patelinstitutedgn.parentapp)',
+      'Live Guardian Dashboard with RFID Verified Status & Check-In Timestamps',
+      'Installment-Wise Fee Status & Pending Dues Card',
+      'Monthly Attendance Ring, Academic Performance & Class Ranking View',
+      'Automated Targeted Notices, Exam Alerts & Batch Validity Tracker'
+    ],
+    stats: [
+      { label: 'Store Status', value: 'Google Play' },
+      { label: 'Sync Source', value: 'Live RFID' },
+      { label: 'Ecosystem Value', value: '₹1,20,000 Total' }
+    ],
+    pricingGuide: {
+      tierLabel: 'Part of ₹1,20,000 PID Ecosystem',
+      startingRange: 'Included in ₹1,20,000',
+      timelineEstimate: '4–6 Weeks (Standalone App)',
+      note: 'Built and delivered as part of the complete ₹1,20,000 Patel Institute Dongargaon ecosystem. Contact us to add a dedicated Parent Companion App to your school or coaching institute.',
+      isPrototype: false
+    },
+    mockTitle: 'PID PARENT APP',
+    reviewRefId: '',
+    quote: '',
+    author: 'Mr. Temlal Patel',
+    authorRole: 'Founder & Director, Patel Institute Dongargaon',
+    verifiedClient: true,
+    isPrototype: false,
+    whatsappPrompt:
+      'Hi LeoVantage Web Studio! I saw the PID Parent App on Google Play and want a similar parent tracking app for our institute.'
+  },
+
+  /* ========================================================================
+     07. NEXTSTEP AI SOLUTIONS APP (STANDALONE CLIENT MOBILE APP)
+     ======================================================================== */
+  {
+    id: 'nextstep-app',
+    dataVersion: PROJECTS_DATA_VERSION,
+    order: 7,
+    title: 'NEXTSTEP AI Solutions App',
+    projectType: 'client',
+    badgeText: 'CLIENT MOBILE APP • PLAY STORE',
+    image: PROJECT_IMAGES['nextstep-app'],
+    coverImage: PROJECT_IMAGES['nextstep-app'],
+    category: 'client mobile education',
+    categoryLabel: 'ANDROID APP • LEARNING & LIVE CLASSES',
+    tagline:
+      'Official Google Play Android learning app for NEXTSTEP AI Solutions — featuring enrolled batch management, in-app PDF.js study notes, Jitsi live classes, student projects, and push alerts.',
+    year: '2026',
+    tech: ['Vite 8', 'Capacitor 8', 'Firebase Auth & Firestore', 'FCM Push', 'PDF.js', 'Jitsi Meet'],
+    featured: false,
+    status: 'Published',
+    verificationStatus: 'Live on Google Play',
+    client: 'NEXTSTEP AI Solutions',
+    clientFounder: 'Shubham Jadhav (Founder)',
+    clientPhone: '+91 9168482314',
+    clientAddress: '',
+    location: 'Maharashtra, India',
+    industry: 'AI & Technical Education',
+    timeline: 'Part of NEXTSTEP Academy Build',
+    role: 'Hybrid Android App Engineering, In-App PDF/Video Engine & Play Store Release',
+    platforms: ['Android Student App (Google Play)', 'Firebase Cloud Backend'],
+    parentProjectId: 'nextstep',
+    relatedProjects: ['nextstep'],
+    liveUrl: 'https://www.nextstepaisolution.online',
+    playStoreUrls: [
+      {
+        label: 'Google Play — NEXTSTEP App',
+        url: 'https://play.google.com/store/apps/details?id=com.nextstep.academy',
+        packageId: 'com.nextstep.academy'
+      }
+    ],
+    gallery: [
+      {
+        url: '/images/projects/nextstep-app/cover.webp',
+        caption: 'NEXTSTEP AI Solutions App — Student Learning Interface',
+        type: 'desktop'
+      },
+      {
+        url: '/images/projects/nextstep-app/app-home.webp',
+        caption: 'Home Dashboard — Quick Actions for Courses, Live, Notes & Projects',
+        type: 'mobile'
+      },
+      {
+        url: '/images/projects/nextstep-app/app-courses.webp',
+        caption: 'Enrolled Batches & Course Explorer with Instant Study Material Access',
+        type: 'mobile'
+      }
+    ],
+    videoUrl: '',
+    problem:
+      'Learners enrolling in technical and AI batches needed a fast, branded Android app to browse courses, join live classes, read study PDFs, explore projects, and get instant batch updates in one place.',
+    solution:
+      'We engineered and published NEXTSTEP AI Solutions App (com.nextstep.academy) on Google Play using Capacitor 8 + Vite, pairing a clean 6-tab navigation bar (Home, Courses, Live, Alert, Projects, Profile) with an embedded PDF.js notes viewer, Jitsi live rooms, and real-time Firebase sync to the admin panel.',
+    challenges: [
+      {
+        title: 'Smooth Document & Video Learning Inside One Shell',
+        challenge: 'External browser redirects made accessing lectures and PDF notes feel disjointed on Android.',
+        solution: 'Embedded PDF.js rendering, local download caching, screen orientation handling, and in-app video playback directly inside the Capacitor runtime.',
+        impact: 'Cohesive, native-feeling student study experience.'
+      },
+      {
+        title: 'Live Sync with Web & Windows Desktop Admin',
+        challenge: 'Courses, batches, projects, and announcements updated by teachers needed to reach students instantly.',
+        solution: 'Connected the app directly to Firebase Firestore and Cloud Messaging push alerts triggered from the NEXTSTEP Admin Panel.',
+        impact: 'Zero lag between admin publishing and student phone updates.'
+      }
+    ],
+    deliverables: [
+      'Live Google Play Android App (com.nextstep.academy)',
+      'My Batch & Explore Course Catalog with Enrollment Badges',
+      'Bundled Offline-Friendly PDF.js Study Notes Viewer & Downloads',
+      'One-Tap Jitsi Live Classrooms & Real-Time Alert Center',
+      'Student Projects Gallery & Profile Management'
+    ],
+    stats: [
+      { label: 'Store Status', value: 'Google Play' },
+      { label: 'Navigation Tabs', value: '6 Core Views' },
+      { label: 'Package Value', value: '₹10,000 Total' }
+    ],
+    pricingGuide: {
+      tierLabel: 'Included in ₹10,000 NEXTSTEP Package',
+      startingRange: 'Included in ₹10,000',
+      timelineEstimate: '3–5 Weeks (Standalone App)',
+      note: 'Delivered alongside the NEXTSTEP AI Solutions website and admin panel as a complete ₹10,000 package. Reach out for a custom coaching or LMS app quote.',
+      isPrototype: false
+    },
+    mockTitle: 'NEXTSTEP STUDENT APP',
+    reviewRefId: '',
+    quote: '',
+    author: 'Shubham Jadhav',
+    authorRole: 'Founder, NEXTSTEP AI Solutions',
+    verifiedClient: true,
+    isPrototype: false,
+    whatsappPrompt:
+      'Hi LeoVantage Web Studio! I saw the NEXTSTEP AI Solutions Android App on Google Play and want a similar app for my courses.'
+  },
+
+  /* ========================================================================
+     08. WAKEUP BELL (IN-HOUSE GOOGLE PLAY PRODUCT)
+     ======================================================================== */
   {
     id: 'wakeup-bell',
-    order: 5,
+    dataVersion: PROJECTS_DATA_VERSION,
+    order: 8,
     title: 'WakeUp Bell',
     projectType: 'product',
     badgeText: 'GOOGLE PLAY PRODUCT • ANDROID',
     image: PROJECT_IMAGES['wakeup-bell'],
+    coverImage: PROJECT_IMAGES['wakeup-bell'],
     category: 'product mobile productivity',
     categoryLabel: 'NATIVE ANDROID • SMART ALARM UTILITY',
     tagline:
@@ -456,6 +810,9 @@ export const PROJECTS = [
     status: 'Published',
     verificationStatus: 'Live on Google Play',
     client: 'LeoVantage Web Studio (In-House Product)',
+    clientFounder: 'Built In-House by LeoVantage Studio',
+    clientPhone: '',
+    clientAddress: '',
     location: 'Google Play Store',
     industry: 'Mobile Productivity & Utility',
     timeline: '4–6 Weeks',
@@ -466,8 +823,7 @@ export const PROJECTS = [
       {
         label: 'Google Play — WakeUp Bell',
         url: 'https://play.google.com/store/apps/details?id=com.wakelock.ai',
-        packageId: 'com.wakelock.ai',
-        isPrototype: true
+        packageId: 'com.wakelock.ai'
       }
     ],
     gallery: [
@@ -486,7 +842,7 @@ export const PROJECTS = [
     problem:
       'Heavy sleepers routinely dismiss or snooze standard phone alarms while half-asleep — or force-close the app and lower volume — causing missed mornings and broken routines.',
     solution:
-      'We engineered a native Kotlin & Jetpack Compose alarm (`com.wakelock.ai`, v1.2.0) enforcing real physical wake-up via registered QR/Barcode scans powered by CameraX + ML Kit, snooze penalties, Accessibility/Overlay/Device Admin anti-cheat guards, and automatic post-alarm morning app handoff.',
+      'We engineered a native Kotlin & Jetpack Compose alarm (com.wakelock.ai, v1.2.0) enforcing real physical wake-up via registered QR/Barcode scans powered by CameraX + ML Kit, snooze penalties, Accessibility/Overlay/Device Admin anti-cheat guards, and automatic post-alarm morning app handoff.',
     challenges: [
       {
         title: 'Preventing Half-Asleep Force-Close Cheating',
@@ -515,11 +871,11 @@ export const PROJECTS = [
       { label: 'Stack', value: 'Kotlin + ML Kit' }
     ],
     pricingGuide: {
-      tierLabel: 'Native Android App Build',
-      startingRange: '₹30,000 – ₹60,000', // PROTOTYPE
+      tierLabel: 'Custom Native Android App Build',
+      startingRange: '₹25,000+',
       timelineEstimate: '4–8 Weeks',
-      note: 'Indicative range for a custom native Kotlin / Jetpack Compose Android app with device APIs, offline Room storage, and Google Play release support.',
-      isPrototype: true
+      note: 'Indicative starting range for a custom native Kotlin & Jetpack Compose Android utility with device APIs, Room DB, and Google Play release support.',
+      isPrototype: false
     },
     mockTitle: 'WAKEUP BELL — ANDROID',
     reviewRefId: '',
@@ -527,17 +883,23 @@ export const PROJECTS = [
     author: '',
     authorRole: '',
     verifiedClient: false,
-    isPrototype: true,
+    isPrototype: false,
     whatsappPrompt:
       'Hi LeoVantage Web Studio! I saw WakeUp Bell on your portfolio and want to discuss building a custom Android app.'
   },
+
+  /* ========================================================================
+     09. CONSISTENCY (IN-HOUSE GOOGLE PLAY PRODUCT)
+     ======================================================================== */
   {
     id: 'consistency',
-    order: 6,
+    dataVersion: PROJECTS_DATA_VERSION,
+    order: 9,
     title: 'Consistency — Focus & Notes',
     projectType: 'product',
     badgeText: 'GOOGLE PLAY PRODUCT • ANDROID',
     image: PROJECT_IMAGES.consistency,
+    coverImage: PROJECT_IMAGES.consistency,
     category: 'product mobile productivity',
     categoryLabel: 'NATIVE ANDROID • HABIT, FOCUS & PDF NOTES',
     tagline:
@@ -548,6 +910,9 @@ export const PROJECTS = [
     status: 'Published',
     verificationStatus: 'Live on Google Play',
     client: 'LeoVantage Web Studio (In-House Product)',
+    clientFounder: 'Built In-House by LeoVantage Studio',
+    clientPhone: '',
+    clientAddress: '',
     location: 'Google Play Store',
     industry: 'Productivity & Study Tech',
     timeline: '6–8 Weeks',
@@ -558,8 +923,7 @@ export const PROJECTS = [
       {
         label: 'Google Play — Consistency',
         url: 'https://play.google.com/store/apps/details?id=com.gulesh.consistency',
-        packageId: 'com.gulesh.consistency',
-        isPrototype: true
+        packageId: 'com.gulesh.consistency'
       }
     ],
     gallery: [
@@ -608,18 +972,18 @@ export const PROJECTS = [
     problem:
       'Most habit trackers reward raw hours on a single task — letting students or professionals overwork one exciting goal while silently neglecting reading, practicals, health, or revision.',
     solution:
-      'We designed Consistency (`com.gulesh.consistency`, v1.0.1) around a Daily Balance Score with minimum time floors, a Neglect Radar, a low-friction 5-10-10 Foreground Service timer with synthesized offline chimes, integrated smart notes & PDF annotations, Android Glance home widgets, and portable ZIP ownership — zero ads, zero trackers, zero account required.',
+      'We designed Consistency (com.gulesh.consistency, v1.0.1) around a Daily Balance Score with minimum time floors, a Neglect Radar, a low-friction 5-10-10 Foreground Service timer with synthesized offline chimes, integrated smart notes & PDF annotations, Android Glance home widgets, and portable ZIP ownership — zero ads, zero trackers, zero account required.',
     challenges: [
       {
         title: 'Fair Cross-Category Habit Scoring',
         challenge: 'Simple streak counters hide imbalance when one category dominates all focus time.',
-        solution: 'Built a dedicated `BalanceEngine.kt` enforcing minimum daily floors, Minimum Day Mode, and exam/recovery routine profiles.',
+        solution: 'Built a dedicated BalanceEngine.kt enforcing minimum daily floors, Minimum Day Mode, and exam/recovery routine profiles.',
         impact: 'Honest daily visibility across every priority area.'
       },
       {
         title: 'Background-Safe Concurrent Timers',
         challenge: 'Focus timers and wellness/break timers must stay accurate when users switch to study PDFs or lock their screen.',
-        solution: 'Implemented an Android Foreground Service with live notification controls plus wall-clock break timers and offline audio synthesis (`TimerToneSynthesizer.kt`).',
+        solution: 'Implemented an Android Foreground Service with live notification controls plus wall-clock break timers and offline audio synthesis (TimerToneSynthesizer.kt).',
         impact: 'Reliable session tracking with zero cloud dependency.'
       }
     ],
@@ -637,11 +1001,11 @@ export const PROJECTS = [
       { label: 'Release Version', value: 'v1.0.1' }
     ],
     pricingGuide: {
-      tierLabel: 'Full-Featured Native App',
-      startingRange: '₹40,000 – ₹75,000', // PROTOTYPE
+      tierLabel: 'Multi-Module Native Android App',
+      startingRange: '₹35,000+',
       timelineEstimate: '6–10 Weeks',
-      note: 'Indicative range for a multi-module native Android app featuring widgets, background services, analytics charts, local DB, and Play Store assets.',
-      isPrototype: true
+      note: 'Indicative starting range for a rich offline-first native Android app featuring widgets, background services, analytics charts, and Play Store release.',
+      isPrototype: false
     },
     mockTitle: 'CONSISTENCY — PLAY STORE',
     reviewRefId: '',
@@ -649,17 +1013,23 @@ export const PROJECTS = [
     author: '',
     authorRole: '',
     verifiedClient: false,
-    isPrototype: true,
+    isPrototype: false,
     whatsappPrompt:
       'Hi LeoVantage Web Studio! I saw Consistency on your portfolio and want to discuss a custom productivity or study Android app.'
   },
+
+  /* ========================================================================
+     10. WHY USE (IN-HOUSE GOOGLE PLAY PRODUCT — REDESIGNED EDITORIAL POSTER)
+     ======================================================================== */
   {
     id: 'why-use',
-    order: 7,
+    dataVersion: PROJECTS_DATA_VERSION,
+    order: 10,
     title: 'Why Use — Digital Wellbeing',
     projectType: 'product',
     badgeText: 'GOOGLE PLAY PRODUCT • ZERO NETWORK',
     image: PROJECT_IMAGES['why-use'],
+    coverImage: PROJECT_IMAGES['why-use'],
     category: 'product mobile productivity',
     categoryLabel: 'NATIVE ANDROID • DIGITAL WELLBEING',
     tagline:
@@ -670,6 +1040,9 @@ export const PROJECTS = [
     status: 'Published',
     verificationStatus: 'Live on Google Play',
     client: 'LeoVantage Web Studio (In-House Product)',
+    clientFounder: 'Built In-House by LeoVantage Studio',
+    clientPhone: '',
+    clientAddress: '',
     location: 'Google Play Store',
     industry: 'Digital Wellbeing & Focus',
     timeline: '5–6 Weeks',
@@ -680,29 +1053,43 @@ export const PROJECTS = [
       {
         label: 'Google Play — Why Use',
         url: 'https://play.google.com/store/apps/details?id=com.why.wellbeing',
-        packageId: 'com.why.wellbeing',
-        isPrototype: true
+        packageId: 'com.why.wellbeing'
       }
     ],
     gallery: [
       {
         url: '/images/projects/why-use/cover.webp',
-        caption: 'Why Use — Zero Network Permission Digital Wellbeing Utility',
+        caption: 'Why Use — Mindful Breath Pause & Intention Gatekeeper Overview',
         type: 'desktop'
       },
       {
-        url: '/images/projects/why-use/feature.webp',
-        caption: 'Play Store Feature Graphic — Pause Before Opening Apps',
+        url: '/images/projects/why-use/breath-pause.webp',
+        caption: 'Mindful Breath Pause — Breaking the Reflex Before Opening Social Apps',
         type: 'desktop'
       },
       {
-        url: '/images/projects/why-use/thumb-dark.webp',
-        caption: 'Dark Theme Promotional Visual',
+        url: '/images/projects/why-use/intention-gatekeeper.webp',
+        caption: 'Intention Gatekeeper — Name Your Purpose & Set a Reel/Time Cap',
         type: 'desktop'
       },
       {
-        url: '/images/projects/why-use/thumb-light.webp',
-        caption: 'Light Theme Promotional Visual',
+        url: '/images/projects/why-use/surgical-block.webp',
+        caption: 'Surgical Block Mode — Keep DMs & Long-Form Open, Block Reels/Shorts Only',
+        type: 'desktop'
+      },
+      {
+        url: '/images/projects/why-use/cooldown-lockout.webp',
+        caption: 'Zombie Scroll Guard & Full-Screen Cooldown Lockout Timer',
+        type: 'desktop'
+      },
+      {
+        url: '/images/projects/why-use/deep-focus.webp',
+        caption: 'Deep Focus Lockout, Recurring Daily Routines & Per-App Rules',
+        type: 'desktop'
+      },
+      {
+        url: '/images/projects/why-use/local-insights.webp',
+        caption: '100% Local Insights, One-Tap CSV Export & Security Center',
         type: 'desktop'
       }
     ],
@@ -710,28 +1097,28 @@ export const PROJECTS = [
     problem:
       'Most screen-time blockers rely on cloud accounts, tracking SDKs, or crude hard locks that users immediately uninstall — while short-form feeds (Instagram Reels, YouTube Shorts) silently eat hours.',
     solution:
-      'We engineered Why Use (`com.why.wellbeing`, v1.0.3) with strictly **zero internet permission** so usage logs never leave the phone. Dedicated detectors catch Reels, Shorts, and zombie scrolling in real time, displaying calm intention prompts, friction pauses, floating session timers, and cooldown lockouts.',
+      'We engineered Why Use (com.why.wellbeing, v1.0.3) with strictly zero internet permission so usage logs never leave the phone. Dedicated on-device detectors catch Reels, Shorts, and zombie scrolling in real time, presenting a calm breath pause, Intention Gatekeeper, surgical feed blocking, and cooldown lockouts.',
     challenges: [
       {
         title: 'Detecting Short-Video Loops On-Device',
-        challenge: 'Users often open YouTube or Instagram for a useful purpose, then slip unknowingly into Reels/Shorts.',
-        solution: 'Engineered modular on-device detectors (`InstagramReelsDetector.kt`, `YouTubeShortsDetector.kt`, `ZombieScrollDetector.kt`) via Accessibility Service with zero network calls.',
+        challenge: 'Users often open YouTube or Instagram for DMs or learning, then slip unknowingly into Reels/Shorts.',
+        solution: 'Engineered modular on-device detectors (InstagramReelsDetector.kt, YouTubeShortsDetector.kt, ZombieScrollDetector.kt) via Accessibility Service with zero network calls.',
         impact: 'Targeted interception without blocking legitimate messaging or utility usage.'
       },
       {
         title: '100% Verifiable Local Privacy',
         challenge: 'Accessibility utilities require deep user trust to install.',
-        solution: 'Excluded network permission entirely, stored all rollups locally in Room DB with CSV export, and published a clear standalone privacy site.',
+        solution: 'Excluded network permission entirely, stored all rollups locally in Room DB with one-tap CSV export, and built an in-app Security Center.',
         impact: 'Maximum user trust and transparent Google Play compliance.'
       }
     ],
     deliverables: [
-      'Intention Interception, Friction Pause & Cooldown Lockout Overlays',
-      'Reels, Shorts & Zombie Scroll On-Device Detectors',
-      'Floating Session Counter Pill & Daily App Budget Schedules',
-      'Anti-Cheat Security Center & Device Admin Protection',
-      'Local Usage Charts, Daily Rollup Worker & CSV Exporter',
-      'Dedicated Vercel Privacy Policy Site & Remotion Promo Video'
+      'Mindful Breath Pause, Intention Gatekeeper & Cooldown Lockout Overlays',
+      'Surgical Reels, Shorts & Zombie Scroll On-Device Detectors',
+      'Deep Focus Lockout, Daily Routines & Per-App Budget Schedules',
+      'Anti-Cheat Strict Mode (Wait, Mental Math, Quote) & Device Admin Shield',
+      'Local Usage Charts, Daily Rollup Worker & One-Tap CSV Exporter',
+      'Standalone Privacy Policy Site & Motion-Graphic Launch Video'
     ],
     stats: [
       { label: 'Network Permission', value: 'NONE (0%)' },
@@ -740,10 +1127,10 @@ export const PROJECTS = [
     ],
     pricingGuide: {
       tierLabel: 'System-Level Android Utility',
-      startingRange: '₹35,000 – ₹65,000', // PROTOTYPE
+      startingRange: '₹30,000+',
       timelineEstimate: '5–8 Weeks',
-      note: 'Indicative range for privacy-first system utilities using Android Accessibility/Overlay APIs, local analytics, and Play Store policy documentation.',
-      isPrototype: true
+      note: 'Indicative starting range for privacy-first native Android utilities using Accessibility/Overlay APIs, local Room analytics, and Google Play policy support.',
+      isPrototype: false
     },
     mockTitle: 'WHY USE — ZERO TRACKING',
     reviewRefId: '',
@@ -751,17 +1138,23 @@ export const PROJECTS = [
     author: '',
     authorRole: '',
     verifiedClient: false,
-    isPrototype: true,
+    isPrototype: false,
     whatsappPrompt:
       'Hi LeoVantage Web Studio! I saw Why Use on your portfolio and want to talk about building a privacy-first Android app.'
   },
+
+  /* ========================================================================
+     11. SMART NOTES (PERSONAL R&D SHOWCASE — NOT LIVE YET)
+     ======================================================================== */
   {
     id: 'smart-notes',
-    order: 8,
+    dataVersion: PROJECTS_DATA_VERSION,
+    order: 11,
     title: 'Smart Notes',
     projectType: 'rd',
     badgeText: 'IN-HOUSE R&D • PERSONAL SHOWCASE',
     image: PROJECT_IMAGES['smart-notes'],
+    coverImage: PROJECT_IMAGES['smart-notes'],
     category: 'rd web mobile productivity',
     categoryLabel: 'PERSONAL R&D • WEB, ELECTRON & ANDROID',
     tagline:
@@ -771,7 +1164,10 @@ export const PROJECTS = [
     featured: false,
     status: 'Published',
     verificationStatus: 'Internal R&D Showcase',
-    client: 'Personal Engineering Project (Not Yet Public)',
+    client: 'Personal Engineering Project (Not Public Yet)',
+    clientFounder: 'LeoVantage Engineering Lab',
+    clientPhone: '',
+    clientAddress: '',
     location: 'Internal Lab — LeoVantage Studio',
     industry: 'Knowledge Management & Sync Systems',
     timeline: 'Ongoing R&D',
@@ -820,18 +1216,18 @@ export const PROJECTS = [
     problem:
       'Built as a personal engineering challenge to solve what breaks in most note apps: offline editing stalls, nested folders break on moves, PDF annotations misalign across screen sizes, and cloud sync silently overwrites conflicting edits.',
     solution:
-      'Architected a clean npm-workspaces TypeScript monorepo (`packages/shared`, `packages/server`, `packages/client`) combining immediate IndexedDB persistence, outbox delta tracking, deterministic 3-way conflict resolution against an Express + SQLite backend, normalized-coordinate PDF/image annotations, and traversal-safe ZIP backup/restore.',
+      'Architected a clean npm-workspaces TypeScript monorepo (packages/shared, packages/server, packages/client) combining immediate IndexedDB persistence, outbox delta tracking, deterministic 3-way conflict resolution against an Express + SQLite backend, normalized-coordinate PDF/image annotations, and traversal-safe ZIP backup/restore.',
     challenges: [
       {
         title: 'Zero Silent Data Loss During Offline Sync',
         challenge: 'Editing the same note on desktop and mobile while offline triggers version collisions when reconnected.',
-        solution: 'Designed an IndexedDB mutation outbox and deterministic 3-way conflict resolution (`Keep Local`, `Keep Cloud`, `Merge Both`) validated by shared domain types.',
+        solution: 'Designed an IndexedDB mutation outbox and deterministic 3-way conflict resolution (Keep Local, Keep Cloud, Merge Both) validated by shared domain types.',
         impact: 'Safe multi-device synchronization without silent overwrites.'
       },
       {
         title: 'Unlimited Nesting Without Tree Cycles',
         challenge: 'Allowing folders inside folders and notes inside notes creates risk of circular parent loops on move.',
-        solution: 'Built cycle-prevention graph validation inside `packages/shared` plus clear tree connector lines and 11 custom folder themes.',
+        solution: 'Built cycle-prevention graph validation inside packages/shared plus clear tree connector lines and 11 custom folder themes.',
         impact: 'Arbitrary knowledge hierarchy with predictable ZIP backup structure.'
       },
       {
@@ -842,10 +1238,10 @@ export const PROJECTS = [
       }
     ],
     deliverables: [
-      'TypeScript Monorepo (`shared`, `server`, `client`) with Automated Tests',
+      'TypeScript Monorepo (shared, server, client) with Automated Tests',
       'React 19 Rich-Text Editor (H1–H3, Checklists, Code Blocks, Undo/Redo)',
       'Offline Image & Multi-Page PDF Annotation Engine (PDF.js)',
-      'Electron Windows `.EXE` + Capacitor Android Native Packaging',
+      'Electron Windows .EXE + Capacitor Android Native Packaging',
       'Node/Express + SQLite Sync Server with JWT Auth & Outbox Engine',
       'Traversal-Safe ZIP Archive Backup & Restore'
     ],
@@ -855,11 +1251,11 @@ export const PROJECTS = [
       { label: 'Project Status', value: 'R&D / Private' }
     ],
     pricingGuide: {
-      tierLabel: 'Custom SaaS / Sync Tool',
-      startingRange: '₹60,000+', // PROTOTYPE
+      tierLabel: 'Custom Cross-Platform SaaS / Tool',
+      startingRange: 'Custom Quote',
       timelineEstimate: '8–12 Weeks',
-      note: 'Shown as an internal R&D capability demo — contact us if you need a custom offline-first SaaS, desktop `.exe`, or cross-platform workspace tool.',
-      isPrototype: true
+      note: 'Shown as an internal R&D capability demo — contact us if you need a custom offline-first SaaS, Windows desktop .exe, or cross-platform workspace app.',
+      isPrototype: false
     },
     mockTitle: 'SMART NOTES — R&D LABS',
     reviewRefId: '',

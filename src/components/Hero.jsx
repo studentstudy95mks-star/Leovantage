@@ -14,6 +14,7 @@ const formatVideoTime = (seconds) => {
 
 export default function Hero({ navigate }) {
   const heroRef = useRef(null);
+  const cursorFollowerRef = useRef(null);
   const stageRef = useRef(null);
   const mockupRef = useRef(null);
   const videoWrapRef = useRef(null);
@@ -68,14 +69,13 @@ export default function Hero({ navigate }) {
     const heroObserver = new IntersectionObserver(
       ([entry]) => {
         isHeroVisible = entry.isIntersecting;
-        if (isHeroVisible && !animId) {
-          animId = requestAnimationFrame(updatePhysics);
-        } else if (!isHeroVisible && animId) {
+        hero.classList.toggle('is-offscreen', !isHeroVisible);
+        if (!isHeroVisible && animId) {
           cancelAnimationFrame(animId);
           animId = null;
         }
       },
-      { rootMargin: '100px 0px' }
+      { rootMargin: '120px 0px' }
     );
     heroObserver.observe(hero);
 
@@ -84,7 +84,12 @@ export default function Hero({ navigate }) {
       const rect = hero.getBoundingClientRect();
       targetCursorX = e.clientX - rect.left;
       targetCursorY = e.clientY - rect.top;
-      isHovering = true;
+      if (!isHovering) {
+        isHovering = true;
+        if (cursorFollowerRef.current) {
+          cursorFollowerRef.current.style.opacity = '0.72';
+        }
+      }
 
       if (!animId) {
         animId = requestAnimationFrame(updatePhysics);
@@ -103,12 +108,15 @@ export default function Hero({ navigate }) {
 
         const rotateX = -(diffY / stageRect.height) * 16 + 14;
         const rotateY = (diffX / stageRect.width) * 16 - 8;
-        mockup.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg) rotateZ(2deg)`;
+        mockup.style.transform = `rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) rotateZ(2deg)`;
       }
     };
 
     const handleMouseLeave = () => {
       isHovering = false;
+      if (cursorFollowerRef.current) {
+        cursorFollowerRef.current.style.opacity = '0.25';
+      }
       if (isPlayingRef.current) return;
       const mockup = mockupRef.current;
       if (mockup) {
@@ -116,7 +124,7 @@ export default function Hero({ navigate }) {
       }
     };
 
-    // Fluid physics loop that pauses when cursor is idle or hero is offscreen
+    // Direct compositor transform on cursor follower (zero parent CSS variable invalidation!)
     const updatePhysics = () => {
       if (!isHeroVisible) {
         animId = null;
@@ -125,15 +133,15 @@ export default function Hero({ navigate }) {
 
       const dx = targetCursorX - currentCursorX;
       const dy = targetCursorY - currentCursorY;
-      currentCursorX += dx * 0.085;
-      currentCursorY += dy * 0.085;
+      currentCursorX += dx * 0.1;
+      currentCursorY += dy * 0.1;
 
-      hero.style.setProperty('--cursor-x', `${currentCursorX.toFixed(1)}px`);
-      hero.style.setProperty('--cursor-y', `${currentCursorY.toFixed(1)}px`);
-      hero.style.setProperty('--cursor-glow-opacity', isHovering ? '0.75' : '0.25');
+      if (cursorFollowerRef.current) {
+        cursorFollowerRef.current.style.transform = `translate3d(${(currentCursorX - 260).toFixed(1)}px, ${(currentCursorY - 260).toFixed(1)}px, 0)`;
+      }
 
-      // If motion has settled and not hovering, pause rAF to save CPU/GPU
-      if (!isHovering && Math.abs(dx) < 0.2 && Math.abs(dy) < 0.2) {
+      // Stop rAF as soon as target settles (even while cursor sits still inside Hero!)
+      if (Math.abs(dx) < 0.35 && Math.abs(dy) < 0.35) {
         animId = null;
         return;
       }
@@ -141,7 +149,10 @@ export default function Hero({ navigate }) {
       animId = requestAnimationFrame(updatePhysics);
     };
 
-    animId = requestAnimationFrame(updatePhysics);
+    if (cursorFollowerRef.current) {
+      cursorFollowerRef.current.style.transform = `translate3d(${(currentCursorX - 260).toFixed(1)}px, ${(currentCursorY - 260).toFixed(1)}px, 0)`;
+      cursorFollowerRef.current.style.opacity = '0.25';
+    }
     hero.addEventListener('mousemove', handleMouseMove, { passive: true });
     hero.addEventListener('mouseleave', handleMouseLeave, { passive: true });
 
@@ -286,7 +297,7 @@ export default function Hero({ navigate }) {
       </div>
 
       {/* Interactive Cursor Spotlight Follower (Toned down & balanced lighting) */}
-      <div className="hero-cursor-follower" aria-hidden="true" />
+      <div className="hero-cursor-follower" ref={cursorFollowerRef} aria-hidden="true" />
 
       {/* Subtle organic film grain texture to eliminate banding and give silk tactile feel */}
       <div className="hero-noise-texture" aria-hidden="true" />

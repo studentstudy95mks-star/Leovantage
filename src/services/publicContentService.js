@@ -12,15 +12,83 @@ import {
 import { db } from '../firebase';
 
 // Canonical fallback data from local files
-import { PROJECTS as fallbackProjects } from '../data/projects';
+import { PROJECTS as fallbackProjects, PROJECTS_DATA_VERSION } from '../data/projects';
+import { DEFAULT_WORK_SECTION } from '../data/workSection';
 import { SERVICES as fallbackServices, PRICING_PACKAGES as fallbackPricing } from '../data/services';
 import { FOUNDERS as fallbackFounders, CORE_TEAM as fallbackCoreTeam, VALUES as fallbackValues } from '../data/team';
 import { REVIEWS as fallbackReviews } from '../data/reviews';
 import { FAQS as fallbackFaqs, PROCESS_STEPS as fallbackProcessSteps } from '../data/faq';
 
+function sortProjectsList(projects) {
+  return [...projects].sort((a, b) => {
+    const orderA = typeof a.order === 'number' ? a.order : 999;
+    const orderB = typeof b.order === 'number' ? b.order : 999;
+    if (orderA !== orderB) return orderA - orderB;
+    if (a.featured && !b.featured) return -1;
+    if (!a.featured && b.featured) return 1;
+    return 0;
+  });
+}
+
+function mergeProjectWithCanonical(remoteDoc, canonicalDoc) {
+  if (!canonicalDoc) return remoteDoc;
+  if (!remoteDoc) return canonicalDoc;
+
+  const remoteVersion = Number(remoteDoc.dataVersion || 1);
+  const canonicalVersion = Number(canonicalDoc.dataVersion || PROJECTS_DATA_VERSION || 2);
+
+  // If Firestore still holds an older prototype/v1 sync, prefer verified canonical data
+  // while preserving any live admin-linked reviewRefId or real verified quote.
+  if (remoteVersion < canonicalVersion) {
+    return {
+      ...canonicalDoc,
+      ...(remoteDoc.reviewRefId ? { reviewRefId: remoteDoc.reviewRefId } : {}),
+      ...(remoteDoc.verifiedClient && remoteDoc.quote && !String(remoteDoc.quote).includes('Sample placeholder')
+        ? { quote: remoteDoc.quote, author: remoteDoc.author || canonicalDoc.author }
+        : {})
+    };
+  }
+
+  // Firestore doc is current (v2+): Admin Panel edits are authoritative (including empty/cleared fields)
+  return {
+    ...canonicalDoc,
+    ...remoteDoc,
+    id: remoteDoc.id || canonicalDoc.id
+  };
+}
+
+function resolveProjectsSnapshot(docs) {
+  if (!docs || docs.length === 0) {
+    return { projects: fallbackProjects, authoritative: false };
+  }
+
+  const remoteItems = docs.map((d) => ({ id: d.id, ...d.data() }));
+  const canonicalVersion = Number(PROJECTS_DATA_VERSION || 2);
+  const hasCurrentDbData = remoteItems.some((item) => Number(item.dataVersion || 1) >= canonicalVersion);
+
+  // Once the Admin Panel has synced/saved v2+ projects in Firestore, treat Firestore
+  // as the 100% authoritative database source (edits, Cloudinary images, drafts & deletions reflect live).
+  if (hasCurrentDbData) {
+    const liveProjects = remoteItems.filter((p) => (p.status || 'Published') === 'Published');
+    return { projects: sortProjectsList(liveProjects), authoritative: true };
+  }
+
+  // Legacy v1 prototype Firestore docs: gracefully upgrade with verified canonical data until synced
+  const canonicalMap = new Map(fallbackProjects.map((p) => [p.id, p]));
+  const mergedMap = new Map(fallbackProjects.map((p) => [p.id, p]));
+  remoteItems.forEach((remote) => {
+    const canonical = canonicalMap.get(remote.id);
+    mergedMap.set(remote.id, mergeProjectWithCanonical(remote, canonical));
+  });
+
+  const mergedProjects = Array.from(mergedMap.values()).filter(
+    (p) => (p.status || 'Published') === 'Published'
+  );
+  return { projects: sortProjectsList(mergedProjects), authoritative: false };
+}
+
 /**
- * Fetch all published projects from Firestore.
- * Fallbacks safely to static data if Firestore is offline, empty, or uninitialized.
+ * Fetch all published projects from Firestore (authoritative once v2+ docs exist).
  */
 export async function getPublishedProjects() {
   if (!db) return fallbackProjects;
@@ -31,20 +99,174 @@ export async function getPublishedProjects() {
     );
     const snap = await getDocs(q);
     if (!snap.empty) {
-      const projects = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-      // Sort by order or featured
-      projects.sort((a, b) => {
-        if (a.order !== undefined && b.order !== undefined) return a.order - b.order;
-        if (a.featured && !b.featured) return -1;
-        if (!a.featured && b.featured) return 1;
-        return 0;
-      });
-      return projects;
+      return resolveProjectsSnapshot(snap.docs).projects;
     }
   } catch (err) {
     console.warn('[LeoVantage] Falling back to static projects:', err.message);
   }
   return fallbackProjects;
+}
+
+// Shared live Firestore caches so multiple components/pages share ONE listener with 0ms route transitions
+function createSharedLiveStore(initialValue, attachUpstream) {
+  let currentValue = initialValue;
+  let hasServerSnapshot = false;
+  let lastSig = '';
+  let upstreamUnsub = null;
+  let idleCleanupTimer = null;
+  const subscribers = new Set();
+
+  const notifyAll = (nextVal) => {
+    let nextSig = '';
+    try {
+      nextSig = JSON.stringify(nextVal);
+    } catch {
+      nextSig = String(Date.now());
+    }
+    if (hasServerSnapshot && nextSig === lastSig) return;
+    lastSig = nextSig;
+    hasServerSnapshot = true;
+    currentValue = nextVal;
+    subscribers.forEach((fn) => {
+      try {
+        fn(currentValue);
+      } catch {
+        // Ignore subscriber error
+      }
+    });
+  };
+
+  const subscribe = (callback) => {
+    if (idleCleanupTimer) {
+      clearTimeout(idleCleanupTimer);
+      idleCleanupTimer = null;
+    }
+
+    subscribers.add(callback);
+    // Deliver cached snapshot immediately if already loaded
+    if (hasServerSnapshot) {
+      callback(currentValue);
+    }
+
+    if (!upstreamUnsub) {
+      upstreamUnsub = attachUpstream(notifyAll);
+    }
+
+    return () => {
+      subscribers.delete(callback);
+      if (subscribers.size === 0 && upstreamUnsub) {
+        // Keep stream warm briefly during SPA route switches
+        idleCleanupTimer = setTimeout(() => {
+          if (subscribers.size === 0 && upstreamUnsub) {
+            upstreamUnsub();
+            upstreamUnsub = null;
+          }
+          idleCleanupTimer = null;
+        }, 8000);
+      }
+    };
+  };
+
+  return { subscribe, getValue: () => currentValue };
+}
+
+const projectsLiveStore = createSharedLiveStore(
+  { projects: fallbackProjects, authoritative: false },
+  (emit) => {
+    if (!db) {
+      emit({ projects: fallbackProjects, authoritative: false });
+      return () => {};
+    }
+    const q = query(collection(db, 'projects'), where('status', '==', 'Published'));
+    return onSnapshot(
+      q,
+      (snap) => emit(resolveProjectsSnapshot(snap.docs)),
+      (err) => {
+        console.warn('[LeoVantage] Live projects listener fallback:', err.message);
+        emit({ projects: fallbackProjects, authoritative: false });
+      }
+    );
+  }
+);
+
+const workSectionLiveStore = createSharedLiveStore(DEFAULT_WORK_SECTION, (emit) => {
+  if (!db) {
+    emit(DEFAULT_WORK_SECTION);
+    return () => {};
+  }
+  return onSnapshot(
+    doc(db, 'site_settings', 'general'),
+    (snap) => {
+      const remoteWork = snap.exists() ? snap.data()?.workSection : null;
+      emit(
+        remoteWork && typeof remoteWork === 'object'
+          ? { ...DEFAULT_WORK_SECTION, ...remoteWork }
+          : DEFAULT_WORK_SECTION
+      );
+    },
+    () => emit(DEFAULT_WORK_SECTION)
+  );
+});
+
+const servicesLiveStore = createSharedLiveStore(
+  { services: fallbackServices, pricing: fallbackPricing },
+  (emit) => {
+    if (!db) {
+      emit({ services: fallbackServices, pricing: fallbackPricing });
+      return () => {};
+    }
+    let latestServices = fallbackServices;
+    let latestPricing = fallbackPricing;
+
+    const sQuery = query(
+      collection(db, 'services'),
+      where('status', '==', 'Published'),
+      where('visibility', '==', true)
+    );
+    const pQuery = query(collection(db, 'pricing_packages'), where('status', '==', 'Published'));
+
+    const unsubServices = onSnapshot(
+      sQuery,
+      (snap) => {
+        latestServices = !snap.empty
+          ? sortByOrder(snap.docs.map((d) => normalizeServiceDoc({ id: d.id, ...d.data() })))
+          : fallbackServices;
+        emit({ services: latestServices, pricing: latestPricing });
+      },
+      (err) => {
+        console.warn('[LeoVantage] Live services listener fallback:', err.message);
+        latestServices = fallbackServices;
+        emit({ services: latestServices, pricing: latestPricing });
+      }
+    );
+
+    const unsubPricing = onSnapshot(
+      pQuery,
+      (snap) => {
+        latestPricing = !snap.empty
+          ? sortByOrder(snap.docs.map((d) => normalizePricingDoc({ id: d.id, ...d.data() })))
+          : fallbackPricing;
+        emit({ services: latestServices, pricing: latestPricing });
+      },
+      (err) => {
+        console.warn('[LeoVantage] Live pricing listener fallback:', err.message);
+        latestPricing = fallbackPricing;
+        emit({ services: latestServices, pricing: latestPricing });
+      }
+    );
+
+    return () => {
+      unsubServices();
+      unsubPricing();
+    };
+  }
+);
+
+/**
+ * Real-time subscription to Published projects (shared singleton stream).
+ */
+export function subscribePublishedProjects(callback) {
+  return projectsLiveStore.subscribe((state) => callback(state.projects));
 }
 
 /**
@@ -57,12 +279,40 @@ export async function getProjectBySlug(slug) {
     const docRef = doc(db, 'projects', slug);
     const docSnap = await getDoc(docRef);
     if (docSnap.exists() && docSnap.data().status === 'Published') {
-      return { id: docSnap.id, ...docSnap.data() };
+      const remote = { id: docSnap.id, ...docSnap.data() };
+      return mergeProjectWithCanonical(remote, staticMatch);
     }
   } catch (err) {
     console.warn(`[LeoVantage] Project ${slug} fetch failed, checking static:`, err.message);
   }
   return staticMatch;
+}
+
+/**
+ * Real-time subscription to a single published project by slug (shares the singleton stream).
+ */
+export function subscribeProjectBySlug(slug, callback) {
+  const staticMatch = fallbackProjects.find((p) => p.id === slug) || null;
+  if (!slug) {
+    callback(null);
+    return () => {};
+  }
+
+  return projectsLiveStore.subscribe(({ projects, authoritative }) => {
+    const found = projects.find((p) => p.id === slug) || null;
+    if (found) {
+      callback(found);
+    } else {
+      callback(authoritative ? null : staticMatch);
+    }
+  });
+}
+
+/**
+ * Real-time subscription to editable Projects Section global settings (shared singleton stream).
+ */
+export function subscribeWorkSectionConfig(callback) {
+  return workSectionLiveStore.subscribe(callback);
 }
 
 /**
@@ -104,6 +354,41 @@ export async function getReviewForProject(project) {
   }
 }
 
+function sortByOrder(items) {
+  return [...items].sort((a, b) => {
+    const orderA = typeof a.order === 'number' ? a.order : parseInt(a.number, 10) || 999;
+    const orderB = typeof b.order === 'number' ? b.order : parseInt(b.number, 10) || 999;
+    return orderA - orderB;
+  });
+}
+
+function normalizeServiceDoc(remoteDoc) {
+  const fallbackMatch = fallbackServices.find((s) => s.id === remoteDoc.id);
+  return {
+    ...fallbackMatch,
+    ...remoteDoc,
+    id: remoteDoc.id,
+    image: remoteDoc.image || fallbackMatch?.image || '',
+    deliverables: Array.isArray(remoteDoc.deliverables)
+      ? remoteDoc.deliverables
+      : fallbackMatch?.deliverables || []
+  };
+}
+
+function normalizePricingDoc(remoteDoc) {
+  const fallbackMatch = fallbackPricing.find((p) => p.id === remoteDoc.id);
+  return {
+    ...fallbackMatch,
+    ...remoteDoc,
+    id: remoteDoc.id,
+    features: Array.isArray(remoteDoc.features) ? remoteDoc.features : fallbackMatch?.features || [],
+    btnText: remoteDoc.btnText || fallbackMatch?.btnText || 'GET STARTED',
+    btnClass:
+      remoteDoc.btnClass ||
+      (remoteDoc.featured ? 'btn-pill-mint' : fallbackMatch?.btnClass || 'btn-pill-dark')
+  };
+}
+
 /**
  * Fetch published services and pricing packages.
  */
@@ -116,12 +401,12 @@ export async function getPublishedServices() {
   try {
     const sQuery = query(
       collection(db, 'services'),
-      where('status', '==', 'Published')
+      where('status', '==', 'Published'),
+      where('visibility', '==', true)
     );
     const sSnap = await getDocs(sQuery);
     if (!sSnap.empty) {
-      services = sSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
-      services.sort((a, b) => (a.order || 0) - (b.order || 0));
+      services = sortByOrder(sSnap.docs.map((d) => normalizeServiceDoc({ id: d.id, ...d.data() })));
     }
   } catch (err) {
     console.warn('[LeoVantage] Falling back to static services:', err.message);
@@ -134,14 +419,20 @@ export async function getPublishedServices() {
     );
     const pSnap = await getDocs(pQuery);
     if (!pSnap.empty) {
-      pricing = pSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
-      pricing.sort((a, b) => (a.order || 0) - (b.order || 0));
+      pricing = sortByOrder(pSnap.docs.map((d) => normalizePricingDoc({ id: d.id, ...d.data() })));
     }
   } catch (err) {
     console.warn('[LeoVantage] Falling back to static pricing:', err.message);
   }
 
   return { services, pricing };
+}
+
+/**
+ * Real-time subscription to Published & visible services + pricing packages (shared singleton stream).
+ */
+export function subscribePublishedServices(callback) {
+  return servicesLiveStore.subscribe(callback);
 }
 
 /**
@@ -159,7 +450,8 @@ export async function getPublishedTeam() {
   try {
     const tQuery = query(
       collection(db, 'team_members'),
-      where('status', '==', 'Published')
+      where('status', '==', 'Published'),
+      where('visibility', '==', true)
     );
     const tSnap = await getDocs(tQuery);
     if (!tSnap.empty) {

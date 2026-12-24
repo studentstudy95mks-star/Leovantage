@@ -1,51 +1,57 @@
 import React, { useState, useEffect } from 'react';
 import { PROJECTS as defaultProjects, PROJECT_IMAGES } from '../data/projects';
-import { getPublishedProjects } from '../services/publicContentService';
+import { DEFAULT_WORK_SECTION } from '../data/workSection';
+import {
+  subscribePublishedProjects,
+  subscribeWorkSectionConfig
+} from '../services/publicContentService';
 import { useScrollReveal } from '../utils/motion';
-
-function getTypePillText(project) {
-  if (project.badgeText) return project.badgeText;
-  if (project.projectType === 'product') return 'GOOGLE PLAY PRODUCT';
-  if (project.projectType === 'rd') return 'IN-HOUSE R&D';
-  return 'CLIENT CASE STUDY';
-}
 
 export default function FeaturedProjects({ navigate }) {
   const [allProjects, setAllProjects] = useState(defaultProjects);
+  const [workConfig, setWorkConfig] = useState(DEFAULT_WORK_SECTION);
 
   useEffect(() => {
-    let isMounted = true;
-    getPublishedProjects().then((projs) => {
-      if (isMounted && projs && projs.length > 0) {
+    const unsubProjects = subscribePublishedProjects((projs) => {
+      if (Array.isArray(projs)) {
         setAllProjects(projs);
       }
     });
+    const unsubConfig = subscribeWorkSectionConfig((cfg) => {
+      if (cfg) setWorkConfig(cfg);
+    });
     return () => {
-      isMounted = false;
+      unsubProjects();
+      unsubConfig();
     };
   }, []);
 
-  const featured = allProjects.filter((p) => p.featured).slice(0, 4);
+  const maxFeatured = Math.min(8, Math.max(1, Number(workConfig.homeMaxFeatured) || 4));
+  const featured = allProjects.filter((p) => p.featured).slice(0, maxFeatured);
   const { ref: sectionRef, isRevealed } = useScrollReveal();
+
+  const handleOpen = (e, route) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault();
+    navigate(route);
+  };
 
   return (
     <section className={`section-work ${isRevealed ? 'is-revealed' : ''}`} ref={sectionRef}>
       <div className="container">
         <div className="section-header-row">
           <div>
-            <div className="sub-title">SELECTED WORK</div>
-            <h2 className="headline-section">SHIPPED ECOSYSTEMS.</h2>
+            <div className="sub-title">{workConfig.homeEyebrow}</div>
+            <h2 className="headline-section">{workConfig.homeTitle}</h2>
           </div>
           <a
             href="/work"
             className="btn-pill-dark"
-            onClick={(e) => {
-              if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-              e.preventDefault();
-              navigate('work');
-            }}
+            onClick={(e) => handleOpen(e, 'work')}
           >
-            <span>VIEW ALL PROJECTS ({allProjects.length})</span>
+            <span>
+              {workConfig.homeCtaLabel} ({allProjects.length})
+            </span>
             <span className="btn-arrow">↗</span>
           </a>
         </div>
@@ -53,47 +59,70 @@ export default function FeaturedProjects({ navigate }) {
         <div className="work-cards-stack">
           {featured.map((project) => {
             const thumbSrc = project.coverImage || project.image || PROJECT_IMAGES[project.id];
-            const hasPlayStore = Array.isArray(project.playStoreUrls) && project.playStoreUrls.length > 0;
-            const platforms = Array.isArray(project.platforms) ? project.platforms : [];
+            const playLinks = Array.isArray(project.playStoreUrls) ? project.playStoreUrls : [];
+            const founderShort = (project.clientFounder || '').replace(/\s*\([^)]*\)\s*/g, '').trim();
+            const priceVal = project.cardRightMetaValue || project.pricingGuide?.startingRange;
+            const kindTone =
+              project.projectType === 'product'
+                ? 'product'
+                : project.projectType === 'rd'
+                  ? 'rd'
+                  : 'client';
+            const kindLabel =
+              project.cardKindLabel ||
+              (project.projectType === 'product'
+                ? 'Google Play · Live'
+                : project.projectType === 'rd'
+                  ? 'In-House R&D'
+                  : 'Client Ecosystem · Live');
 
             return (
-              <article key={project.id} className="project-card-large">
+              <article key={project.id} className="project-card-large is-editorial-compact">
                 <div className="project-info-side">
                   <div>
-                    <div className="project-meta-pills">
-                      <span className={`project-pill is-type-${project.projectType || 'client'}`}>
-                        {getTypePillText(project)}
+                    <div className="fp-top-row">
+                      <span className={`work-kind-tag is-${kindTone}`}>
+                        <span className="work-kind-dot" aria-hidden="true" />
+                        {kindLabel}
                       </span>
                       <span className="project-year">{project.year}</span>
                     </div>
-                    <h3 className="project-title">{project.title}</h3>
+
+                    <h3 className="project-title">
+                      <a
+                        href={`/work/${project.id}`}
+                        className="work-card-title-link"
+                        onClick={(e) => handleOpen(e, `work/${project.id}`)}
+                      >
+                        {project.title}
+                      </a>
+                    </h3>
+
                     <p className="project-tagline">{project.tagline}</p>
 
-                    {platforms.length > 0 && (
-                      <div className="project-platform-line">
-                        <span>{platforms.slice(0, 4).join(' • ')}</span>
-                        {platforms.length > 4 && <span> +{platforms.length - 4} more</span>}
+                    <dl className="fp-spec-strip">
+                      <div>
+                        <dt>{project.cardLeftMetaLabel || 'Client Lead'}</dt>
+                        <dd>{project.cardLeftMetaValue || founderShort || project.client}</dd>
                       </div>
-                    )}
-
-                    <div className="project-tech-badges">
-                      {(project.tech || []).slice(0, 5).map((t) => (
-                        <span key={t} className="tech-badge-sm">
-                          {t}
-                        </span>
-                      ))}
-                    </div>
+                      {priceVal && (
+                        <div>
+                          <dt>{project.cardRightMetaLabel || 'Project Value'}</dt>
+                          <dd>{priceVal}</dd>
+                        </div>
+                      )}
+                      <div>
+                        <dt>Scope</dt>
+                        <dd>{(project.platforms || []).slice(0, 2).join(' + ')}</dd>
+                      </div>
+                    </dl>
                   </div>
 
                   <div className="project-card-actions-row">
                     <a
                       href={`/work/${project.id}`}
-                      className="btn-pill-dark"
-                      onClick={(e) => {
-                        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-                        e.preventDefault();
-                        navigate(`work/${project.id}`);
-                      }}
+                      className="btn-pill-dark fp-cta-btn"
+                      onClick={(e) => handleOpen(e, `work/${project.id}`)}
                     >
                       <span>VIEW CASE STUDY</span>
                       <span className="btn-arrow">↗</span>
@@ -109,16 +138,17 @@ export default function FeaturedProjects({ navigate }) {
                         Live Site ↗
                       </a>
                     )}
-                    {!project.liveUrl && hasPlayStore && (
+                    {playLinks.map((pl) => (
                       <a
-                        href={project.playStoreUrls[0].url}
+                        key={pl.url}
+                        href={pl.url}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="project-inline-proof-link"
                       >
-                        Google Play ↗
+                        {pl.label.replace(/^Google Play\s*[—–-]\s*/i, '').replace(/^PID\s+/i, '')} ↗
                       </a>
-                    )}
+                    ))}
                   </div>
                 </div>
 
@@ -126,26 +156,17 @@ export default function FeaturedProjects({ navigate }) {
                   <a
                     href={`/work/${project.id}`}
                     className={`project-device-frame ${thumbSrc ? 'has-photo' : ''}`}
-                    onClick={(e) => {
-                      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-                      e.preventDefault();
-                      navigate(`work/${project.id}`);
-                    }}
+                    onClick={(e) => handleOpen(e, `work/${project.id}`)}
                     aria-label={`Open ${project.title} case study`}
                   >
                     {thumbSrc ? (
-                      <>
-                        <img
-                          src={thumbSrc}
-                          alt={`${project.title} — ${project.client || 'LeoVantage Web Studio'}`}
-                          className="project-device-photo"
-                          loading="lazy"
-                          decoding="async"
-                        />
-                        {project.verificationStatus && (
-                          <span className="project-thumb-badge">{project.verificationStatus}</span>
-                        )}
-                      </>
+                      <img
+                        src={thumbSrc}
+                        alt={`${project.title} — ${project.client || 'LeoVantage Web Studio'}`}
+                        className="project-device-photo"
+                        loading="lazy"
+                        decoding="async"
+                      />
                     ) : (
                       <div className="device-ui-canvas">
                         <div style={{ color: 'var(--brand-lime)', fontWeight: 800, fontSize: '1.25rem' }}>

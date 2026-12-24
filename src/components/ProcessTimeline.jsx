@@ -36,63 +36,104 @@ const STEP_ICONS = [
 export default function ProcessTimeline({ navigate }) {
   const [activeStep, setActiveStep] = useState(0);
   const [dotOffsets, setDotOffsets] = useState([]);
-  const [scrollProgress, setScrollProgress] = useState(0);
 
   const stepRefs = useRef([]);
   const listRef = useRef(null);
+  const trackerBarFillRef = useRef(null);
+  const railTrackRef = useRef(null);
+  const railMarkerRef = useRef(null);
+  const cachedAnchorsRef = useRef([]);
+  const railBoundsRef = useRef({ start: 0.08, end: 0.92 });
+  const isSectionVisibleRef = useRef(false);
   const userInteractedRef = useRef(false);
   const manualTimerRef = useRef(null);
   const { ref: sectionRef, isRevealed } = useScrollReveal({ threshold: 0.04 });
+
+  const applyProgressVisuals = useCallback((progress) => {
+    const clamped = Math.max(0, Math.min(1, progress));
+    if (trackerBarFillRef.current) {
+      trackerBarFillRef.current.style.transform = `scaleX(${Math.max(0.08, clamped)})`;
+    }
+    if (railTrackRef.current) {
+      railTrackRef.current.style.transform = `scaleY(${clamped})`;
+    }
+    if (railMarkerRef.current) {
+      const { start, end } = railBoundsRef.current;
+      const pct = (start + (end - start) * clamped) * 100;
+      railMarkerRef.current.style.top = `${pct}%`;
+    }
+  }, []);
 
   const measureDots = useCallback(() => {
     const listEl = listRef.current;
     if (!listEl || listEl.offsetHeight === 0) return;
     const totalHeight = listEl.offsetHeight;
 
+    const anchors = [];
     const offsets = stepRefs.current.map((el) => {
       if (!el) return 0;
       const anchor = el.offsetTop + Math.min(el.offsetHeight * 0.34, 58);
+      anchors.push(anchor);
       return Math.max(0, Math.min(1, anchor / totalHeight));
     });
+    cachedAnchorsRef.current = anchors;
+    railBoundsRef.current = {
+      start: offsets.length > 0 ? offsets[0] : 0.08,
+      end: offsets.length > 1 ? offsets[offsets.length - 1] : 0.92
+    };
     setDotOffsets(offsets);
   }, []);
 
   const syncScrollState = useCallback(() => {
     const listEl = listRef.current;
-    if (!listEl) return;
-    const cards = stepRefs.current.filter(Boolean);
-    if (cards.length === 0) return;
+    const anchors = cachedAnchorsRef.current;
+    if (!listEl || anchors.length === 0) return;
 
     const readingLine = window.innerHeight * 0.45;
     const listTop = listEl.getBoundingClientRect().top;
-    const firstAnchor = listTop + cards[0].offsetTop + Math.min(cards[0].offsetHeight * 0.34, 58);
-    const lastCard = cards[cards.length - 1];
-    const lastAnchor = listTop + lastCard.offsetTop + Math.min(lastCard.offsetHeight * 0.34, 58);
+    const firstAnchor = listTop + anchors[0];
+    const lastAnchor = listTop + anchors[anchors.length - 1];
     const span = Math.max(1, lastAnchor - firstAnchor);
     const rawProgress = (readingLine - firstAnchor) / span;
-    setScrollProgress(Math.max(0, Math.min(1, rawProgress)));
+    applyProgressVisuals(rawProgress);
 
     let closestIdx = 0;
     let minDistance = Infinity;
-    cards.forEach((el, idx) => {
-      const anchor = listTop + el.offsetTop + Math.min(el.offsetHeight * 0.34, 58);
-      const dist = Math.abs(anchor - readingLine);
+    for (let idx = 0; idx < anchors.length; idx++) {
+      const dist = Math.abs(listTop + anchors[idx] - readingLine);
       if (dist < minDistance) {
         minDistance = dist;
         closestIdx = idx;
       }
-    });
+    }
 
     setActiveStep((prev) => (prev === closestIdx ? prev : closestIdx));
-  }, []);
+  }, [applyProgressVisuals]);
 
   useEffect(() => {
     measureDots();
     syncScrollState();
 
+    const sectionEl = sectionRef.current;
+    let visObserver = null;
+    if (sectionEl && typeof IntersectionObserver !== 'undefined') {
+      visObserver = new IntersectionObserver(
+        ([entry]) => {
+          isSectionVisibleRef.current = entry.isIntersecting;
+          if (entry.isIntersecting && !userInteractedRef.current) {
+            syncScrollState();
+          }
+        },
+        { rootMargin: '240px 0px' }
+      );
+      visObserver.observe(sectionEl);
+    } else {
+      isSectionVisibleRef.current = true;
+    }
+
     let ticking = false;
     const handleScroll = () => {
-      if (userInteractedRef.current) return;
+      if (userInteractedRef.current || !isSectionVisibleRef.current) return;
       if (!ticking) {
         ticking = true;
         window.requestAnimationFrame(() => {
@@ -104,7 +145,7 @@ export default function ProcessTimeline({ navigate }) {
 
     const handleResize = () => {
       measureDots();
-      if (!userInteractedRef.current) {
+      if (!userInteractedRef.current && isSectionVisibleRef.current) {
         syncScrollState();
       }
     };
@@ -112,13 +153,14 @@ export default function ProcessTimeline({ navigate }) {
     window.addEventListener('scroll', handleScroll, { passive: true });
     window.addEventListener('resize', handleResize, { passive: true });
     return () => {
+      if (visObserver) visObserver.disconnect();
       window.removeEventListener('scroll', handleScroll);
       window.removeEventListener('resize', handleResize);
       if (manualTimerRef.current) {
         clearTimeout(manualTimerRef.current);
       }
     };
-  }, [measureDots, syncScrollState]);
+  }, [measureDots, syncScrollState, sectionRef]);
 
   const handleManualSelect = (idx, shouldScroll = false) => {
     userInteractedRef.current = true;
@@ -128,9 +170,9 @@ export default function ProcessTimeline({ navigate }) {
       const start = dotOffsets[0];
       const end = dotOffsets[dotOffsets.length - 1];
       const ratio = (dotOffsets[idx] - start) / Math.max(0.0001, end - start);
-      setScrollProgress(Math.max(0, Math.min(1, ratio)));
+      applyProgressVisuals(ratio);
     } else if (PROCESS_STEPS.length > 1) {
-      setScrollProgress(idx / (PROCESS_STEPS.length - 1));
+      applyProgressVisuals(idx / (PROCESS_STEPS.length - 1));
     }
 
     if (shouldScroll && stepRefs.current[idx]) {
@@ -147,7 +189,6 @@ export default function ProcessTimeline({ navigate }) {
 
   const railStart = dotOffsets.length > 0 ? dotOffsets[0] : 0.08;
   const railEnd = dotOffsets.length > 1 ? dotOffsets[dotOffsets.length - 1] : 0.92;
-  const markerTopPct = (railStart + (railEnd - railStart) * scrollProgress) * 100;
   const currentStep = PROCESS_STEPS[activeStep] || PROCESS_STEPS[0];
 
   return (
@@ -211,8 +252,9 @@ export default function ProcessTimeline({ navigate }) {
               <div className="process-tracker-title">{currentStep.title}</div>
               <div className="process-tracker-bar" aria-hidden="true">
                 <div
+                  ref={trackerBarFillRef}
                   className="process-tracker-bar-fill"
-                  style={{ transform: `scaleX(${Math.max(0.08, scrollProgress)})` }}
+                  style={{ transform: 'scaleX(0.08)' }}
                 />
               </div>
               <div className="process-tracker-steps" role="tablist" aria-label="Jump to workflow step">
@@ -256,8 +298,9 @@ export default function ProcessTimeline({ navigate }) {
                 }}
               >
                 <div
+                  ref={railTrackRef}
                   className="process-rail-track"
-                  style={{ transform: `scaleY(${scrollProgress})` }}
+                  style={{ transform: 'scaleY(0)' }}
                 />
               </div>
 
@@ -270,8 +313,9 @@ export default function ProcessTimeline({ navigate }) {
               ))}
 
               <div
+                ref={railMarkerRef}
                 className="process-rail-marker"
-                style={{ top: `${markerTopPct}%` }}
+                style={{ top: `${railStart * 100}%` }}
               />
             </div>
 

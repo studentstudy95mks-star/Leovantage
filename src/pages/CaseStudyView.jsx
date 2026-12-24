@@ -1,8 +1,10 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { PROJECTS, PROJECT_IMAGES } from '../data/projects';
+import { DEFAULT_WORK_SECTION } from '../data/workSection';
 import {
-  getProjectBySlug,
-  getPublishedProjects,
+  subscribeProjectBySlug,
+  subscribePublishedProjects,
+  subscribeWorkSectionConfig,
   getReviewForProject
 } from '../services/publicContentService';
 import { useScrollReveal } from '../utils/motion';
@@ -24,6 +26,7 @@ export default function CaseStudyView({ slug, navigate }) {
   const staticMatch = PROJECTS.find((p) => p.id === slug) || null;
   const [loadedProject, setLoadedProject] = useState(staticMatch);
   const [allProjects, setAllProjects] = useState(PROJECTS);
+  const [workConfig, setWorkConfig] = useState(DEFAULT_WORK_SECTION);
   const [linkedReview, setLinkedReview] = useState(null);
   const [loading, setLoading] = useState(!staticMatch);
   const [notFound, setNotFound] = useState(false);
@@ -32,7 +35,7 @@ export default function CaseStudyView({ slug, navigate }) {
   const [activeSlide, setActiveSlide] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
 
-  const project = loadedProject?.id === slug ? loadedProject : staticMatch;
+  const project = notFound ? null : loadedProject?.id === slug ? loadedProject : staticMatch;
 
   useEffect(() => {
     let isMounted = true;
@@ -49,7 +52,7 @@ export default function CaseStudyView({ slug, navigate }) {
       setLoading(true);
     }
 
-    getProjectBySlug(slug).then((proj) => {
+    const unsubProject = subscribeProjectBySlug(slug, (proj) => {
       if (!isMounted) return;
       if (proj) {
         setLoadedProject(proj);
@@ -67,14 +70,21 @@ export default function CaseStudyView({ slug, navigate }) {
       }
     });
 
-    getPublishedProjects().then((projs) => {
-      if (isMounted && projs && projs.length > 0) {
+    const unsubAll = subscribePublishedProjects((projs) => {
+      if (isMounted && Array.isArray(projs) && projs.length > 0) {
         setAllProjects(projs);
       }
     });
 
+    const unsubConfig = subscribeWorkSectionConfig((cfg) => {
+      if (isMounted && cfg) setWorkConfig(cfg);
+    });
+
     return () => {
       isMounted = false;
+      unsubProject();
+      unsubAll();
+      unsubConfig();
     };
   }, [slug, staticMatch]);
 
@@ -170,6 +180,13 @@ export default function CaseStudyView({ slug, navigate }) {
   const deliverables = Array.isArray(project.deliverables) ? project.deliverables : [];
   const stats = Array.isArray(project.stats) ? project.stats : [];
   const pricingGuide = project.pricingGuide;
+  const relatedIds = Array.isArray(project.relatedProjects) ? project.relatedProjects : [];
+  const relatedList = relatedIds
+    .map((rid) => allProjects.find((p) => p.id === rid) || PROJECTS.find((p) => p.id === rid))
+    .filter(Boolean);
+  const hasClientDetails =
+    project.projectType === 'client' &&
+    Boolean(project.clientFounder || project.clientPhone || project.clientAddress);
   const whatsAppUrl = buildProjectWhatsAppUrl(project);
   const contactPreFill = `contact?project=${encodeURIComponent(project.id)}&service=${encodeURIComponent(
     project.projectType === 'product'
@@ -188,68 +205,74 @@ export default function CaseStudyView({ slug, navigate }) {
 
   return (
     <div className="page-view">
-      {/* 1. HERO PROOF HEADER */}
+      {/* 1. COMPACT HERO PROOF HEADER */}
       <div className="case-study-hero" id="caseStudyHero">
         <div className="container">
-          <a
-            href="/work"
-            className="btn-link-subtle"
-            style={{ marginBottom: '22px' }}
-            onClick={(e) => handleInternalNav(e, 'work')}
-          >
-            ← BACK TO ALL PROJECTS ({allProjects.length})
-          </a>
-
-          <div className="cs-hero-badge-row">
-            <span className={`project-pill is-type-${project.projectType || 'client'}`}>
-              {getTypeBadge(project)}
-            </span>
-            {project.verificationStatus && (
-              <span className="cs-status-chip">
-                <span className="cs-status-dot" aria-hidden="true" />
-                {project.verificationStatus}
+          <div className="cs-hero-topbar">
+            <a
+              href="/work"
+              className="btn-link-subtle cs-back-link"
+              onClick={(e) => handleInternalNav(e, 'work')}
+            >
+              ← ALL PROJECTS ({allProjects.length})
+            </a>
+            <div className="cs-hero-badge-row">
+              <span className={`project-pill is-type-${project.projectType || 'client'}`}>
+                {getTypeBadge(project)}
               </span>
-            )}
+              {project.verificationStatus && (
+                <span className="cs-status-chip">
+                  <span className="cs-status-dot" aria-hidden="true" />
+                  {project.verificationStatus}
+                </span>
+              )}
+            </div>
           </div>
 
           <h1 className="headline-mega">{project.title.toUpperCase()}.</h1>
           <p className="hero-subcopy">{project.tagline}</p>
 
-          {/* Direct Live Proof + Call / WhatsApp Actions above the fold */}
+          {/* Compact Single-Row Live Proof + Call / WhatsApp Actions */}
           <div className="cs-hero-actions">
             {project.liveUrl && (
               <a
                 href={project.liveUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn-pill-mint"
+                className="btn-pill-mint cs-hero-btn"
               >
-                <span>VISIT LIVE WEBSITE</span>
+                <span>LIVE WEBSITE</span>
                 <span className="btn-arrow">↗</span>
               </a>
             )}
-            {playStoreUrls.map((item) => (
-              <a
-                key={item.url}
-                href={item.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={project.liveUrl ? 'btn-pill-outline' : 'btn-pill-mint'}
-              >
-                <span>{item.label}</span>
-                <span className="btn-arrow">↗</span>
-              </a>
-            ))}
-            <a href={buildTelUrl()} className="btn-pill-outline">
+            {playStoreUrls.map((item) => {
+              const shortLabel = item.label.replace(/^Google Play\s*[—–-]\s*/i, '');
+              const btnLabel = project.liveUrl
+                ? shortLabel
+                : `GOOGLE PLAY · ${shortLabel}`;
+              return (
+                <a
+                  key={item.url}
+                  href={item.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`${project.liveUrl ? 'btn-pill-outline' : 'btn-pill-mint'} cs-hero-btn`}
+                >
+                  <span>{btnLabel}</span>
+                  <span className="btn-arrow">↗</span>
+                </a>
+              );
+            })}
+            <a href={buildTelUrl()} className="btn-pill-outline cs-hero-btn">
               <span>CALL {STUDIO_CONTACT.primaryPhoneDisplay}</span>
             </a>
             <a
               href={whatsAppUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="btn-pill-outline"
+              className="btn-pill-outline cs-hero-btn"
             >
-              <span>WHATSAPP US ↗</span>
+              <span>WHATSAPP ↗</span>
             </a>
           </div>
         </div>
@@ -260,56 +283,162 @@ export default function CaseStudyView({ slug, navigate }) {
         ref={contentRef}
       >
         <div className="container">
-          {/* 2. HERO COVER VISUAL */}
-          {coverUrl && (
-            <div className="cs-cover-showcase">
-              <button
-                type="button"
-                className="cs-cover-btn"
-                onClick={() => {
-                  setActiveSlide(0);
-                  setLightboxOpen(true);
-                }}
-                aria-label={`Open fullscreen preview of ${project.title}`}
-              >
-                <img
-                  src={coverUrl}
-                  alt={`${project.title} — ${project.client}`}
-                  className="cs-cover-img"
-                  loading="eager"
-                  decoding="async"
-                />
-                <span className="cs-zoom-hint">Click to Expand Preview ⤢</span>
-              </button>
-            </div>
-          )}
+          {/* 2. COMPACT SIDE-BY-SIDE SHOWCASE BENTO (RIGHT-SIZED THUMBNAIL + PROJECT SNAPSHOT) */}
+          <section className="cs-showcase-bento" aria-label="Project overview and visual preview">
+            {coverUrl && (
+              <div className="cs-cover-showcase">
+                <button
+                  type="button"
+                  className="cs-cover-btn"
+                  onClick={() => {
+                    setActiveSlide(0);
+                    setLightboxOpen(true);
+                  }}
+                  aria-label={`Open fullscreen preview of ${project.title}`}
+                >
+                  <img
+                    src={coverUrl}
+                    alt={`${project.title} — ${project.client}`}
+                    className="cs-cover-img"
+                    loading="eager"
+                    decoding="async"
+                  />
+                  <span className="cs-zoom-hint">Expand Preview ⤢</span>
+                </button>
+              </div>
+            )}
 
-          {/* 3. QUICK TRUST META STRIP */}
-          <div className="cs-meta-grid cs-meta-grid-5">
-            <div className="cs-meta-item">
-              <strong>CLIENT / OWNER</strong>
-              <span>{project.client}</span>
-            </div>
-            <div className="cs-meta-item">
-              <strong>INDUSTRY</strong>
-              <span>{project.industry}</span>
-            </div>
-            <div className="cs-meta-item">
-              <strong>TIMELINE</strong>
-              <span>{project.timeline || 'Custom Scope'}</span>
-            </div>
-            <div className="cs-meta-item">
-              <strong>ROLE</strong>
-              <span>{project.role}</span>
-            </div>
-            <div className="cs-meta-item">
-              <strong>YEAR / LOCATION</strong>
-              <span>
-                {project.year}
-                {project.location ? ` • ${project.location}` : ''}
-              </span>
-            </div>
-          </div>
+            <aside className="cs-snapshot-card">
+              <div className="cs-snapshot-head">
+                <div>
+                  <span className="cs-verified-badge">
+                    {project.projectType === 'client'
+                      ? '✓ VERIFIED CLIENT PROJECT'
+                      : project.projectType === 'product'
+                        ? '● GOOGLE PLAY PRODUCT'
+                        : '◆ IN-HOUSE R&D'}
+                  </span>
+                  <h2 className="cs-snapshot-title">{project.client}</h2>
+                </div>
+                {pricingGuide?.startingRange && (
+                  <div className="cs-client-price-pill">
+                    <span>{project.projectType === 'client' ? 'Project Value' : 'Similar Build'}</span>
+                    <strong>{pricingGuide.startingRange}</strong>
+                  </div>
+                )}
+              </div>
+
+              <div className="cs-snapshot-meta-grid">
+                <div className="cs-meta-item">
+                  <strong>INDUSTRY</strong>
+                  <span>{project.industry}</span>
+                </div>
+                <div className="cs-meta-item">
+                  <strong>TIMELINE</strong>
+                  <span>{project.timeline || 'Custom Scope'}</span>
+                </div>
+                <div className="cs-meta-item">
+                  <strong>YEAR / LOCATION</strong>
+                  <span>
+                    {project.year}
+                    {project.location ? ` • ${project.location}` : ''}
+                  </span>
+                </div>
+                <div className="cs-meta-item">
+                  <strong>OUR ROLE</strong>
+                  <span>{project.role}</span>
+                </div>
+              </div>
+
+              {hasClientDetails && (
+                <div className="cs-snapshot-client-box">
+                  {project.clientFounder && (
+                    <div className="cs-client-verify-item">
+                      <strong>FOUNDER / DIRECTOR</strong>
+                      <span>{project.clientFounder}</span>
+                    </div>
+                  )}
+                  {project.clientPhone && (
+                    <div className="cs-client-verify-item">
+                      <strong>OFFICIAL CLIENT CONTACT</strong>
+                      <a
+                        href={`tel:${project.clientPhone.replace(/[^+\d]/g, '')}`}
+                        className="cs-client-verify-link"
+                      >
+                        {project.clientPhone}
+                      </a>
+                    </div>
+                  )}
+                  {project.clientAddress && (
+                    <div className="cs-client-verify-item cs-span-full">
+                      <strong>OFFICE / CAMPUS ADDRESS</strong>
+                      <span>{project.clientAddress}</span>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              <div className="cs-snapshot-footer">
+                <a
+                  href={`/${contactPreFill}`}
+                  className="cs-snapshot-cta"
+                  onClick={(e) => handleInternalNav(e, contactPreFill)}
+                >
+                  <span>Build something similar</span>
+                  <span>→</span>
+                </a>
+                {gallery.length > 1 && (
+                  <button
+                    type="button"
+                    className="cs-snapshot-gallery-btn"
+                    onClick={() => {
+                      setActiveSlide(0);
+                      setLightboxOpen(true);
+                    }}
+                  >
+                    View {gallery.length} Screens ⤢
+                  </button>
+                )}
+              </div>
+            </aside>
+          </section>
+
+          {/* 3. CONNECTED ECOSYSTEM APPS / PARENT PROJECT LINKS */}
+          {relatedList.length > 0 && (
+            <section className="cs-section-block" aria-labelledby="csRelatedHeading">
+              <div className="cs-block-head">
+                <div className="sub-title">CONNECTED IN THIS ECOSYSTEM</div>
+                <h2 id="csRelatedHeading" className="cs-section-heading">
+                  {project.parentProjectId ? 'Full Platform & Companion Apps' : 'Standalone App Case Studies'}
+                </h2>
+              </div>
+              <div className="cs-related-grid">
+                {relatedList.map((rel) => (
+                  <a
+                    key={rel.id}
+                    href={`/work/${rel.id}`}
+                    className="cs-related-card"
+                    onClick={(e) => handleInternalNav(e, `work/${rel.id}`)}
+                  >
+                    <div className="cs-related-thumb">
+                      <img
+                        src={rel.coverImage || rel.image || PROJECT_IMAGES[rel.id]}
+                        alt={rel.title}
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </div>
+                    <div className="cs-related-body">
+                      <span className="cs-related-tag">{rel.categoryLabel || rel.badgeText}</span>
+                      <h3>{rel.title}</h3>
+                      <p>{rel.tagline}</p>
+                      <span className="cs-related-cta">Open Case Study ↗</span>
+                    </div>
+                  </a>
+                ))}
+              </div>
+            </section>
+          )}
 
           {/* 4. ECOSYSTEM PLATFORMS BUILT */}
           {platforms.length > 0 && (
@@ -501,13 +630,17 @@ export default function CaseStudyView({ slug, navigate }) {
             <section className="cs-pricing-guide-card" aria-labelledby="csPricingHeading">
               <div className="cs-pricing-copy">
                 <div className="cs-pricing-pill-row">
-                  <span className="project-pill is-lime-dark">TYPICAL INVESTMENT GUIDE</span>
+                  <span className="project-pill is-lime-dark">
+                    {project.projectType === 'client' ? 'PROJECT INVESTMENT' : 'TYPICAL INVESTMENT GUIDE'}
+                  </span>
                   {pricingGuide.isPrototype && (
                     <span className="cs-prototype-pill">Indicative Estimate</span>
                   )}
                 </div>
                 <h2 id="csPricingHeading" className="cs-pricing-title">
-                  Want Something Similar? — {pricingGuide.tierLabel}
+                  {project.projectType === 'client'
+                    ? pricingGuide.tierLabel
+                    : `Want Something Similar? — ${pricingGuide.tierLabel}`}
                 </h2>
                 <p className="cs-pricing-note">{pricingGuide.note}</p>
               </div>
@@ -515,7 +648,7 @@ export default function CaseStudyView({ slug, navigate }) {
                 <div className="cs-pricing-amount">{pricingGuide.startingRange}</div>
                 {pricingGuide.timelineEstimate && (
                   <div className="cs-pricing-timeline">
-                    Est. Delivery: {pricingGuide.timelineEstimate}
+                    Delivery: {pricingGuide.timelineEstimate}
                   </div>
                 )}
                 <a
@@ -523,7 +656,7 @@ export default function CaseStudyView({ slug, navigate }) {
                   className="btn-pill-mint"
                   onClick={(e) => handleInternalNav(e, contactPreFill)}
                 >
-                  <span>REQUEST EXACT QUOTE</span>
+                  <span>BUILD SOMETHING SIMILAR</span>
                   <span className="btn-arrow">↗</span>
                 </a>
               </div>
@@ -563,13 +696,11 @@ export default function CaseStudyView({ slug, navigate }) {
           {/* 12. DIRECT FOUNDER CONVERSION CARD (CALL + WHATSAPP + BRIEF) */}
           <section className="cs-conversion-card" aria-labelledby="csCallHeading">
             <div>
-              <div className="sub-title light">DIRECT FOUNDER ACCESS</div>
+              <div className="sub-title light">{workConfig.founderCardEyebrow}</div>
               <h2 id="csCallHeading" className="cs-conversion-title">
-                Talk Directly with Gulesh &amp; Nitin About Your Project.
+                {workConfig.founderCardTitle}
               </h2>
-              <p className="cs-conversion-desc">
-                No sales intermediaries. Share your website, app, admin panel, or ERP requirements — we reply within 24 hours with a clear plan and estimate.
-              </p>
+              <p className="cs-conversion-desc">{workConfig.founderCardDesc}</p>
             </div>
             <div className="cs-conversion-actions">
               <a href={buildTelUrl()} className="btn-pill-mint">

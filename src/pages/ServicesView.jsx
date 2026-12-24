@@ -1,10 +1,25 @@
-import React from 'react';
-import { SERVICES, PRICING_PACKAGES } from '../data/services';
+import React, { useState, useEffect } from 'react';
+import { SERVICES as defaultServices, PRICING_PACKAGES as defaultPricing } from '../data/services';
+import { subscribePublishedServices } from '../services/publicContentService';
 import { useScrollReveal } from '../utils/motion';
 
 export default function ServicesView({ navigate }) {
+  const [services, setServices] = useState(defaultServices);
+  const [pricingPackages, setPricingPackages] = useState(defaultPricing);
   const { ref: servicesRef, isRevealed: servicesRevealed } = useScrollReveal();
   const { ref: pricingRef, isRevealed: pricingRevealed } = useScrollReveal();
+
+  useEffect(() => {
+    const unsub = subscribePublishedServices(({ services: liveServices, pricing: livePricing }) => {
+      if (Array.isArray(liveServices) && liveServices.length > 0) {
+        setServices(liveServices);
+      }
+      if (Array.isArray(livePricing) && livePricing.length > 0) {
+        setPricingPackages(livePricing);
+      }
+    });
+    return () => unsub();
+  }, []);
 
   return (
     <div className="page-view services-page-view">
@@ -19,27 +34,29 @@ export default function ServicesView({ navigate }) {
       </div>
 
       <div className="container page-content-container">
-        {/* 8 Services Editorial Card Grid */}
+        {/* Services Editorial Card Grid (Live from Firestore + Cloudinary) */}
         <div
           ref={servicesRef}
           className={`services-grid-home svc-tile-grid ${servicesRevealed ? 'is-revealed' : ''}`}
           style={{ marginBottom: '76px' }}
         >
-          {SERVICES.map((service, index) => (
+          {services.map((service, index) => (
             <article
               key={service.id}
               className="svc-tile"
               style={{ '--card-idx': index % 6 }}
             >
               <div className="svc-tile-visual">
-                <img
-                  src={service.image}
-                  alt={service.title}
-                  className="svc-tile-photo"
-                  loading="lazy"
-                  decoding="async"
-                />
-                <span className="svc-tile-num">{String(index + 1).padStart(2, '0')}</span>
+                {service.image && (
+                  <img
+                    src={service.image}
+                    alt={service.title}
+                    className="svc-tile-photo"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                )}
+                <span className="svc-tile-num">{service.number || String(index + 1).padStart(2, '0')}</span>
               </div>
 
               <div className="svc-tile-body">
@@ -47,7 +64,7 @@ export default function ServicesView({ navigate }) {
                 <p className="svc-tile-desc">{service.desc}</p>
 
                 <ul className="svc-tile-list">
-                  {service.deliverables.map((item, idx) => (
+                  {(service.deliverables || []).map((item, idx) => (
                     <li key={idx}>
                       <span className="svc-tile-check" aria-hidden="true">
                         <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
@@ -96,7 +113,7 @@ export default function ServicesView({ navigate }) {
           ref={pricingRef}
           className={`pricing-table-grid ${pricingRevealed ? 'is-revealed' : ''}`}
         >
-          {PRICING_PACKAGES.map((pkg) => (
+          {pricingPackages.map((pkg) => (
             <div key={pkg.id} className={`pricing-card ${pkg.featured ? 'featured' : ''}`}>
               {pkg.badge && <div className="pricing-badge-popular">{pkg.badge}</div>}
               <div className="pricing-plan-name">{pkg.name}</div>
@@ -113,13 +130,13 @@ export default function ServicesView({ navigate }) {
                 {pkg.price} <span>{pkg.unit}</span>
               </div>
               <ul className="pricing-features-list">
-                {pkg.features.map((feat, idx) => (
+                {(pkg.features || []).map((feat, idx) => (
                   <li key={idx}>✓ {feat}</li>
                 ))}
               </ul>
               <a
                 href="/contact"
-                className={pkg.btnClass}
+                className={pkg.btnClass || (pkg.featured ? 'btn-pill-mint' : 'btn-pill-dark')}
                 style={{ justifyContent: 'center' }}
                 onClick={(e) => {
                   if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
@@ -127,7 +144,7 @@ export default function ServicesView({ navigate }) {
                   navigate('contact');
                 }}
               >
-                {pkg.btnText}
+                {pkg.btnText || 'GET STARTED'}
               </a>
             </div>
           ))}

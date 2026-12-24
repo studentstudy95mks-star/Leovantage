@@ -1,10 +1,22 @@
-import React from 'react';
-import { SERVICES } from '../data/services';
+import React, { useState, useEffect } from 'react';
+import { SERVICES as defaultServices } from '../data/services';
+import { subscribePublishedServices } from '../services/publicContentService';
 import { useScrollReveal } from '../utils/motion';
 
 export default function ServicesPreview({ navigate }) {
+  const [services, setServices] = useState(defaultServices);
   const { ref: sectionRef, isRevealed } = useScrollReveal();
-  const previewServices = SERVICES.filter((s) => s.featured);
+
+  useEffect(() => {
+    const unsub = subscribePublishedServices(({ services: liveServices }) => {
+      if (Array.isArray(liveServices) && liveServices.length > 0) {
+        setServices(liveServices);
+      }
+    });
+    return () => unsub();
+  }, []);
+
+  const previewServices = services.filter((s) => s.featured);
 
   return (
     <section className={`section-services ${isRevealed ? 'is-revealed' : ''}`} ref={sectionRef}>
@@ -36,14 +48,16 @@ export default function ServicesPreview({ navigate }) {
               style={{ '--card-idx': idx }}
             >
               <div className="svc-tile-visual">
-                <img
-                  src={service.image}
-                  alt={service.title}
-                  className="svc-tile-photo"
-                  loading="lazy"
-                  decoding="async"
-                />
-                <span className="svc-tile-num">{String(idx + 1).padStart(2, '0')}</span>
+                {service.image && (
+                  <img
+                    src={service.image}
+                    alt={service.title}
+                    className="svc-tile-photo"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                )}
+                <span className="svc-tile-num">{service.number || String(idx + 1).padStart(2, '0')}</span>
               </div>
 
               <div className="svc-tile-body">
@@ -51,7 +65,7 @@ export default function ServicesPreview({ navigate }) {
                 <p className="svc-tile-desc">{service.desc}</p>
 
                 <ul className="svc-tile-list">
-                  {service.deliverables.slice(0, 3).map((item, i) => (
+                  {(service.deliverables || []).slice(0, 3).map((item, i) => (
                     <li key={i}>
                       <span className="svc-tile-check" aria-hidden="true">
                         <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">

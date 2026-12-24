@@ -48,9 +48,16 @@ export default function CustomCursor() {
       }
     };
 
+    let lastHovered = false;
     const handleMouseOver = (e) => {
-      const interactive = e.target.closest('a, button, input, select, textarea, .service-card, .team-card, .review-card, .project-card-large, .process-step-card, .tech-chip');
+      const target = e.target;
+      if (!target || typeof target.closest !== 'function') return;
+      const interactive = target.closest(
+        'a, button, input, select, textarea, .work-card, .svc-tile, .team-card, .review-card, .project-card-large, .process-step-card, .tech-chip'
+      );
       const hasActive = !!interactive;
+      if (hasActive === lastHovered) return;
+      lastHovered = hasActive;
       if (cursorRef.current) {
         cursorRef.current.classList.toggle('is-hovering', hasActive);
       }

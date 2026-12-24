@@ -1,19 +1,25 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, lazy, Suspense } from 'react';
 import Preloader from './components/Preloader';
 import CustomCursor from './components/CustomCursor';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 
+// Eager load HomeView for instant first paint; lazy-split secondary routes
 import HomeView from './pages/HomeView';
-import ServicesView from './pages/ServicesView';
-import WorkView from './pages/WorkView';
-import CaseStudyView from './pages/CaseStudyView';
-import ProcessView from './pages/ProcessView';
-import TeamView from './pages/TeamView';
-import ReviewsView from './pages/ReviewsView';
-import AboutView from './pages/AboutView';
-import ContactView from './pages/ContactView';
-import { PrivacyView, TermsView } from './pages/LegalView';
+const ServicesView = lazy(() => import('./pages/ServicesView'));
+const WorkView = lazy(() => import('./pages/WorkView'));
+const CaseStudyView = lazy(() => import('./pages/CaseStudyView'));
+const ProcessView = lazy(() => import('./pages/ProcessView'));
+const TeamView = lazy(() => import('./pages/TeamView'));
+const ReviewsView = lazy(() => import('./pages/ReviewsView'));
+const AboutView = lazy(() => import('./pages/AboutView'));
+const ContactView = lazy(() => import('./pages/ContactView'));
+const PrivacyView = lazy(() =>
+  import('./pages/LegalView').then((m) => ({ default: m.PrivacyView }))
+);
+const TermsView = lazy(() =>
+  import('./pages/LegalView').then((m) => ({ default: m.TermsView }))
+);
 
 import { routeToPath } from './data/seo';
 import { applyRouteSeo, trackPageView } from './utils/seo';
@@ -47,6 +53,24 @@ function parseRouteFromLocation() {
   }
 
   return { route: rawPath || 'home', shouldNormalizeUrl: false };
+}
+
+function RouteFallback() {
+  return (
+    <div
+      style={{
+        minHeight: '62vh',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        color: 'var(--text-dark-secondary)',
+        fontSize: '0.88rem',
+        fontWeight: 600
+      }}
+    >
+      Loading...
+    </div>
+  );
 }
 
 export default function App() {
@@ -106,7 +130,7 @@ export default function App() {
         }
       }, 120);
     } else {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: 'auto' });
     }
   }, []);
 
@@ -136,7 +160,9 @@ export default function App() {
       <Preloader />
       <CustomCursor />
       <Navbar currentRoute={currentRoute} navigate={navigate} />
-      <main id="appPages">{renderCurrentPage()}</main>
+      <main id="appPages">
+        <Suspense fallback={<RouteFallback />}>{renderCurrentPage()}</Suspense>
+      </main>
       <Footer navigate={navigate} />
     </>
   );

@@ -49,57 +49,73 @@ const FULL_STEPS = [
 export default function ProcessView({ navigate }) {
   const [activeStep, setActiveStep] = useState(0);
   const [dotOffsets, setDotOffsets] = useState([]);
-  const [scrollProgress, setScrollProgress] = useState(0);
   const stepRefs = useRef([]);
   const listRef = useRef(null);
   const railRef = useRef(null);
+  const railFillRef = useRef(null);
+  const railMarkerRef = useRef(null);
+  const cachedAnchorsRef = useRef([]);
+  const railBoundsRef = useRef({ start: 0, end: 1 });
   const userInteractedRef = useRef(false);
   const manualTimerRef = useRef(null);
   const { ref: containerRef, isRevealed } = useScrollReveal({ threshold: 0.04, rootMargin: '0px 0px -20px 0px' });
+
+  const applyProgressVisuals = useCallback((progress) => {
+    const clamped = Math.max(0, Math.min(1, progress));
+    if (railFillRef.current) {
+      railFillRef.current.style.transform = `scaleY(${clamped})`;
+    }
+    if (railMarkerRef.current) {
+      const { start, end } = railBoundsRef.current;
+      railMarkerRef.current.style.top = `${(start + (end - start) * clamped) * 100}%`;
+    }
+  }, []);
 
   const measureDots = useCallback(() => {
     const listEl = listRef.current;
     if (!listEl || listEl.offsetHeight === 0) return;
 
     const totalHeight = listEl.offsetHeight;
+    const anchors = [];
     const offsets = stepRefs.current.map((el) => {
       if (!el) return 0;
       const anchor = el.offsetTop + Math.min(el.offsetHeight * 0.34, 64);
+      anchors.push(anchor);
       return Math.max(0, Math.min(1, anchor / totalHeight));
     });
+    cachedAnchorsRef.current = anchors;
+    railBoundsRef.current = {
+      start: offsets.length > 0 ? offsets[0] : 0,
+      end: offsets.length > 1 ? offsets[offsets.length - 1] : 1
+    };
     setDotOffsets(offsets);
   }, []);
 
   const syncScrollTimeline = useCallback(() => {
     const listEl = listRef.current;
-    if (!listEl) return;
+    const anchors = cachedAnchorsRef.current;
+    if (!listEl || anchors.length === 0) return;
 
     const readingLine = window.innerHeight * 0.44;
-    const cards = stepRefs.current.filter(Boolean);
-    if (cards.length === 0) return;
-
     const listTop = listEl.getBoundingClientRect().top;
-    const firstAnchor = listTop + cards[0].offsetTop + Math.min(cards[0].offsetHeight * 0.34, 64);
-    const lastCard = cards[cards.length - 1];
-    const lastAnchor = listTop + lastCard.offsetTop + Math.min(lastCard.offsetHeight * 0.34, 64);
+    const firstAnchor = listTop + anchors[0];
+    const lastAnchor = listTop + anchors[anchors.length - 1];
     const span = Math.max(1, lastAnchor - firstAnchor);
     const rawProgress = (readingLine - firstAnchor) / span;
-    const clampedProgress = Math.max(0, Math.min(1, rawProgress));
-    setScrollProgress(clampedProgress);
+    applyProgressVisuals(rawProgress);
 
     let closestIdx = 0;
     let minDistance = Infinity;
-    cards.forEach((el, idx) => {
-      const anchor = listTop + el.offsetTop + Math.min(el.offsetHeight * 0.34, 64);
-      const dist = Math.abs(anchor - readingLine);
+    for (let idx = 0; idx < anchors.length; idx++) {
+      const dist = Math.abs(listTop + anchors[idx] - readingLine);
       if (dist < minDistance) {
         minDistance = dist;
         closestIdx = idx;
       }
-    });
+    }
 
     setActiveStep((prev) => (prev === closestIdx ? prev : closestIdx));
-  }, []);
+  }, [applyProgressVisuals]);
 
   useEffect(() => {
     measureDots();
@@ -142,7 +158,7 @@ export default function ProcessView({ navigate }) {
       const start = dotOffsets[0];
       const end = dotOffsets[dotOffsets.length - 1];
       const ratio = (dotOffsets[idx] - start) / Math.max(0.0001, end - start);
-      setScrollProgress(Math.max(0, Math.min(1, ratio)));
+      applyProgressVisuals(ratio);
     }
     if (manualTimerRef.current) {
       clearTimeout(manualTimerRef.current);
@@ -154,7 +170,6 @@ export default function ProcessView({ navigate }) {
 
   const railStart = dotOffsets.length > 0 ? dotOffsets[0] : 0;
   const railEnd = dotOffsets.length > 1 ? dotOffsets[dotOffsets.length - 1] : 1;
-  const markerPosition = (railStart + (railEnd - railStart) * scrollProgress) * 100;
 
   return (
     <div className="page-view">
@@ -183,9 +198,10 @@ export default function ProcessView({ navigate }) {
               }}
             >
               <div
+                ref={railFillRef}
                 className="process-page-rail-fill"
                 style={{
-                  transform: `scaleY(${scrollProgress})`
+                  transform: 'scaleY(0)'
                 }}
               />
             </div>
@@ -203,8 +219,9 @@ export default function ProcessView({ navigate }) {
             })}
 
             <span
+              ref={railMarkerRef}
               className="process-page-rail-marker"
-              style={{ top: `${markerPosition}%` }}
+              style={{ top: `${railStart * 100}%` }}
             />
           </div>
 
