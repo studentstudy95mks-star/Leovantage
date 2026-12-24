@@ -86,13 +86,15 @@ export default function App() {
   }, [currentRoute]);
 
   const navigate = useCallback((route) => {
-    const [rawRoutePart, hashPart] = String(route || 'home').split('#');
+    const [withoutHash, hashPart] = String(route || 'home').split('#');
+    const [rawRoutePart, queryPart] = withoutHash.split('?');
     const cleaned = rawRoutePart.replace(/^#?\/+|\/+$/g, '') || 'home';
     const normalized = ROUTE_ALIASES[cleaned.toLowerCase()] || cleaned;
     const basePath = routeToPath(normalized);
-    const nextUrl = hashPart ? `${basePath}#${hashPart}` : basePath;
+    const searchStr = queryPart ? `?${queryPart}` : '';
+    const nextUrl = `${basePath}${searchStr}${hashPart ? `#${hashPart}` : ''}`;
 
-    if (window.location.pathname + window.location.hash !== nextUrl) {
+    if (window.location.pathname + window.location.search + window.location.hash !== nextUrl) {
       window.history.pushState({}, '', nextUrl);
     }
     setCurrentRoute(normalized);

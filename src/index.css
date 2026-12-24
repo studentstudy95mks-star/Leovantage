@@ -10419,3 +10419,1135 @@ img, svg {
     transition: none !important;
   }
 }
+
+
+/* ==========================================================================
+   UPGRADED PORTFOLIO, WORK ARCHIVE, PLAY STORE STRIP & CASE STUDY SYSTEM
+   ========================================================================== */
+
+.project-pill.is-type-client {
+  background: var(--brand-lime);
+  color: var(--brand-navy);
+}
+
+.project-pill.is-type-product {
+  background: #38BDF8;
+  color: #0B1020;
+}
+
+.project-pill.is-type-rd {
+  background: rgba(167, 139, 250, 0.22);
+  color: #4C1D95;
+}
+
+.case-study-hero .project-pill.is-type-rd {
+  background: rgba(167, 139, 250, 0.24);
+  color: #EDE9FE;
+  border: 1px solid rgba(167, 139, 250, 0.45);
+}
+
+.project-pill.is-lime-dark {
+  background: var(--brand-lime);
+  color: var(--brand-navy);
+}
+
+.project-platform-line {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--brand-navy);
+  margin-bottom: 14px;
+  opacity: 0.85;
+}
+
+.project-card-actions-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.project-inline-proof-link {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--brand-navy);
+  text-decoration: none;
+  border-bottom: 1.5px solid rgba(18, 26, 46, 0.28);
+  padding-bottom: 2px;
+  transition: color 0.18s ease, border-color 0.18s ease;
+}
+
+.project-inline-proof-link:hover {
+  color: #0F172A;
+  border-color: var(--brand-navy);
+}
+
+/* Work Archive Hero & Enhanced Cards */
+.work-hero-stats-strip {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-top: 26px;
+}
+
+.work-hero-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  padding: 8px 16px;
+  border-radius: 999px;
+}
+
+.work-hero-chip strong {
+  color: var(--brand-lime);
+  font-family: var(--font-heading);
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.work-hero-chip span {
+  color: rgba(245, 247, 242, 0.85);
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+.filter-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: rgba(18, 26, 46, 0.1);
+  font-size: 0.66rem;
+  margin-left: 6px;
+}
+
+.filter-btn.active .filter-count {
+  background: rgba(199, 243, 107, 0.25);
+  color: var(--brand-lime);
+}
+
+.work-archive-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.project-archive-visual {
+  position: relative;
+  cursor: pointer;
+}
+
+.project-archive-fallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #121A2E 0%, #0B1020 100%);
+  color: var(--brand-lime);
+  font-family: var(--font-heading);
+  font-weight: 800;
+}
+
+.project-type-corner {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  padding: 4px 10px;
+  border-radius: 999px;
+  text-transform: uppercase;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+}
+
+.project-type-corner.is-client {
+  background: var(--brand-lime);
+  color: var(--brand-navy);
+}
+
+.project-type-corner.is-product {
+  background: #38BDF8;
+  color: #0B1020;
+}
+
+.project-type-corner.is-rd {
+  background: #A78BFA;
+  color: #0B1020;
+}
+
+.work-card-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.work-card-title-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.work-card-title-link:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--brand-lime);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 4px;
+}
+
+.work-card-platforms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 12px 0;
+}
+
+.work-platform-chip {
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--text-dark-secondary);
+  background: var(--surface-light-alt);
+  border: 1px solid var(--border-light);
+  padding: 3px 9px;
+  border-radius: 6px;
+}
+
+.work-card-pricing-hint {
+  font-size: 0.78rem;
+  color: var(--text-dark-secondary);
+  margin-bottom: 14px;
+  padding: 7px 11px;
+  border-radius: 8px;
+  background: rgba(199, 243, 107, 0.16);
+  border: 1px solid rgba(18, 26, 46, 0.08);
+  width: fit-content;
+}
+
+.work-card-pricing-hint strong {
+  color: var(--brand-navy);
+}
+
+.work-card-footer-stack {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.work-card-proof-links {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.work-proof-mini-link {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--brand-navy);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(18, 26, 46, 0.25);
+}
+
+/* Google Play Trust Strip on Work Page */
+.playstore-proof-band {
+  margin-top: 68px;
+  background: linear-gradient(135deg, #0B1020 0%, #151F38 100%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: var(--radius-xl);
+  padding: 44px;
+  color: var(--text-light);
+}
+
+.playstore-band-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 28px;
+  flex-wrap: wrap;
+  margin-bottom: 32px;
+}
+
+.playstore-band-title {
+  font-family: var(--font-heading);
+  font-size: clamp(1.5rem, 2.6vw, 2.15rem);
+  color: #FFFFFF;
+  margin: 8px 0 10px;
+}
+
+.playstore-band-desc {
+  max-width: 600px;
+  color: rgba(245, 247, 242, 0.76);
+  line-height: 1.65;
+  font-size: 0.94rem;
+}
+
+.playstore-band-cta-group {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.playstore-mini-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.playstore-mini-card {
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 16px;
+  overflow: hidden;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.playstore-mini-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--brand-lime);
+}
+
+.playstore-mini-thumb {
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: #0B1020;
+}
+
+.playstore-mini-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.playstore-mini-body {
+  padding: 18px;
+}
+
+.playstore-mini-badge {
+  display: inline-block;
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--brand-lime);
+  margin-bottom: 6px;
+}
+
+.playstore-mini-body h3 {
+  font-family: var(--font-heading);
+  font-size: 1.05rem;
+  color: #FFFFFF;
+  margin-bottom: 4px;
+}
+
+.playstore-mini-body p {
+  font-size: 0.78rem;
+  color: rgba(245, 247, 242, 0.68);
+}
+
+/* Case Study Detailed Page Enhancements */
+.cs-hero-badge-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.cs-status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #FFFFFF;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  padding: 5px 12px;
+  border-radius: 999px;
+}
+
+.cs-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--brand-lime);
+  box-shadow: 0 0 8px rgba(199, 243, 107, 0.75);
+}
+
+.cs-hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 28px;
+}
+
+.cs-cover-showcase {
+  margin-bottom: 36px;
+}
+
+.cs-cover-btn {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  background: #0B1020;
+  cursor: zoom-in;
+  box-shadow: 0 24px 60px rgba(11, 16, 32, 0.14);
+}
+
+.cs-cover-img {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.35s ease;
+}
+
+.cs-cover-btn:hover .cs-cover-img {
+  transform: scale(1.015);
+}
+
+.cs-zoom-hint {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  background: rgba(11, 16, 32, 0.82);
+  color: var(--brand-lime);
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(199, 243, 107, 0.35);
+  backdrop-filter: blur(6px);
+}
+
+.cs-meta-grid-5 {
+  grid-template-columns: repeat(5, 1fr);
+}
+
+.cs-section-block {
+  margin-bottom: 60px;
+}
+
+.cs-block-head {
+  margin-bottom: 24px;
+}
+
+.cs-block-head-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+
+.cs-section-heading {
+  font-family: var(--font-heading);
+  font-size: clamp(1.45rem, 2.5vw, 2rem);
+  color: var(--text-dark);
+  margin-top: 6px;
+}
+
+.cs-gallery-count {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-dark-secondary);
+}
+
+.cs-platforms-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 14px;
+}
+
+.cs-platform-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: var(--surface-light);
+  border: 1px solid var(--border-light);
+}
+
+.cs-platform-index {
+  font-family: var(--font-heading);
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: var(--brand-navy);
+  background: var(--brand-lime);
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.cs-platform-name {
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--text-dark);
+}
+
+.cs-story-card {
+  background: var(--surface-light);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  padding: 32px;
+}
+
+.cs-story-card.is-solution {
+  background: linear-gradient(180deg, #F6FAEC 0%, #FFFFFF 100%);
+  border-color: rgba(18, 26, 46, 0.12);
+}
+
+.cs-story-title {
+  font-family: var(--font-heading);
+  font-size: 1.38rem;
+  color: var(--text-dark);
+  margin: 8px 0 12px;
+}
+
+.cs-story-text {
+  color: var(--text-dark-secondary);
+  line-height: 1.75;
+  font-size: 0.98rem;
+}
+
+.cs-stat-num {
+  font-family: var(--font-display);
+  font-size: clamp(1.9rem, 3.2vw, 2.7rem);
+  font-weight: 900;
+  color: var(--brand-lime);
+  line-height: 1.1;
+  margin-bottom: 6px;
+}
+
+.cs-stat-lbl {
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+/* Gallery Grid */
+.cs-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 20px;
+}
+
+.cs-gallery-card {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  padding: 0;
+  background: var(--surface-light);
+  border: 1px solid var(--border-light);
+  border-radius: 16px;
+  overflow: hidden;
+  cursor: zoom-in;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.cs-gallery-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--brand-navy);
+  box-shadow: 0 14px 32px rgba(18, 26, 46, 0.1);
+}
+
+.cs-gallery-frame {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  background: #0F172A;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cs-gallery-card.is-mobile-shot .cs-gallery-frame {
+  aspect-ratio: 4 / 5;
+  padding: 12px;
+  background: #0F172A;
+}
+
+.cs-gallery-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.cs-gallery-card.is-mobile-shot .cs-gallery-frame img {
+  object-fit: contain;
+  border-radius: 12px;
+}
+
+.cs-gallery-caption {
+  padding: 14px 16px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-dark);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cs-gallery-type-pill {
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  background: var(--brand-navy);
+  color: var(--brand-lime);
+  padding: 2px 7px;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+.cs-video-frame video {
+  width: 100%;
+  border-radius: var(--radius-lg);
+  background: #0B1020;
+  display: block;
+}
+
+/* Engineering Challenges Grid */
+.cs-challenges-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 20px;
+}
+
+.cs-challenge-card {
+  background: var(--surface-light);
+  border: 1px solid var(--border-light);
+  border-radius: 18px;
+  padding: 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cs-challenge-num {
+  font-family: var(--font-heading);
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--brand-navy);
+  background: var(--brand-lime);
+  width: fit-content;
+  padding: 3px 10px;
+  border-radius: 6px;
+}
+
+.cs-challenge-title {
+  font-family: var(--font-heading);
+  font-size: 1.1rem;
+  color: var(--text-dark);
+}
+
+.cs-challenge-row strong {
+  display: block;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--brand-navy);
+  margin-bottom: 3px;
+}
+
+.cs-challenge-row p {
+  font-size: 0.88rem;
+  line-height: 1.6;
+  color: var(--text-dark-secondary);
+}
+
+.cs-challenge-impact {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-light);
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #15803D;
+}
+
+.cs-challenge-impact span {
+  text-transform: uppercase;
+  font-size: 0.72rem;
+  letter-spacing: 0.05em;
+  margin-right: 4px;
+}
+
+/* Deliverables & Tech Stack */
+.cs-deliverables-tech-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 24px;
+}
+
+.cs-info-panel {
+  background: var(--surface-light);
+  border: 1px solid var(--border-light);
+  border-radius: 18px;
+  padding: 30px;
+}
+
+.cs-panel-title {
+  font-family: var(--font-heading);
+  font-size: 1.25rem;
+  color: var(--text-dark);
+  margin: 6px 0 18px;
+}
+
+.cs-deliverables-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.cs-deliverables-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 0.92rem;
+  color: var(--text-dark);
+  line-height: 1.5;
+}
+
+.cs-check-dot {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--brand-lime);
+  color: var(--brand-navy);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.72rem;
+  font-weight: 900;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.cs-tech-chips-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.cs-tech-chip {
+  background: var(--brand-navy);
+  color: #FFFFFF;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 7px 13px;
+  border-radius: 8px;
+}
+
+.cs-package-list {
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border-light);
+}
+
+.cs-package-head {
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-dark-secondary);
+  margin-bottom: 10px;
+}
+
+.cs-package-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.8rem;
+  margin-bottom: 8px;
+}
+
+.cs-package-item code {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 0.76rem;
+  background: rgba(18, 26, 46, 0.06);
+  padding: 3px 8px;
+  border-radius: 6px;
+  width: fit-content;
+  color: var(--brand-navy);
+}
+
+/* Pricing Guide Card */
+.cs-pricing-guide-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 32px;
+  flex-wrap: wrap;
+  background: linear-gradient(135deg, #F8FAEE 0%, #EEF4DB 100%);
+  border: 1.5px solid rgba(18, 26, 46, 0.14);
+  border-radius: var(--radius-xl);
+  padding: 36px 40px;
+  margin-bottom: 40px;
+}
+
+.cs-pricing-copy {
+  max-width: 580px;
+}
+
+.cs-pricing-pill-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.cs-prototype-pill {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #92400E;
+  background: #FEF3C7;
+  border: 1px solid #FCD34D;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.cs-pricing-title {
+  font-family: var(--font-heading);
+  font-size: 1.45rem;
+  color: var(--brand-navy);
+  margin-bottom: 8px;
+}
+
+.cs-pricing-note {
+  font-size: 0.9rem;
+  color: var(--text-dark-secondary);
+  line-height: 1.6;
+}
+
+.cs-pricing-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.cs-pricing-amount {
+  font-family: var(--font-display);
+  font-size: clamp(1.7rem, 2.8vw, 2.3rem);
+  font-weight: 900;
+  color: var(--brand-navy);
+}
+
+.cs-pricing-timeline {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-dark-secondary);
+  margin-bottom: 6px;
+}
+
+/* Quote Card Upgrades */
+.cs-quote-card.is-pending-review {
+  border-left-color: #F59E0B;
+}
+
+.cs-quote-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.cs-quote-stars {
+  color: #F59E0B;
+  font-size: 1.15rem;
+  letter-spacing: 2px;
+}
+
+.cs-verified-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #15803D;
+  background: #DCFCE7;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.cs-quote-text {
+  font-size: 1.08rem;
+  font-style: italic;
+  color: var(--text-dark);
+  line-height: 1.65;
+  margin-bottom: 16px;
+}
+
+.cs-quote-author-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.cs-quote-author {
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: 0.94rem;
+  color: var(--brand-navy);
+}
+
+.cs-quote-role {
+  font-size: 0.8rem;
+  color: var(--text-dark-secondary);
+}
+
+.cs-reviews-link {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--brand-navy);
+  text-decoration: none;
+  border-bottom: 1.5px solid rgba(18, 26, 46, 0.25);
+}
+
+/* Founder Conversion Card */
+.cs-conversion-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 32px;
+  flex-wrap: wrap;
+  background: linear-gradient(135deg, #0B1020 0%, #16223B 100%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: var(--radius-xl);
+  padding: 40px 44px;
+  color: #FFFFFF;
+  margin-bottom: 48px;
+}
+
+.cs-conversion-title {
+  font-family: var(--font-heading);
+  font-size: clamp(1.4rem, 2.5vw, 1.9rem);
+  color: #FFFFFF;
+  max-width: 520px;
+  margin: 8px 0 10px;
+}
+
+.cs-conversion-desc {
+  max-width: 520px;
+  color: rgba(245, 247, 242, 0.78);
+  font-size: 0.92rem;
+  line-height: 1.65;
+}
+
+.cs-conversion-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 250px;
+}
+
+.cs-conversion-actions .btn-pill-mint,
+.cs-conversion-actions .btn-pill-outline {
+  justify-content: center;
+}
+
+.cs-alt-call-link {
+  font-size: 0.78rem;
+  color: rgba(245, 247, 242, 0.72);
+  text-align: center;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.cs-alt-call-link:hover {
+  color: var(--brand-lime);
+}
+
+/* Prev / Next Case Study Nav */
+.cs-prev-next-grid {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 18px;
+  align-items: stretch;
+}
+
+.cs-nav-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  padding: 18px 22px;
+  border-radius: 14px;
+  border: 1px solid var(--border-light);
+  background: var(--surface-light);
+  text-decoration: none;
+  transition: border-color 0.18s ease, transform 0.18s ease;
+}
+
+.cs-nav-card:hover {
+  border-color: var(--brand-navy);
+  transform: translateY(-2px);
+}
+
+.cs-nav-card.is-next {
+  text-align: right;
+}
+
+.cs-nav-label {
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--text-dark-secondary);
+}
+
+.cs-nav-title {
+  font-family: var(--font-heading);
+  font-size: 0.98rem;
+  color: var(--brand-navy);
+}
+
+.cs-nav-all-btn {
+  align-self: center;
+  justify-content: center;
+}
+
+/* Lightbox Modal */
+.cs-lightbox-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 8, 18, 0.92);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  backdrop-filter: blur(8px);
+}
+
+.cs-lightbox-inner {
+  position: relative;
+  max-width: min(1160px, 95vw);
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.cs-lightbox-close {
+  position: absolute;
+  top: -14px;
+  right: -14px;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--brand-lime);
+  color: var(--brand-navy);
+  font-size: 1rem;
+  font-weight: 900;
+  border: none;
+  cursor: pointer;
+  z-index: 2;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+}
+
+.cs-lightbox-img {
+  max-width: 100%;
+  max-height: 78vh;
+  object-fit: contain;
+  border-radius: 14px;
+  background: #0B1020;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.cs-lightbox-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  color: #FFFFFF;
+  font-size: 0.88rem;
+}
+
+.cs-lightbox-nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.cs-lightbox-nav button {
+  background: rgba(255, 255, 255, 0.12);
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cs-lightbox-nav button:hover {
+  background: var(--brand-lime);
+  color: var(--brand-navy);
+  border-color: var(--brand-lime);
+}
+
+/* Responsive Adjustments */
+@media (max-width: 1024px) {
+  .cs-meta-grid-5 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .cs-deliverables-tech-grid {
+    grid-template-columns: 1fr;
+  }
+  .playstore-mini-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .playstore-proof-band {
+    padding: 28px 20px;
+  }
+  .playstore-mini-grid {
+    grid-template-columns: 1fr;
+  }
+  .cs-pricing-guide-card,
+  .cs-conversion-card {
+    padding: 28px 22px;
+  }
+  .cs-pricing-right {
+    align-items: flex-start;
+  }
+  .cs-conversion-actions {
+    width: 100%;
+    min-width: 0;
+  }
+  .cs-prev-next-grid {
+    grid-template-columns: 1fr;
+  }
+  .cs-nav-card.is-next {
+    text-align: left;
+  }
+}

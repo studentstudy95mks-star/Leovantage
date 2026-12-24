@@ -93,10 +93,11 @@ export const ORGANIZATION_SCHEMA = {
   serviceType: [
     'AI Website Development',
     'Custom Web Applications',
-    'Mobile App Development',
+    'Native Android & Cross-Platform Mobile Apps',
     'UI/UX Design',
     'School & Education ERP Platforms',
-    'E-Commerce Development',
+    'Custom Admin Panels & Desktop CMS',
+    'IoT & RFID Attendance Integrations',
     'SEO & Performance Optimization'
   ],
   areaServed: [
@@ -104,13 +105,17 @@ export const ORGANIZATION_SCHEMA = {
     { '@type': 'Place', name: 'Worldwide' }
   ],
   sameAs: SOCIAL_LINKS,
-  aggregateRating: {
-    '@type': 'AggregateRating',
-    ratingValue: RATING_SUMMARY.score,
-    bestRating: '5',
-    worstRating: '1',
-    ratingCount: String(REVIEWS.length)
-  }
+  ...(REVIEWS.length > 0
+    ? {
+        aggregateRating: {
+          '@type': 'AggregateRating',
+          ratingValue: RATING_SUMMARY.score,
+          bestRating: '5',
+          worstRating: '1',
+          ratingCount: String(REVIEWS.length)
+        }
+      }
+    : {})
 };
 
 export const WEBSITE_SCHEMA = {
@@ -320,12 +325,12 @@ export const STATIC_PAGE_SEO = {
   },
   reviews: {
     path: '/reviews',
-    title: 'Client Reviews & Testimonials (4.9/5 Rating) | LeoVantage Web Studio',
+    title: 'Client Reviews & Testimonials | LeoVantage Web Studio',
     description:
-      'Read verified feedback and testimonials from founders, schools, and growing businesses who partnered with LeoVantage Web Studio for websites and mobile apps.',
+      'Read verified feedback and testimonials from founders, institutes, and growing businesses who partnered with LeoVantage Web Studio for websites, admin systems, and mobile apps.',
     keywords:
       'LeoVantage Web Studio reviews, client testimonials, web design agency ratings, software agency reviews India',
-    ogTitle: 'Client Reviews (4.9/5) — LeoVantage Web Studio',
+    ogTitle: 'Client Reviews — LeoVantage Web Studio',
     ogDescription:
       'Read honest feedback from founders, institutions, and product teams who work with LeoVantage Web Studio.',
     ogType: 'website',
@@ -344,17 +349,23 @@ export const STATIC_PAGE_SEO = {
             '@type': 'Organization',
             '@id': `${SITE_URL}/#organization`,
             name: SITE_NAME,
-            aggregateRating: ORGANIZATION_SCHEMA.aggregateRating,
-            review: REVIEWS.slice(0, 6).map((r) => ({
-              '@type': 'Review',
-              author: { '@type': 'Person', name: r.name },
-              reviewRating: {
-                '@type': 'Rating',
-                ratingValue: String(r.stars),
-                bestRating: '5'
-              },
-              reviewBody: r.quote
-            }))
+            ...(ORGANIZATION_SCHEMA.aggregateRating
+              ? { aggregateRating: ORGANIZATION_SCHEMA.aggregateRating }
+              : {}),
+            ...(REVIEWS.length > 0
+              ? {
+                  review: REVIEWS.slice(0, 6).map((r) => ({
+                    '@type': 'Review',
+                    author: { '@type': 'Person', name: r.name },
+                    reviewRating: {
+                      '@type': 'Rating',
+                      ratingValue: String(r.stars),
+                      bestRating: '5'
+                    },
+                    reviewBody: r.quote
+                  }))
+                }
+              : {})
           }
         },
         buildBreadcrumb([
@@ -497,10 +508,40 @@ export function getRouteSeo(route, projectOverride = null) {
 
   if (normalized.startsWith('work/')) {
     const slug = normalized.replace('work/', '');
-    const project = projectOverride || PROJECTS.find((p) => p.id === slug) || PROJECTS[0];
+    const project = projectOverride || PROJECTS.find((p) => p.id === slug);
     const url = `${SITE_URL}/work/${slug}`;
+
+    if (!project) {
+      return {
+        path: `/work/${slug}`,
+        canonical: url,
+        title: `Case Study Not Found | ${SITE_NAME}`,
+        description: `Browse real web development, mobile app, and ERP case studies built by ${SITE_NAME}.`,
+        keywords: `${SITE_NAME}, portfolio, case studies`,
+        ogTitle: `Projects & Case Studies | ${SITE_NAME}`,
+        ogDescription: `Browse real projects built by ${SITE_NAME}.`,
+        ogType: 'website',
+        ogImage: DEFAULT_OG_IMAGE,
+        schema: {
+          '@context': 'https://schema.org',
+          '@graph': [
+            buildBreadcrumb([
+              { name: 'Home', url: `${SITE_URL}/` },
+              { name: 'Work', url: `${SITE_URL}/work` }
+            ])
+          ]
+        }
+      };
+    }
+
     const title = `${project.title} — Case Study | ${SITE_NAME}`;
-    const description = `${project.tagline} Built by ${SITE_NAME} for ${project.client} (${project.industry}) in ${project.timeline}.`;
+    const description = `${project.tagline} Built by ${SITE_NAME} for ${project.client} (${project.industry}).`;
+    const rawImg = project.coverImage || project.image || '';
+    const projectOgImage = rawImg
+      ? rawImg.startsWith('http')
+        ? rawImg
+        : `${SITE_URL}${rawImg.startsWith('/') ? '' : '/'}${rawImg}`
+      : DEFAULT_OG_IMAGE;
 
     return {
       path: `/work/${slug}`,
@@ -511,7 +552,7 @@ export function getRouteSeo(route, projectOverride = null) {
       ogTitle: title,
       ogDescription: description,
       ogType: 'article',
-      ogImage: DEFAULT_OG_IMAGE,
+      ogImage: projectOgImage,
       schema: {
         '@context': 'https://schema.org',
         '@graph': [
@@ -522,6 +563,7 @@ export function getRouteSeo(route, projectOverride = null) {
             name: project.title,
             headline: project.title,
             description,
+            image: projectOgImage,
             creator: { '@id': `${SITE_URL}/#organization` },
             datePublished: `${project.year || '2026'}-01-01`,
             keywords: (project.tech || []).join(', ')

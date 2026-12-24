@@ -2,12 +2,12 @@ export const FAQS = [
   {
     id: 1,
     question: 'How long does a typical project take from start to launch?',
-    answer: 'Most custom website projects take 3 to 6 weeks. More complex web applications or mobile apps generally take 6 to 10 weeks. We organize work into two-week milestones with regular progress reviews.'
+    answer: 'Most custom website projects take 3 to 6 weeks. Multi-app ecosystems, admin dashboards, or native Android apps generally take 6 to 12 weeks. We organize work into clear milestones with regular progress demos.'
   },
   {
     id: 2,
     question: 'Do you build mobile apps for iOS and Android?',
-    answer: 'Yes. We build iOS and Android apps using React Native and Expo. This allows us to maintain a single, high-quality codebase that runs smoothly on both platforms, saving you development time and maintenance costs.'
+    answer: 'Yes. We build both native Android apps (Kotlin & Jetpack Compose for Play Store products) and cross-platform apps using React Native, Expo, or Capacitor so you get the right architecture for your budget and device requirements.'
   },
   {
     id: 3,
@@ -17,12 +17,12 @@ export const FAQS = [
   {
     id: 4,
     question: 'What post-launch support do you provide?',
-    answer: 'Every project includes 30 days of post-launch support for bug fixes, performance checks, and basic adjustments. We also offer monthly maintenance plans for teams that want continuous updates.'
+    answer: 'Every project includes post-launch support for bug fixes, performance checks, and team walkthroughs. We also offer monthly maintenance plans for teams that want continuous updates.'
   },
   {
     id: 5,
     question: 'How do you keep clients updated during a project?',
-    answer: 'We communicate regularly through dedicated Slack or WhatsApp channels, bi-weekly video demos, and private preview links where you can review working versions of your site or app.'
+    answer: 'We communicate directly via WhatsApp, scheduled video demos, and private preview links where you can test working versions of your website, admin panel, or app at each milestone.'
   }
 ];
 
@@ -37,40 +37,46 @@ export const PROCESS_STEPS = [
   {
     number: '02.',
     title: 'Design & Prototyping',
-    desc: 'We design intuitive wireframes and clickable Figma prototypes so you can review the interface before coding begins.',
+    desc: 'We design intuitive wireframes and interactive UI layouts so you can review the experience before development begins.',
     pills: ['Wireframes', 'Interactive Prototype', 'Design System'],
     duration: 'Weeks 2–3'
   },
   {
     number: '03.',
     title: 'Development',
-    desc: 'We build your website or app with clean, responsive code, secure data handling, and smooth user interactions.',
-    pills: ['Front-End & Back-End', 'Database Setup', 'API Integration'],
+    desc: 'We build your website, admin panel, desktop tool, or mobile app with clean code, secure databases, and smooth interactions.',
+    pills: ['Web / Mobile / Admin', 'Database Setup', 'API & IoT Integration'],
     duration: 'Weeks 4–7'
   },
   {
     number: '04.',
     title: 'Testing & Launch',
-    desc: 'We test across devices and browsers, check loading speeds, set up your domain and hosting, and provide 30 days of post-launch support.',
-    pills: ['Device Testing', 'Domain & Hosting Setup', '30 Days Support'],
-    duration: 'Week 8'
+    desc: 'We test across real devices, optimize loading speed and SEO, publish to hosting or Google Play, and provide post-launch support.',
+    pills: ['Real Device QA', 'Domain / Play Store', 'Post-Launch Support'],
+    duration: 'Week 8+'
   }
 ];
 
 export const TECH_ITEMS = [
   { name: 'React 19', cat: 'frontend' },
-  { name: 'Next.js', cat: 'frontend' },
+  { name: 'Next.js 16', cat: 'frontend' },
   { name: 'TypeScript', cat: 'frontend' },
   { name: 'Vite', cat: 'frontend' },
   { name: 'Tailwind CSS', cat: 'frontend' },
-  { name: 'React Native', cat: 'mobile' },
-  { name: 'Expo SDK', cat: 'mobile' },
-  { name: 'Node.js', cat: 'backend' },
-  { name: 'Express.js', cat: 'backend' },
-  { name: 'Supabase', cat: 'backend' },
-  { name: 'PostgreSQL', cat: 'backend' },
-  { name: 'Firebase', cat: 'backend' },
+  { name: 'Recharts & PDF.js', cat: 'frontend' },
+  { name: 'Kotlin', cat: 'mobile' },
+  { name: 'Jetpack Compose', cat: 'mobile' },
+  { name: 'Room DB & Hilt', cat: 'mobile' },
+  { name: 'Capacitor 8', cat: 'mobile' },
+  { name: 'React Native / Expo', cat: 'mobile' },
+  { name: 'Electron (.EXE)', cat: 'mobile' },
+  { name: 'Firebase & FCM', cat: 'backend' },
+  { name: 'Node.js & Express', cat: 'backend' },
+  { name: 'SQLite & IndexedDB', cat: 'backend' },
+  { name: 'ESP32 / RFID IoT', cat: 'backend' },
+  { name: 'Gemini AI API', cat: 'backend' },
+  { name: 'Cloudinary', cat: 'backend' },
   { name: 'Figma', cat: 'design' },
-  { name: 'Adobe XD', cat: 'design' },
-  { name: 'Illustrator', cat: 'design' }
+  { name: 'Design Systems', cat: 'design' },
+  { name: 'UI/UX Prototyping', cat: 'design' }
 ];

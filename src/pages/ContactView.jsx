@@ -1,15 +1,13 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { submitContactInquiry } from '../services/publicContentService';
 import { unlockAudioContext, playSuccessChime } from '../utils/sound';
+import { STUDIO_CONTACT, buildTelUrl, buildWhatsAppUrl } from '../data/studioConfig';
+import { PROJECTS } from '../data/projects';
 
 // Tracks inquiry submission per browser page load (resets only on full page refresh)
 let hasSubmittedInquiryInPageSession = false;
 
-const WHATSAPP_URL =
-  'https://wa.me/919584940595?text=' +
-  encodeURIComponent(
-    'Hello LeoVantage Web Studio! I visited your website and would like to discuss a project.'
-  );
+const WHATSAPP_URL = buildWhatsAppUrl();
 
 const SPARK_PARTICLES = [
   { tx: '-54px', ty: '-36px', rot: '-25deg', color: '#10B981', delay: '0.12s', pill: true },
@@ -37,6 +35,24 @@ export default function ContactView() {
   const [submitted, setSubmitted] = useState(() => hasSubmittedInquiryInPageSession);
   const [justSubmitted, setJustSubmitted] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search || '');
+    const projSlug = params.get('project');
+    const svc = params.get('service');
+    if (projSlug || svc) {
+      const matched = PROJECTS.find((p) => p.id === projSlug);
+      setFormData((prev) => ({
+        ...prev,
+        service: prev.service || svc || '',
+        message:
+          prev.message ||
+          (matched
+            ? `I reviewed the "${matched.title}" case study and would like to discuss a similar project.`
+            : '')
+      }));
+    }
+  }, []);
 
   const handleChange = (e) => {
     const { id, value } = e.target;
@@ -223,8 +239,9 @@ export default function ContactView() {
                       <option value="">Select Service...</option>
                       <option value="Custom Web Development">Custom Web Development</option>
                       <option value="UI/UX & Design Systems">UI/UX &amp; Design Systems</option>
-                      <option value="Mobile App (React Native)">Mobile App (React Native)</option>
+                      <option value="Mobile App (Android / Cross-Platform)">Mobile App (Android / Cross-Platform)</option>
                       <option value="Education / School Platform">Education / School Platform</option>
+                      <option value="Custom Admin Panel / ERP">Custom Admin Panel / ERP</option>
                       <option value="E-Commerce & Storefront">E-Commerce &amp; Storefront</option>
                       <option value="SEO & Speed Audit">SEO &amp; Speed Audit</option>
                     </select>
@@ -336,6 +353,23 @@ export default function ContactView() {
             </a>
 
             <a
+              href={buildTelUrl()}
+              className="contact-card-item contact-card-link is-phone"
+              aria-label="Call LeoVantage Web Studio"
+            >
+              <div className="contact-icon-bubble" aria-hidden="true">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+                </svg>
+              </div>
+              <div className="contact-card-body">
+                <span className="contact-card-label">Direct Call ({STUDIO_CONTACT.primaryContactLabel})</span>
+                <span className="contact-card-value">{STUDIO_CONTACT.primaryPhoneDisplay}</span>
+              </div>
+              <span className="contact-card-arrow" aria-hidden="true">↗</span>
+            </a>
+
+            <a
               href={WHATSAPP_URL}
               target="_blank"
               rel="noopener noreferrer"
@@ -348,8 +382,8 @@ export default function ContactView() {
                 </svg>
               </div>
               <div className="contact-card-body">
-                <span className="contact-card-label">WhatsApp Only</span>
-                <span className="contact-card-value">+91 95849 40595</span>
+                <span className="contact-card-label">WhatsApp Chat</span>
+                <span className="contact-card-value">{STUDIO_CONTACT.primaryPhoneDisplay}</span>
               </div>
               <span className="contact-card-arrow" aria-hidden="true">↗</span>
             </a>

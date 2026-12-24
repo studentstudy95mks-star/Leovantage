@@ -51,7 +51,8 @@ export async function getPublishedProjects() {
  * Fetch a single published project by its slug/id.
  */
 export async function getProjectBySlug(slug) {
-  if (!db) return fallbackProjects.find((p) => p.id === slug) || null;
+  const staticMatch = fallbackProjects.find((p) => p.id === slug) || null;
+  if (!db) return staticMatch;
   try {
     const docRef = doc(db, 'projects', slug);
     const docSnap = await getDoc(docRef);
@@ -61,7 +62,46 @@ export async function getProjectBySlug(slug) {
   } catch (err) {
     console.warn(`[LeoVantage] Project ${slug} fetch failed, checking static:`, err.message);
   }
-  return fallbackProjects.find((p) => p.id === slug) || null;
+  return staticMatch;
+}
+
+/**
+ * Resolve a published client review linked to a case study
+ * either by explicit reviewRefId or matching project title/slug.
+ */
+export async function getReviewForProject(project) {
+  if (!db || !project) return null;
+  try {
+    if (project.reviewRefId) {
+      const refSnap = await getDoc(doc(db, 'reviews', String(project.reviewRefId)));
+      if (refSnap.exists() && refSnap.data().status === 'Published') {
+        return { id: refSnap.id, ...refSnap.data() };
+      }
+    }
+    const rQuery = query(
+      collection(db, 'reviews'),
+      where('status', '==', 'Published')
+    );
+    const rSnap = await getDocs(rQuery);
+    const targetSlug = String(project.id || '').toLowerCase();
+    const targetTitle = String(project.title || '').toLowerCase();
+    const match = rSnap.docs
+      .map((d) => ({ id: d.id, ...d.data() }))
+      .find((rev) => {
+        const rp = String(rev.project || '').toLowerCase();
+        if (!rp) return false;
+        return (
+          rp === targetSlug ||
+          rp === targetTitle ||
+          (targetSlug && rp.includes(targetSlug.split('-')[0])) ||
+          (rp.length >= 4 && targetTitle.includes(rp))
+        );
+      });
+    return match || null;
+  } catch (err) {
+    console.warn('[LeoVantage] Project review lookup skipped:', err.message);
+    return null;
+  }
 }
 
 /**
