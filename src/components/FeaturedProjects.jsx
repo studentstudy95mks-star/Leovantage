@@ -26,7 +26,7 @@ export default function FeaturedProjects({ navigate }) {
     };
   }, []);
 
-  const maxFeatured = Math.min(8, Math.max(1, Number(workConfig.homeMaxFeatured) || 4));
+  const maxFeatured = Math.min(8, Math.max(1, Number(workConfig.homeMaxFeatured) || 2));
   const featured = allProjects.filter((p) => p.featured).slice(0, maxFeatured);
   const { ref: sectionRef, isRevealed } = useScrollReveal();
 
@@ -56,10 +56,11 @@ export default function FeaturedProjects({ navigate }) {
           </a>
         </div>
 
-        <div className="work-cards-stack">
+        <div className="work-cards-stack fp-recent-grid">
           {featured.map((project) => {
             const thumbSrc = project.coverImage || project.image || PROJECT_IMAGES[project.id];
             const playLinks = Array.isArray(project.playStoreUrls) ? project.playStoreUrls : [];
+            const platforms = Array.isArray(project.platforms) ? project.platforms : [];
             const founderShort = (project.clientFounder || '').replace(/\s*\([^)]*\)\s*/g, '').trim();
             const priceVal = project.cardRightMetaValue || project.pricingGuide?.startingRange;
             const kindTone =
@@ -79,7 +80,7 @@ export default function FeaturedProjects({ navigate }) {
             return (
               <article key={project.id} className="project-card-large is-editorial-compact">
                 <div className="project-info-side">
-                  <div>
+                  <div className="fp-content-top">
                     <div className="fp-top-row">
                       <span className={`work-kind-tag is-${kindTone}`}>
                         <span className="work-kind-dot" aria-hidden="true" />
@@ -100,25 +101,38 @@ export default function FeaturedProjects({ navigate }) {
 
                     <p className="project-tagline">{project.tagline}</p>
 
-                    <dl className="fp-spec-strip">
-                      <div>
-                        <dt>{project.cardLeftMetaLabel || 'Client Lead'}</dt>
-                        <dd>{project.cardLeftMetaValue || founderShort || project.client}</dd>
-                      </div>
-                      {priceVal && (
-                        <div>
-                          <dt>{project.cardRightMetaLabel || 'Project Value'}</dt>
-                          <dd>{priceVal}</dd>
+                    <div className="fp-spec-box">
+                      <dl className="fp-spec-top">
+                        <div className="fp-spec-cell">
+                          <dt>{project.cardLeftMetaLabel || 'Client Lead'}</dt>
+                          <dd title={project.cardLeftMetaValue || founderShort || project.client}>
+                            {project.cardLeftMetaValue || founderShort || project.client}
+                          </dd>
+                        </div>
+                        {priceVal && (
+                          <div className="fp-spec-cell is-value">
+                            <dt>{project.cardRightMetaLabel || 'Project Value'}</dt>
+                            <dd>{priceVal}</dd>
+                          </div>
+                        )}
+                      </dl>
+
+                      {platforms.length > 0 && (
+                        <div className="fp-scope-row">
+                          <span className="fp-scope-label">Delivered Scope</span>
+                          <div className="fp-scope-chips">
+                            {platforms.slice(0, 4).map((plat) => (
+                              <span key={plat} className="fp-scope-chip">
+                                {plat}
+                              </span>
+                            ))}
+                          </div>
                         </div>
                       )}
-                      <div>
-                        <dt>Scope</dt>
-                        <dd>{(project.platforms || []).slice(0, 2).join(' + ')}</dd>
-                      </div>
-                    </dl>
+                    </div>
                   </div>
 
-                  <div className="project-card-actions-row">
+                  <div className="project-card-actions-row fp-actions-footer">
                     <a
                       href={`/work/${project.id}`}
                       className="btn-pill-dark fp-cta-btn"
@@ -128,27 +142,31 @@ export default function FeaturedProjects({ navigate }) {
                       <span className="btn-arrow">↗</span>
                     </a>
 
-                    {project.liveUrl && (
-                      <a
-                        href={project.liveUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="project-inline-proof-link"
-                      >
-                        Live Site ↗
-                      </a>
+                    {(project.liveUrl || playLinks.length > 0) && (
+                      <div className="fp-proof-links">
+                        {project.liveUrl && (
+                          <a
+                            href={project.liveUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="fp-proof-pill"
+                          >
+                            Live Site ↗
+                          </a>
+                        )}
+                        {playLinks.map((pl) => (
+                          <a
+                            key={pl.url}
+                            href={pl.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="fp-proof-pill"
+                          >
+                            {pl.label.replace(/^Google Play\s*[—–-]\s*/i, '').replace(/^PID\s+/i, '')} ↗
+                          </a>
+                        ))}
+                      </div>
                     )}
-                    {playLinks.map((pl) => (
-                      <a
-                        key={pl.url}
-                        href={pl.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="project-inline-proof-link"
-                      >
-                        {pl.label.replace(/^Google Play\s*[—–-]\s*/i, '').replace(/^PID\s+/i, '')} ↗
-                      </a>
-                    ))}
                   </div>
                 </div>
 
@@ -164,6 +182,8 @@ export default function FeaturedProjects({ navigate }) {
                         src={thumbSrc}
                         alt={`${project.title} — ${project.client || 'LeoVantage Web Studio'}`}
                         className="project-device-photo"
+                        width="640"
+                        height="400"
                         loading="lazy"
                         decoding="async"
                       />
