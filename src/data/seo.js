@@ -14,7 +14,7 @@ export const SITE_LOGO_URL = `${SITE_URL}/android-chrome-512x512.png`;
 export const SOCIAL_LINKS = [
   'https://www.instagram.com/leovantage.webstudio',
   'https://youtube.com/@leovantage.webstudio',
-  'https://www.linkedin.com/in/nitin-sinha-5b936a3b4',
+  'https://www.linkedin.com/in/leovantage-web-studio-5b936a3b4',
   'https://www.linkedin.com/in/gulesh-patel-leovantage-webstudio',
   'https://www.facebook.com/share/187xN55nm4/'
 ];
@@ -80,7 +80,6 @@ export const FOUNDER_PERSON_SCHEMAS = [
       addressCountry: 'IN'
     },
     sameAs: [
-      'https://www.linkedin.com/in/nitin-sinha-5b936a3b4',
       'https://www.linkedin.com/in/nitin-sinha-dev',
       'https://www.instagram.com/nitinsinha.official'
     ]

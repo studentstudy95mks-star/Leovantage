@@ -41,7 +41,7 @@ export default function Footer({ navigate }) {
                 </svg>
               </a>
               <a
-                href="https://www.linkedin.com/in/nitin-sinha-5b936a3b4"
+                href="https://www.linkedin.com/in/leovantage-web-studio-5b936a3b4"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="social-btn"
