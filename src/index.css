@@ -111,18 +111,34 @@
 
 html {
   font-size: 16px;
-  background-color: var(--surface-light);
   color: var(--text-dark);
   overflow-x: clip;
+  overscroll-behavior: none;
+  overscroll-behavior-y: none;
+  /* Match top & bottom edge colors on rubber-band capable browsers (zero white strip at footer/hero) */
+  background: linear-gradient(180deg, var(--surface-light) 0%, var(--surface-light) 50%, var(--brand-ink) 50%, var(--brand-ink) 100%) fixed;
+  background-color: var(--brand-ink);
+}
+
+html[data-route-group="dark-top"] {
+  background: linear-gradient(180deg, #130B2E 0%, #130B2E 50%, var(--brand-ink) 50%, var(--brand-ink) 100%) fixed;
+  background-color: var(--brand-ink);
 }
 
 body {
   font-family: var(--font-body);
-  background-color: var(--surface-light);
+  background: transparent;
   color: var(--text-dark);
   line-height: 1.6;
   overflow-x: clip;
+  overscroll-behavior: none;
+  overscroll-behavior-y: none;
+  min-height: 100vh;
   position: relative;
+}
+
+#appPages {
+  background-color: var(--surface-light);
 }
 
 ::selection {
@@ -3862,15 +3878,16 @@ img, svg {
 .founder-modal-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 999999;
+  z-index: 100060;
   background: rgba(11, 16, 32, 0.78);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 24px;
-  animation: modalBackdropFadeIn 0.25s ease-out forwards;
+  overscroll-behavior: contain;
+  animation: modalBackdropFadeIn 0.22s cubic-bezier(0.23, 1, 0.32, 1) forwards;
 }
 
 @keyframes modalBackdropFadeIn {
@@ -4088,6 +4105,7 @@ img, svg {
   height: 100%;
   overflow-y: auto; /* Only right column scrolls */
   overflow-x: hidden;
+  overscroll-behavior: contain;
   scrollbar-width: thin;
   scrollbar-color: #CBD5E1 transparent;
 }
@@ -4469,8 +4487,17 @@ img, svg {
   display: flex;
   gap: 28px;
   width: max-content;
-  animation: reviewsLoop 28s linear infinite;
   will-change: transform;
+}
+
+.reviews-marquee-container.is-interactive-loop .review-card {
+  cursor: grab;
+}
+
+.reviews-marquee-container.is-dragging,
+.reviews-marquee-container.is-dragging .review-card {
+  cursor: grabbing !important;
+  user-select: none !important;
 }
 
 .reviews-cta-group {
@@ -4482,25 +4509,6 @@ img, svg {
 
 .reviews-mobile-hint {
   display: none;
-}
-
-/* Pause right-to-left movement when cursor hovers on reviews or on focus */
-@media (min-width: 769px) {
-  .reviews-marquee-container:hover .reviews-marquee-track,
-  .reviews-marquee-container:focus-within .reviews-marquee-track,
-  .reviews-marquee-track:hover,
-  .reviews-marquee-track.is-paused {
-    animation-play-state: paused !important;
-  }
-}
-
-@keyframes reviewsLoop {
-  0% {
-    transform: translate3d(0, 0, 0);
-  }
-  100% {
-    transform: translate3d(-50%, 0, 0);
-  }
 }
 
 .review-card {
@@ -4778,6 +4786,7 @@ img, svg {
   background: var(--brand-ink);
   color: var(--text-light-secondary);
   padding: 100px 0 40px 0;
+  margin-bottom: 0;
   border-top: 1px solid rgba(245, 247, 242, 0.1);
 }
 
@@ -11172,77 +11181,135 @@ img, svg {
   color: var(--brand-navy);
 }
 
-/* Pricing Guide Card */
+/* Compact Side-by-Side Investment + Client Review Bento Row */
+.cs-proof-bento-row {
+  display: grid;
+  gap: 20px;
+  margin-bottom: 34px;
+  align-items: stretch;
+}
+
+.cs-proof-bento-row.has-both {
+  grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
+}
+
+.cs-proof-bento-row.is-single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* Compact Pricing Guide Card */
 .cs-pricing-guide-card {
   display: flex;
+  flex-direction: column;
   justify-content: space-between;
+  gap: 14px;
+  background: linear-gradient(145deg, #F8FBE9 0%, #EEF5D8 100%);
+  border: 1px solid rgba(18, 26, 46, 0.12);
+  border-radius: 16px;
+  padding: 22px 24px;
+  margin-bottom: 0;
+}
+
+.cs-pricing-header-row {
+  display: flex;
   align-items: center;
-  gap: 32px;
+  justify-content: space-between;
+  gap: 12px;
   flex-wrap: wrap;
-  background: linear-gradient(135deg, #F8FAEE 0%, #EEF4DB 100%);
-  border: 1.5px solid rgba(18, 26, 46, 0.14);
-  border-radius: var(--radius-xl);
-  padding: 36px 40px;
-  margin-bottom: 40px;
 }
 
 .cs-pricing-copy {
-  max-width: 580px;
+  max-width: 100%;
 }
 
 .cs-pricing-pill-row {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   flex-wrap: wrap;
-  margin-bottom: 10px;
 }
 
 .cs-prototype-pill {
-  font-size: 0.68rem;
+  font-size: 0.66rem;
   font-weight: 700;
   color: #92400E;
   background: #FEF3C7;
   border: 1px solid #FCD34D;
-  padding: 3px 10px;
+  padding: 2px 9px;
   border-radius: 999px;
 }
 
 .cs-pricing-title {
   font-family: var(--font-heading);
-  font-size: 1.45rem;
+  font-size: 1.06rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
   color: var(--brand-navy);
-  margin-bottom: 8px;
+  line-height: 1.28;
+  margin-bottom: 6px;
 }
 
 .cs-pricing-note {
-  font-size: 0.9rem;
-  color: var(--text-dark-secondary);
-  line-height: 1.6;
-}
-
-.cs-pricing-right {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 8px;
+  font-size: 0.82rem;
+  color: #475569;
+  line-height: 1.55;
 }
 
 .cs-pricing-amount {
   font-family: var(--font-display);
-  font-size: clamp(1.7rem, 2.8vw, 2.3rem);
+  font-size: clamp(1.38rem, 2.1vw, 1.72rem);
   font-weight: 900;
+  letter-spacing: -0.025em;
   color: var(--brand-navy);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.cs-pricing-footer-row {
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid rgba(18, 26, 46, 0.09);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
 }
 
 .cs-pricing-timeline {
-  font-size: 0.82rem;
-  font-weight: 700;
-  color: var(--text-dark-secondary);
-  margin-bottom: 6px;
+  font-size: 0.78rem;
+  color: #475569;
 }
 
-/* Quote Card Upgrades */
+.cs-pricing-timeline strong {
+  color: var(--brand-navy);
+  font-weight: 700;
+}
+
+.cs-pricing-cta {
+  padding: 8px 15px !important;
+  font-size: 0.72rem !important;
+}
+
+.cs-pricing-cta:active {
+  transform: scale(0.97);
+}
+
+/* Compact Verified Client Review Card */
+.cs-proof-bento-row .cs-quote-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-left: 3.5px solid var(--brand-lime);
+  border-radius: 16px;
+  padding: 22px 24px;
+  margin-bottom: 0;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+}
+
 .cs-quote-card.is-pending-review {
   border-left-color: #F59E0B;
 }
@@ -11251,60 +11318,93 @@ img, svg {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
   flex-wrap: wrap;
-  margin-bottom: 14px;
+  margin-bottom: 0;
 }
 
 .cs-quote-stars {
   color: #F59E0B;
-  font-size: 1.15rem;
+  font-size: 0.96rem;
   letter-spacing: 2px;
+  line-height: 1;
 }
 
 .cs-verified-badge {
-  font-size: 0.72rem;
+  font-size: 0.68rem;
   font-weight: 700;
   color: #15803D;
   background: #DCFCE7;
-  padding: 4px 10px;
+  padding: 3px 9px;
   border-radius: 999px;
 }
 
 .cs-quote-text {
-  font-size: 1.08rem;
-  font-style: italic;
-  color: var(--text-dark);
-  line-height: 1.65;
-  margin-bottom: 16px;
+  font-size: 0.88rem;
+  font-style: normal;
+  color: #1E293B;
+  line-height: 1.62;
+  margin-bottom: 0;
 }
 
 .cs-quote-author-row {
+  margin-top: auto;
+  padding-top: 13px;
+  border-top: 1px solid #F1F5F9;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 14px;
+  gap: 12px;
   flex-wrap: wrap;
+}
+
+.cs-quote-author-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.cs-quote-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #0F172A;
+  color: var(--brand-lime);
+  font-family: var(--font-heading);
+  font-size: 0.72rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
 }
 
 .cs-quote-author {
   font-family: var(--font-heading);
   font-weight: 800;
-  font-size: 0.94rem;
+  font-size: 0.86rem;
   color: var(--brand-navy);
+  line-height: 1.25;
 }
 
 .cs-quote-role {
-  font-size: 0.8rem;
-  color: var(--text-dark-secondary);
+  font-size: 0.74rem;
+  color: #64748B;
+  line-height: 1.3;
 }
 
 .cs-reviews-link {
-  font-size: 0.8rem;
+  font-size: 0.74rem;
   font-weight: 700;
   color: var(--brand-navy);
   text-decoration: none;
-  border-bottom: 1.5px solid rgba(18, 26, 46, 0.25);
+  border-bottom: 1px solid rgba(18, 26, 46, 0.25);
+  white-space: nowrap;
+}
+
+.cs-reviews-link:hover {
+  border-color: var(--brand-navy);
 }
 
 /* Founder Conversion Card */
@@ -11409,85 +11509,220 @@ img, svg {
   justify-content: center;
 }
 
-/* Lightbox Modal */
+/* Fullscreen Studio Lightbox Modal (Strictly above .site-header z-index: 10000) */
 .cs-lightbox-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(5, 8, 18, 0.92);
-  z-index: 9999;
+  background: rgba(7, 11, 22, 0.94);
+  z-index: 100050;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 24px;
-  backdrop-filter: blur(8px);
+  padding: 18px 20px;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
 
-.cs-lightbox-inner {
-  position: relative;
-  max-width: min(1160px, 95vw);
-  max-height: 92vh;
+.cs-lightbox-shell {
+  width: min(1160px, 100%);
+  height: min(92vh, 860px);
   display: flex;
   flex-direction: column;
+  justify-content: space-between;
   gap: 14px;
 }
 
-.cs-lightbox-close {
-  position: absolute;
-  top: -14px;
-  right: -14px;
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  background: var(--brand-lime);
-  color: var(--brand-navy);
-  font-size: 1rem;
-  font-weight: 900;
-  border: none;
-  cursor: pointer;
-  z-index: 2;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
-}
-
-.cs-lightbox-img {
-  max-width: 100%;
-  max-height: 78vh;
-  object-fit: contain;
-  border-radius: 14px;
-  background: #0B1020;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-}
-
-.cs-lightbox-bar {
+.cs-lightbox-top {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  gap: 16px;
-  flex-wrap: wrap;
-  color: #FFFFFF;
-  font-size: 0.88rem;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: rgba(18, 26, 46, 0.92);
+  border: 1px solid rgba(248, 250, 252, 0.14);
+  flex-shrink: 0;
 }
 
-.cs-lightbox-nav {
+.cs-lightbox-title-group {
   display: flex;
   align-items: center;
   gap: 10px;
+  min-width: 0;
+  flex-wrap: wrap;
 }
 
-.cs-lightbox-nav button {
-  background: rgba(255, 255, 255, 0.12);
-  color: #FFFFFF;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  padding: 6px 14px;
+.cs-lightbox-type-chip {
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  padding: 3px 9px;
   border-radius: 999px;
-  font-size: 0.78rem;
-  font-weight: 700;
-  cursor: pointer;
+  background: rgba(199, 243, 107, 0.16);
+  color: var(--brand-lime);
+  border: 1px solid rgba(199, 243, 107, 0.32);
 }
 
-.cs-lightbox-nav button:hover {
+.cs-lightbox-project-name {
+  font-family: var(--font-heading);
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #F8FAFC;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cs-lightbox-counter {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #94A3B8;
+  font-variant-numeric: tabular-nums;
+}
+
+.cs-lightbox-close-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 13px;
+  border-radius: 999px;
   background: var(--brand-lime);
-  color: var(--brand-navy);
+  color: #0B1020;
+  font-family: var(--font-heading);
+  font-size: 0.88rem;
+  font-weight: 800;
+  border: none;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 140ms var(--ease-out), background-color 140ms var(--ease-out);
+}
+
+.cs-lightbox-close-btn:hover {
+  background: #D9F98D;
+}
+
+.cs-lightbox-close-btn:active {
+  transform: scale(0.96);
+}
+
+.cs-lightbox-esc-hint {
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(11, 16, 32, 0.12);
+}
+
+.cs-lightbox-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+
+.cs-lightbox-img {
+  max-width: calc(100% - 104px);
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: 14px;
+  background: #0B1020;
+  border: 1px solid rgba(248, 250, 252, 0.14);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+}
+
+.cs-lightbox-arrow {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: rgba(18, 26, 46, 0.9);
+  color: #F8FAFC;
+  border: 1px solid rgba(248, 250, 252, 0.2);
+  font-size: 1.05rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out), border-color 150ms var(--ease-out), transform 130ms var(--ease-out);
+}
+
+.cs-lightbox-arrow:hover {
+  background: var(--brand-lime);
+  color: #0B1020;
   border-color: var(--brand-lime);
+}
+
+.cs-lightbox-arrow:active {
+  transform: scale(0.94);
+}
+
+.cs-lightbox-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.cs-lightbox-caption {
+  color: #E2E8F0;
+  font-size: 0.86rem;
+  font-weight: 500;
+  text-align: center;
+  max-width: 780px;
+}
+
+.cs-lightbox-thumbs {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  max-width: 100%;
+  padding: 2px 4px;
+  scrollbar-width: none;
+}
+
+.cs-lightbox-thumbs::-webkit-scrollbar {
+  display: none;
+}
+
+.cs-lightbox-thumb-btn {
+  width: 56px;
+  height: 36px;
+  border-radius: 7px;
+  overflow: hidden;
+  border: 2px solid rgba(248, 250, 252, 0.16);
+  opacity: 0.56;
+  background: #0F172A;
+  padding: 0;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: opacity 150ms ease, border-color 150ms ease, transform 140ms ease;
+}
+
+.cs-lightbox-thumb-btn:hover {
+  opacity: 0.9;
+}
+
+.cs-lightbox-thumb-btn.is-active {
+  opacity: 1;
+  border-color: var(--brand-lime);
+  transform: translateY(-1px);
+}
+
+.cs-lightbox-thumb-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 
 /* Responsive Adjustments */
@@ -11501,6 +11736,9 @@ img, svg {
   .playstore-mini-grid {
     grid-template-columns: repeat(2, 1fr);
   }
+  .cs-proof-bento-row.has-both {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 768px) {
@@ -11511,11 +11749,11 @@ img, svg {
     grid-template-columns: 1fr;
   }
   .cs-pricing-guide-card,
+  .cs-proof-bento-row .cs-quote-card {
+    padding: 18px 18px;
+  }
   .cs-conversion-card {
     padding: 28px 22px;
-  }
-  .cs-pricing-right {
-    align-items: flex-start;
   }
   .cs-conversion-actions {
     width: 100%;
@@ -11523,6 +11761,27 @@ img, svg {
   }
   .cs-prev-next-grid {
     grid-template-columns: 1fr;
+  }
+  .cs-lightbox-overlay {
+    padding: 12px;
+  }
+  .cs-lightbox-esc-hint {
+    display: none;
+  }
+  .cs-lightbox-img {
+    max-width: 100%;
+  }
+  .cs-lightbox-arrow {
+    position: absolute;
+    z-index: 2;
+    width: 36px;
+    height: 36px;
+  }
+  .cs-lightbox-arrow.is-prev {
+    left: 6px;
+  }
+  .cs-lightbox-arrow.is-next {
+    right: 6px;
   }
   .cs-nav-card.is-next {
     text-align: left;

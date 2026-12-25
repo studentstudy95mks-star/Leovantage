@@ -1,12 +1,29 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 
 export default function FounderDetailModal({ founder, onClose }) {
+  const backdropRef = useRef(null);
+  const cardRef = useRef(null);
+  const rightColRef = useRef(null);
+
   useEffect(() => {
     if (!founder) return;
 
-    // Lock background page scroll
-    const originalOverflow = document.body.style.overflow;
+    // Lock background page scroll on both <html> and <body> without horizontal layout shift
+    const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevBodyPaddingRight = document.body.style.paddingRight;
+
+    document.documentElement.style.overflow = 'hidden';
     document.body.style.overflow = 'hidden';
+    if (scrollbarWidth > 0) {
+      document.body.style.paddingRight = `${scrollbarWidth}px`;
+    }
+
+    // Reset inner scroll position when switching/opening founder
+    if (rightColRef.current) rightColRef.current.scrollTop = 0;
+    if (cardRef.current) cardRef.current.scrollTop = 0;
 
     // Close on Escape key press
     const handleKeyDown = (e) => {
@@ -15,14 +32,48 @@ export default function FounderDetailModal({ founder, onClose }) {
       }
     };
 
+    // Route wheel scrolls from the side backdrop or fixed left panel directly into the inner info scroll container
+    const backdropEl = backdropRef.current;
+    const handleBackdropWheel = (e) => {
+      const rightEl = rightColRef.current;
+      const cardEl = cardRef.current;
+
+      const rightScrollable = Boolean(rightEl && rightEl.scrollHeight > rightEl.clientHeight + 2);
+      const cardScrollable = Boolean(cardEl && cardEl.scrollHeight > cardEl.clientHeight + 2);
+      const scrollTarget = rightScrollable ? rightEl : cardScrollable ? cardEl : null;
+
+      if (!scrollTarget) {
+        e.preventDefault();
+        return;
+      }
+
+      // If cursor is already inside the scrollable pane, let native momentum scroll handle it
+      if (scrollTarget.contains(e.target)) {
+        return;
+      }
+
+      // Cursor is on the dark side backdrop or fixed left column -> scroll inner content instead of page!
+      e.preventDefault();
+      scrollTarget.scrollTop += e.deltaY;
+    };
+
     window.addEventListener('keydown', handleKeyDown);
+    if (backdropEl) {
+      backdropEl.addEventListener('wheel', handleBackdropWheel, { passive: false });
+    }
+
     return () => {
-      document.body.style.overflow = originalOverflow;
+      document.documentElement.style.overflow = prevHtmlOverflow;
+      document.body.style.overflow = prevBodyOverflow;
+      document.body.style.paddingRight = prevBodyPaddingRight;
       window.removeEventListener('keydown', handleKeyDown);
+      if (backdropEl) {
+        backdropEl.removeEventListener('wheel', handleBackdropWheel);
+      }
     };
   }, [founder, onClose]);
 
-  if (!founder) return null;
+  if (!founder || typeof document === 'undefined') return null;
 
   const safeLinkedInUrl = /^https?:\/\//i.test(founder.social?.linkedin || '')
     ? founder.social.linkedin
@@ -40,8 +91,9 @@ export default function FounderDetailModal({ founder, onClose }) {
       )}`
     : `mailto:${founder.social?.email || 'info@leovantagewebstudio.com'}?subject=Inquiry%20via%20LeoVantage%20Website`;
 
-  return (
+  return createPortal(
     <div
+      ref={backdropRef}
       className="founder-modal-backdrop"
       onClick={onClose}
       role="dialog"
@@ -49,8 +101,9 @@ export default function FounderDetailModal({ founder, onClose }) {
       aria-labelledby="founderModalName"
     >
       <div
+        ref={cardRef}
         className="founder-modal-card"
-        onClick={(e) => e.stopPropagation()} // Prevent closing when clicking inside modal
+        onClick={(e) => e.stopPropagation()}
       >
         {/* Floating Close Button */}
         <button
@@ -66,7 +119,7 @@ export default function FounderDetailModal({ founder, onClose }) {
         </button>
 
         <div className="founder-modal-grid">
-          {/* Left Column: Portrait & Quick Meta */}
+          {/* Left Column: Fixed Portrait & Quick Meta */}
           <div className="founder-modal-left">
             <div className="founder-modal-photo-wrap">
               <img
@@ -135,8 +188,8 @@ export default function FounderDetailModal({ founder, onClose }) {
             </div>
           </div>
 
-          {/* Right Column: Full Story, Milestones & Skills */}
-          <div className="founder-modal-right">
+          {/* Right Column: Independently Scrollable Full Story, Milestones & Skills */}
+          <div className="founder-modal-right" ref={rightColRef}>
             <div className="sub-title">LEADERSHIP</div>
             <h2 id="founderModalName" className="founder-modal-name">
               {founder.name}
@@ -196,6 +249,7 @@ export default function FounderDetailModal({ founder, onClose }) {
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

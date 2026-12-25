@@ -107,6 +107,7 @@ export default function App() {
   useEffect(() => {
     const seo = applyRouteSeo(currentRoute);
     trackPageView(currentRoute, seo.title);
+    document.documentElement.dataset.routeGroup = currentRoute === 'home' ? 'dark-top' : 'light-top';
   }, [currentRoute]);
 
   const navigate = useCallback((route) => {

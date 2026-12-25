@@ -273,8 +273,11 @@ export default function ReviewsView() {
                       {rev.project}
                     </div>
                   )}
-                  <div className="review-stars" aria-label={`${rev.stars} stars`}>
-                    {'★'.repeat(Math.min(5, Math.max(1, parseInt(rev.stars, 10) || 5)))}
+                  <div className="review-stars" aria-label={`${rev.stars} out of 5 stars`}>
+                    {(() => {
+                      const s = Math.min(5, Math.max(1, parseInt(rev.stars, 10) || 5));
+                      return '★'.repeat(s) + '☆'.repeat(5 - s);
+                    })()}
                   </div>
                   <p className="review-quote">{rev.quote}</p>
                 </div>

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import { PROJECTS, PROJECT_IMAGES } from '../data/projects';
 import { DEFAULT_WORK_SECTION } from '../data/workSection';
 import {
@@ -105,6 +106,9 @@ export default function CaseStudyView({ slug, navigate }) {
 
   useEffect(() => {
     if (!lightboxOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
     const onKey = (e) => {
       if (e.key === 'Escape') handleCloseLightbox();
       if (e.key === 'ArrowRight' && gallery.length > 1) {
@@ -115,7 +119,10 @@ export default function CaseStudyView({ slug, navigate }) {
       }
     };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKey);
+    };
   }, [lightboxOpen, gallery.length, handleCloseLightbox]);
 
   const { ref: contentRef, isRevealed } = useScrollReveal({ threshold: 0.04 });
@@ -196,12 +203,24 @@ export default function CaseStudyView({ slug, navigate }) {
         : 'Custom Web Development'
   )}`;
 
-  // Prefer live verified review from Firestore; fall back to project-level quote/prototype slot
-  const displayQuote = linkedReview?.quote || project.quote;
-  const displayAuthor = linkedReview?.name || project.author;
-  const displayRole = linkedReview?.role || project.authorRole;
-  const displayStars = linkedReview?.stars || 5;
-  const isVerifiedReview = Boolean(linkedReview) || Boolean(project.verifiedClient);
+  // Prefer live verified review from Firestore; fall back to project-level or verified canonical founder quote
+  const displayQuote = linkedReview?.quote || project.quote || staticMatch?.quote || '';
+  const displayAuthor = linkedReview?.name || project.author || staticMatch?.author || '';
+  const displayRole = linkedReview?.role || project.authorRole || staticMatch?.authorRole || '';
+  const displayStars = linkedReview?.stars || project.rating || staticMatch?.rating || 5;
+  const isVerifiedReview =
+    Boolean(linkedReview) || Boolean(project.verifiedClient) || Boolean(staticMatch?.verifiedClient);
+  const authorInitials =
+    linkedReview?.initials ||
+    displayAuthor
+      .replace(/^(Mr\.|Ms\.|Mrs\.|Dr\.|Ar\.)\s+/i, '')
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((w) => w[0])
+      .join('')
+      .toUpperCase() ||
+    'CL';
 
   return (
     <div className="page-view">
@@ -625,72 +644,92 @@ export default function CaseStudyView({ slug, navigate }) {
             </div>
           </section>
 
-          {/* 10. SMART INVESTMENT / PRICING GUIDE */}
-          {pricingGuide && pricingGuide.startingRange && (
-            <section className="cs-pricing-guide-card" aria-labelledby="csPricingHeading">
-              <div className="cs-pricing-copy">
-                <div className="cs-pricing-pill-row">
-                  <span className="project-pill is-lime-dark">
-                    {project.projectType === 'client' ? 'PROJECT INVESTMENT' : 'TYPICAL INVESTMENT GUIDE'}
-                  </span>
-                  {pricingGuide.isPrototype && (
-                    <span className="cs-prototype-pill">Indicative Estimate</span>
-                  )}
-                </div>
-                <h2 id="csPricingHeading" className="cs-pricing-title">
-                  {project.projectType === 'client'
-                    ? pricingGuide.tierLabel
-                    : `Want Something Similar? — ${pricingGuide.tierLabel}`}
-                </h2>
-                <p className="cs-pricing-note">{pricingGuide.note}</p>
-              </div>
-              <div className="cs-pricing-right">
-                <div className="cs-pricing-amount">{pricingGuide.startingRange}</div>
-                {pricingGuide.timelineEstimate && (
-                  <div className="cs-pricing-timeline">
-                    Delivery: {pricingGuide.timelineEstimate}
+          {/* 10 & 11. COMPACT INVESTMENT + VERIFIED CLIENT REVIEW ROW */}
+          {(pricingGuide?.startingRange || displayQuote) && (
+            <section
+              className={`cs-proof-bento-row ${pricingGuide?.startingRange && displayQuote ? 'has-both' : 'is-single'}`}
+              aria-label="Project investment and verified client feedback"
+            >
+              {pricingGuide && pricingGuide.startingRange && (
+                <div className="cs-pricing-guide-card" aria-labelledby="csPricingHeading">
+                  <div className="cs-pricing-header-row">
+                    <div className="cs-pricing-pill-row">
+                      <span className="project-pill is-lime-dark">
+                        {project.projectType === 'client' ? 'PROJECT INVESTMENT' : 'SIMILAR BUILD GUIDE'}
+                      </span>
+                      {pricingGuide.isPrototype && (
+                        <span className="cs-prototype-pill">Estimate</span>
+                      )}
+                    </div>
+                    <div className="cs-pricing-amount">{pricingGuide.startingRange}</div>
                   </div>
-                )}
-                <a
-                  href={`/${contactPreFill}`}
-                  className="btn-pill-mint"
-                  onClick={(e) => handleInternalNav(e, contactPreFill)}
-                >
-                  <span>BUILD SOMETHING SIMILAR</span>
-                  <span className="btn-arrow">↗</span>
-                </a>
-              </div>
-            </section>
-          )}
 
-          {/* 11. VERIFIED CLIENT REVIEW / PROTOTYPE SLOT */}
-          {displayQuote && (
-            <div className={`cs-quote-card ${!isVerifiedReview ? 'is-pending-review' : ''}`}>
-              <div className="cs-quote-top-row">
-                <div className="cs-quote-stars" aria-label={`${displayStars} out of 5 stars`}>
-                  {isVerifiedReview ? '★'.repeat(Math.min(5, Math.max(1, displayStars))) : '☆☆☆☆☆'}
+                  <div className="cs-pricing-copy">
+                    <h2 id="csPricingHeading" className="cs-pricing-title">
+                      {project.projectType === 'client'
+                        ? pricingGuide.tierLabel
+                        : `Want Something Similar? — ${pricingGuide.tierLabel}`}
+                    </h2>
+                    <p className="cs-pricing-note">{pricingGuide.note}</p>
+                  </div>
+
+                  <div className="cs-pricing-footer-row">
+                    {pricingGuide.timelineEstimate && (
+                      <div className="cs-pricing-timeline">
+                        <span>Delivery:</span> <strong>{pricingGuide.timelineEstimate}</strong>
+                      </div>
+                    )}
+                    <a
+                      href={`/${contactPreFill}`}
+                      className="btn-pill-dark cs-pricing-cta"
+                      onClick={(e) => handleInternalNav(e, contactPreFill)}
+                    >
+                      <span>BUILD SIMILAR</span>
+                      <span className="btn-arrow">↗</span>
+                    </a>
+                  </div>
                 </div>
-                {isVerifiedReview ? (
-                  <span className="cs-verified-badge">✓ Verified Client Feedback</span>
-                ) : (
-                  <span className="cs-prototype-pill">Prototype Slot — Pending Client Quote</span>
-                )}
-              </div>
-              <p className="cs-quote-text">{displayQuote}</p>
-              <div className="cs-quote-author-row">
-                <div>
-                  <div className="cs-quote-author">{displayAuthor}</div>
-                  {displayRole && <div className="cs-quote-role">{displayRole}</div>}
+              )}
+
+              {displayQuote && (
+                <div className={`cs-quote-card ${!isVerifiedReview ? 'is-pending-review' : ''}`}>
+                  <div className="cs-quote-top-row">
+                    <div className="cs-quote-stars" aria-label={`${displayStars} out of 5 stars`}>
+                      {isVerifiedReview
+                        ? '★'.repeat(Math.min(5, Math.max(1, displayStars))) +
+                          '☆'.repeat(5 - Math.min(5, Math.max(1, displayStars)))
+                        : '☆☆☆☆☆'}
+                    </div>
+                    {isVerifiedReview ? (
+                      <span className="cs-verified-badge">✓ Verified Client</span>
+                    ) : (
+                      <span className="cs-prototype-pill">Pending Client Quote</span>
+                    )}
+                  </div>
+
+                  <p className="cs-quote-text">{displayQuote}</p>
+
+                  <div className="cs-quote-author-row">
+                    <div className="cs-quote-author-group">
+                      <span className="cs-quote-avatar" aria-hidden="true">
+                        {authorInitials}
+                      </span>
+                      <div>
+                        <div className="cs-quote-author">{displayAuthor}</div>
+                        {displayRole && <div className="cs-quote-role">{displayRole}</div>}
+                      </div>
+                    </div>
+                    <a
+                      href="/reviews"
+                      className="cs-reviews-link"
+                      onClick={(e) => handleInternalNav(e, 'reviews')}
+                    >
+                      All Reviews ↗
+                    </a>
+                  </div>
                 </div>
-                <a
-                  href="/reviews"
-                  className="cs-reviews-link"
-                  onClick={(e) => handleInternalNav(e, 'reviews')}
-                >
-                  All Client Reviews ↗
-                </a>
-              </div>
-            </div>
+              )}
+            </section>
           )}
 
           {/* 12. DIRECT FOUNDER CONVERSION CARD (CALL + WHATSAPP + BRIEF) */}
@@ -761,54 +800,102 @@ export default function CaseStudyView({ slug, navigate }) {
         </div>
       </div>
 
-      {/* FULLSCREEN LIGHTBOX MODAL */}
-      {lightboxOpen && gallery[activeSlide] && (
-        <div
-          className="cs-lightbox-overlay"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Project screenshot preview"
-          onClick={handleCloseLightbox}
-        >
-          <div className="cs-lightbox-inner" onClick={(e) => e.stopPropagation()}>
-            <button
-              type="button"
-              className="cs-lightbox-close"
-              onClick={handleCloseLightbox}
-              aria-label="Close preview"
-            >
-              ✕
-            </button>
-            <img
-              src={gallery[activeSlide].url}
-              alt={gallery[activeSlide].caption || project.title}
-              className="cs-lightbox-img"
-            />
-            <div className="cs-lightbox-bar">
-              <span>{gallery[activeSlide].caption}</span>
-              {gallery.length > 1 && (
-                <div className="cs-lightbox-nav">
-                  <button
-                    type="button"
-                    onClick={() => setActiveSlide((prev) => (prev - 1 + gallery.length) % gallery.length)}
-                  >
-                    ← Prev
-                  </button>
-                  <span>
+      {/* FULLSCREEN STUDIO LIGHTBOX MODAL (PORTALED ABOVE NAVBAR) */}
+      {lightboxOpen &&
+        gallery[activeSlide] &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            className="cs-lightbox-overlay"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Project screenshot preview"
+            onClick={handleCloseLightbox}
+          >
+            <div className="cs-lightbox-shell" onClick={(e) => e.stopPropagation()}>
+              {/* Top Viewer Header (Always above navbar, zero overlap) */}
+              <div className="cs-lightbox-top">
+                <div className="cs-lightbox-title-group">
+                  <span className="cs-lightbox-type-chip">
+                    {gallery[activeSlide].type === 'mobile' ? 'MOBILE' : 'DESKTOP'}
+                  </span>
+                  <span className="cs-lightbox-project-name">{project.title}</span>
+                  <span className="cs-lightbox-counter">
                     {activeSlide + 1} / {gallery.length}
                   </span>
+                </div>
+                <button
+                  type="button"
+                  className="cs-lightbox-close-btn"
+                  onClick={handleCloseLightbox}
+                  aria-label="Close preview"
+                >
+                  <span className="cs-lightbox-esc-hint">ESC</span>
+                  <span aria-hidden="true">✕</span>
+                </button>
+              </div>
+
+              {/* Main Media Stage */}
+              <div className="cs-lightbox-stage">
+                {gallery.length > 1 && (
                   <button
                     type="button"
-                    onClick={() => setActiveSlide((prev) => (prev + 1) % gallery.length)}
+                    className="cs-lightbox-arrow is-prev"
+                    onClick={() =>
+                      setActiveSlide((prev) => (prev - 1 + gallery.length) % gallery.length)
+                    }
+                    aria-label="Previous screenshot"
                   >
-                    Next →
+                    ←
                   </button>
-                </div>
-              )}
+                )}
+
+                <img
+                  src={gallery[activeSlide].url}
+                  alt={gallery[activeSlide].caption || project.title}
+                  className="cs-lightbox-img"
+                />
+
+                {gallery.length > 1 && (
+                  <button
+                    type="button"
+                    className="cs-lightbox-arrow is-next"
+                    onClick={() => setActiveSlide((prev) => (prev + 1) % gallery.length)}
+                    aria-label="Next screenshot"
+                  >
+                    →
+                  </button>
+                )}
+              </div>
+
+              {/* Bottom Caption & Clickable Thumbnails */}
+              <div className="cs-lightbox-footer">
+                <p className="cs-lightbox-caption">
+                  {gallery[activeSlide].caption || `${project.title} — Screen ${activeSlide + 1}`}
+                </p>
+
+                {gallery.length > 1 && (
+                  <div className="cs-lightbox-thumbs" role="tablist" aria-label="Select screenshot">
+                    {gallery.map((item, idx) => (
+                      <button
+                        key={`${item.url}-${idx}`}
+                        type="button"
+                        role="tab"
+                        aria-selected={idx === activeSlide}
+                        className={`cs-lightbox-thumb-btn ${idx === activeSlide ? 'is-active' : ''}`}
+                        onClick={() => setActiveSlide(idx)}
+                        title={item.caption || `Screen ${idx + 1}`}
+                      >
+                        <img src={item.url} alt="" loading="lazy" />
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
             </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
     </div>
   );
 }

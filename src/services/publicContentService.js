@@ -315,43 +315,125 @@ export function subscribeWorkSectionConfig(callback) {
   return workSectionLiveStore.subscribe(callback);
 }
 
+const LEGACY_PROTOTYPE_REVIEW_IDS = new Set([
+  'rev-1',
+  'rev-2',
+  'rev-3',
+  'rev-4',
+  'rev-5',
+  'rev-6',
+  'rev-7',
+  'rev-8',
+  'rev-9',
+  'rev-10'
+]);
+
+const LEGACY_PROTOTYPE_REVIEW_NAMES = new Set([
+  'anand kapoor',
+  'sneha mehta',
+  'vikram joshi',
+  'rohan deshmukh',
+  'manish nair',
+  'siddharth sen',
+  'radhika gupta',
+  'dr. k. swaminathan',
+  'tanmay bhattacharya',
+  'liam campbell',
+  'rajesh sharma',
+  'priya desai',
+  'vikram singh',
+  'meera nair',
+  'karan malhotra',
+  'rohan verma',
+  'neha gupta',
+  'amit patel'
+]);
+
+const LEGACY_PROTOTYPE_REVIEW_TERMS = [
+  'pid academy',
+  'vp product, nextstep',
+  'nextstep academy',
+  'student retention jumped by 35%',
+  'cut administrative queries by 70%',
+  'hisaab',
+  'boltshift',
+  'spherix',
+  'medicore',
+  'savor bistro',
+  'haven realty',
+  'aura botanicals',
+  'pulse media',
+  'pulse city daily',
+  'global client',
+  'silicon valley engineering team',
+  'checkout conversion jumped',
+  'sample placeholder'
+];
+
+export function isLegacyPrototypeReview(rev) {
+  if (!rev) return false;
+  const id = String(rev.id || '').trim().toLowerCase();
+  if (LEGACY_PROTOTYPE_REVIEW_IDS.has(id)) return true;
+  const name = String(rev.name || '').trim().toLowerCase();
+  if (LEGACY_PROTOTYPE_REVIEW_NAMES.has(name)) return true;
+  const combined = `${rev.role || ''} ${rev.project || ''} ${rev.quote || ''}`.toLowerCase();
+  return LEGACY_PROTOTYPE_REVIEW_TERMS.some((term) => combined.includes(term));
+}
+
+function filterValidReviews(list = []) {
+  return list.filter((rev) => !isLegacyPrototypeReview(rev));
+}
+
 /**
  * Resolve a published client review linked to a case study
- * either by explicit reviewRefId or matching project title/slug.
+ * either by explicit reviewRefId or matching project slug/title (excluding legacy prototypes).
  */
 export async function getReviewForProject(project) {
-  if (!db || !project) return null;
-  try {
-    if (project.reviewRefId) {
-      const refSnap = await getDoc(doc(db, 'reviews', String(project.reviewRefId)));
-      if (refSnap.exists() && refSnap.data().status === 'Published') {
-        return { id: refSnap.id, ...refSnap.data() };
+  if (!project) return null;
+  const targetSlug = String(project.id || '').toLowerCase();
+  const targetParent = String(project.parentProjectId || '').toLowerCase();
+  const targetTitle = String(project.title || '').toLowerCase();
+
+  const findMatch = (list) =>
+    list.find((rev) => {
+      if (isLegacyPrototypeReview(rev)) return false;
+      const rSlug = String(rev.projectSlug || '').toLowerCase();
+      if (rSlug && (rSlug === targetSlug || (targetParent && rSlug === targetParent))) {
+        return true;
       }
+      const rp = String(rev.project || '').toLowerCase();
+      if (!rp) return false;
+      return (
+        rp === targetSlug ||
+        rp === targetTitle ||
+        (targetTitle.length >= 6 && rp.includes(targetTitle)) ||
+        (rp.length >= 6 && targetTitle.includes(rp))
+      );
+    }) || null;
+
+  if (db) {
+    try {
+      if (project.reviewRefId) {
+        const refSnap = await getDoc(doc(db, 'reviews', String(project.reviewRefId)));
+        if (refSnap.exists() && refSnap.data().status === 'Published') {
+          const linked = { id: refSnap.id, ...refSnap.data() };
+          if (!isLegacyPrototypeReview(linked)) return linked;
+        }
+      }
+      const rQuery = query(
+        collection(db, 'reviews'),
+        where('status', '==', 'Published')
+      );
+      const rSnap = await getDocs(rQuery);
+      const cleanRemote = filterValidReviews(rSnap.docs.map((d) => ({ id: d.id, ...d.data() })));
+      const remoteMatch = findMatch(cleanRemote);
+      if (remoteMatch) return remoteMatch;
+    } catch (err) {
+      console.warn('[LeoVantage] Project review lookup skipped:', err.message);
     }
-    const rQuery = query(
-      collection(db, 'reviews'),
-      where('status', '==', 'Published')
-    );
-    const rSnap = await getDocs(rQuery);
-    const targetSlug = String(project.id || '').toLowerCase();
-    const targetTitle = String(project.title || '').toLowerCase();
-    const match = rSnap.docs
-      .map((d) => ({ id: d.id, ...d.data() }))
-      .find((rev) => {
-        const rp = String(rev.project || '').toLowerCase();
-        if (!rp) return false;
-        return (
-          rp === targetSlug ||
-          rp === targetTitle ||
-          (targetSlug && rp.includes(targetSlug.split('-')[0])) ||
-          (rp.length >= 4 && targetTitle.includes(rp))
-        );
-      });
-    return match || null;
-  } catch (err) {
-    console.warn('[LeoVantage] Project review lookup skipped:', err.message);
-    return null;
   }
+
+  return findMatch(fallbackReviews);
 }
 
 function sortByOrder(items) {
@@ -533,7 +615,7 @@ export function computeReviewStats(reviews = []) {
 }
 
 /**
- * Fetch published reviews directly from Firebase Firestore.
+ * Fetch published reviews directly from Firebase Firestore (excluding legacy prototypes).
  */
 export async function getPublishedReviews() {
   if (!db) return fallbackReviews;
@@ -544,16 +626,16 @@ export async function getPublishedReviews() {
       where('status', '==', 'Published')
     );
     const rSnap = await getDocs(rQuery);
-    const reviews = rSnap.docs.map((d) => ({ ...d.data(), id: d.id }));
-    return sortPublishedReviews(reviews);
+    const reviews = filterValidReviews(rSnap.docs.map((d) => ({ ...d.data(), id: d.id })));
+    return sortPublishedReviews(reviews.length > 0 ? reviews : fallbackReviews);
   } catch (err) {
     console.warn('[LeoVantage] Unable to load reviews from Firebase:', err.message);
-    return [];
+    return fallbackReviews;
   }
 }
 
 /**
- * Real-time subscription to Published reviews in Firebase Firestore.
+ * Real-time subscription to Published reviews in Firebase Firestore (excluding legacy prototypes).
  */
 export function subscribePublishedReviews(callback, onError) {
   if (!db) {
@@ -569,13 +651,13 @@ export function subscribePublishedReviews(callback, onError) {
   return onSnapshot(
     rQuery,
     (snap) => {
-      const reviews = snap.docs.map((d) => ({ ...d.data(), id: d.id }));
-      callback(sortPublishedReviews(reviews));
+      const reviews = filterValidReviews(snap.docs.map((d) => ({ ...d.data(), id: d.id })));
+      callback(sortPublishedReviews(reviews.length > 0 ? reviews : fallbackReviews));
     },
     (err) => {
       console.warn('[LeoVantage] Live reviews listener error:', err.message);
       if (onError) onError(err);
-      callback([]);
+      callback(fallbackReviews);
     }
   );
 }
