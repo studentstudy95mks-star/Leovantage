@@ -28,6 +28,10 @@ export function usePrefersReducedMotion() {
  * Unobserves immediately to ensure zero ongoing CPU overhead.
  */
 export function useScrollReveal(options = {}) {
+  const {
+    threshold = 0.12,
+    rootMargin = '0px 0px -40px 0px'
+  } = options;
   const elementRef = useRef(null);
   const [isRevealed, setIsRevealed] = useState(false);
   const prefersReduced = usePrefersReducedMotion();
@@ -37,15 +41,9 @@ export function useScrollReveal(options = {}) {
     if (!el) return;
 
     if (prefersReduced) {
-      setIsRevealed(true);
       el.classList.add('is-revealed');
       return;
     }
-
-    const {
-      threshold = 0.12,
-      rootMargin = '0px 0px -40px 0px'
-    } = options;
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -61,7 +59,7 @@ export function useScrollReveal(options = {}) {
 
     observer.observe(el);
     return () => observer.disconnect();
-  }, [prefersReduced, options.threshold, options.rootMargin]);
+  }, [prefersReduced, threshold, rootMargin]);
 
-  return { ref: elementRef, isRevealed };
+  return { ref: elementRef, isRevealed: isRevealed || prefersReduced };
 }

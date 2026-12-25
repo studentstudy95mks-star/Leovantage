@@ -1,15 +1,20 @@
-import { 
-  collection, 
-  getDocs, 
-  doc, 
-  getDoc, 
-  addDoc, 
-  query, 
-  where, 
+import {
+  collection,
+  getDocs,
+  doc,
+  addDoc,
+  query,
+  where,
+  limit,
   onSnapshot,
-  serverTimestamp 
+  serverTimestamp
 } from 'firebase/firestore';
 import { db } from '../firebase';
+import {
+  sanitizePublicUrl,
+  safeGetStorageItem,
+  safeSetStorageItem
+} from '../utils/security';
 
 // Canonical fallback data from local files
 import { PROJECTS as fallbackProjects, PROJECTS_DATA_VERSION } from '../data/projects';
@@ -57,9 +62,41 @@ function mergeProjectWithCanonical(remoteDoc, canonicalDoc) {
   };
 }
 
+function sanitizeProjectRecord(project) {
+  if (!project || typeof project !== 'object') return project;
+
+  const playStoreUrls = Array.isArray(project.playStoreUrls)
+    ? project.playStoreUrls
+        .map((entry) => ({
+          ...entry,
+          url: sanitizePublicUrl(entry?.url, { allowRelative: false })
+        }))
+        .filter((entry) => Boolean(entry.url))
+    : project.playStoreUrls;
+
+  const gallery = Array.isArray(project.gallery)
+    ? project.gallery
+        .map((slide) => ({
+          ...slide,
+          url: sanitizePublicUrl(slide?.url, { allowRelative: true })
+        }))
+        .filter((slide) => Boolean(slide.url))
+    : project.gallery;
+
+  return {
+    ...project,
+    liveUrl: sanitizePublicUrl(project.liveUrl, { allowRelative: false }),
+    coverImage: sanitizePublicUrl(project.coverImage, { allowRelative: true }),
+    image: sanitizePublicUrl(project.image, { allowRelative: true }),
+    videoUrl: sanitizePublicUrl(project.videoUrl, { allowRelative: true }),
+    playStoreUrls,
+    gallery
+  };
+}
+
 function resolveProjectsSnapshot(docs) {
   if (!docs || docs.length === 0) {
-    return { projects: fallbackProjects, authoritative: false };
+    return { projects: fallbackProjects.map(sanitizeProjectRecord), authoritative: false };
   }
 
   const remoteItems = docs.map((d) => ({ id: d.id, ...d.data() }));
@@ -67,10 +104,17 @@ function resolveProjectsSnapshot(docs) {
   const hasCurrentDbData = remoteItems.some((item) => Number(item.dataVersion || 1) >= canonicalVersion);
 
   // Once the Admin Panel has synced/saved v2+ projects in Firestore, treat Firestore
-  // as the 100% authoritative database source (edits, Cloudinary images, drafts & deletions reflect live).
+  // as the 100% authoritative database source (edits, Cloudinary images, drafts & deletions reflect live),
+  // while preserving canonical security metadata until customized in Admin Panel.
   if (hasCurrentDbData) {
-    const liveProjects = remoteItems.filter((p) => (p.status || 'Published') === 'Published');
-    return { projects: sortProjectsList(liveProjects), authoritative: true };
+    const canonicalMap = new Map(fallbackProjects.map((p) => [p.id, p]));
+    const liveProjects = remoteItems
+      .filter((p) => (p.status || 'Published') === 'Published')
+      .map((p) => ({
+        ...p,
+        security: p.security || canonicalMap.get(p.id)?.security || null
+      }));
+    return { projects: sortProjectsList(liveProjects).map(sanitizeProjectRecord), authoritative: true };
   }
 
   // Legacy v1 prototype Firestore docs: gracefully upgrade with verified canonical data until synced
@@ -84,14 +128,14 @@ function resolveProjectsSnapshot(docs) {
   const mergedProjects = Array.from(mergedMap.values()).filter(
     (p) => (p.status || 'Published') === 'Published'
   );
-  return { projects: sortProjectsList(mergedProjects), authoritative: false };
+  return { projects: sortProjectsList(mergedProjects).map(sanitizeProjectRecord), authoritative: false };
 }
 
 /**
  * Fetch all published projects from Firestore (authoritative once v2+ docs exist).
  */
 export async function getPublishedProjects() {
-  if (!db) return fallbackProjects;
+  if (!db) return fallbackProjects.map(sanitizeProjectRecord);
   try {
     const q = query(
       collection(db, 'projects'),
@@ -104,7 +148,7 @@ export async function getPublishedProjects() {
   } catch (err) {
     console.warn('[LeoVantage] Falling back to static projects:', err.message);
   }
-  return fallbackProjects;
+  return fallbackProjects.map(sanitizeProjectRecord);
 }
 
 // Shared live Firestore caches so multiple components/pages share ONE listener with 0ms route transitions
@@ -270,22 +314,21 @@ export function subscribePublishedProjects(callback) {
 }
 
 /**
- * Fetch a single published project by its slug/id.
+ * Fetch a single published project by its slug/id using a Published-filtered query
+ * to avoid Firestore permission errors on missing or draft document IDs.
  */
 export async function getProjectBySlug(slug) {
   const staticMatch = fallbackProjects.find((p) => p.id === slug) || null;
-  if (!db) return staticMatch;
+  if (!slug) return null;
+  if (!db) return sanitizeProjectRecord(staticMatch);
   try {
-    const docRef = doc(db, 'projects', slug);
-    const docSnap = await getDoc(docRef);
-    if (docSnap.exists() && docSnap.data().status === 'Published') {
-      const remote = { id: docSnap.id, ...docSnap.data() };
-      return mergeProjectWithCanonical(remote, staticMatch);
-    }
+    const projects = await getPublishedProjects();
+    const found = projects.find((p) => p.id === slug);
+    if (found) return found;
   } catch (err) {
     console.warn(`[LeoVantage] Project ${slug} fetch failed, checking static:`, err.message);
   }
-  return staticMatch;
+  return sanitizeProjectRecord(staticMatch);
 }
 
 /**
@@ -413,19 +456,17 @@ export async function getReviewForProject(project) {
 
   if (db) {
     try {
-      if (project.reviewRefId) {
-        const refSnap = await getDoc(doc(db, 'reviews', String(project.reviewRefId)));
-        if (refSnap.exists() && refSnap.data().status === 'Published') {
-          const linked = { id: refSnap.id, ...refSnap.data() };
-          if (!isLegacyPrototypeReview(linked)) return linked;
-        }
-      }
       const rQuery = query(
         collection(db, 'reviews'),
         where('status', '==', 'Published')
       );
       const rSnap = await getDocs(rQuery);
       const cleanRemote = filterValidReviews(rSnap.docs.map((d) => ({ id: d.id, ...d.data() })));
+      if (project.reviewRefId) {
+        const refId = String(project.reviewRefId);
+        const linked = cleanRemote.find((r) => r.id === refId);
+        if (linked) return linked;
+      }
       const remoteMatch = findMatch(cleanRemote);
       if (remoteMatch) return remoteMatch;
     } catch (err) {
@@ -446,11 +487,12 @@ function sortByOrder(items) {
 
 function normalizeServiceDoc(remoteDoc) {
   const fallbackMatch = fallbackServices.find((s) => s.id === remoteDoc.id);
+  const rawImage = remoteDoc.image || fallbackMatch?.image || '';
   return {
     ...fallbackMatch,
     ...remoteDoc,
     id: remoteDoc.id,
-    image: remoteDoc.image || fallbackMatch?.image || '',
+    image: sanitizePublicUrl(rawImage, { allowRelative: true }),
     deliverables: Array.isArray(remoteDoc.deliverables)
       ? remoteDoc.deliverables
       : fallbackMatch?.deliverables || []
@@ -671,6 +713,11 @@ export async function submitClientReview(reviewData) {
     throw new Error('Review service is temporarily unavailable. Please try again later.');
   }
 
+  // Silent honeypot trip: acknowledge without persisting bot submissions
+  if (String(reviewData?.companyWebsite || '').trim() !== '') {
+    return { id: 'ignored', success: true };
+  }
+
   const name = sanitizeText(reviewData.name, 100);
   const designation = sanitizeText(reviewData.designation, 60);
   const business = sanitizeText(reviewData.business, 60);
@@ -696,9 +743,9 @@ export async function submitClientReview(reviewData) {
     throw new Error('Please write at least 10 characters in your review description.');
   }
 
-  // Client rate-limit cooldown
+  // Client rate-limit cooldown (with Tracking Prevention fallback)
   const lastKey = 'lvws_last_review_at';
-  const lastTime = localStorage.getItem(lastKey);
+  const lastTime = safeGetStorageItem(lastKey);
   const now = Date.now();
   if (lastTime && now - parseInt(lastTime, 10) < 30000) {
     const waitSec = Math.ceil((30000 - (now - parseInt(lastTime, 10))) / 1000);
@@ -730,7 +777,7 @@ export async function submitClientReview(reviewData) {
   };
 
   const docRef = await addDoc(collection(db, 'reviews'), payload);
-  localStorage.setItem(lastKey, now.toString());
+  safeSetStorageItem(lastKey, now.toString());
 
   return { id: docRef.id, success: true };
 }
@@ -782,9 +829,20 @@ export async function getSiteHero() {
   if (!db) return null;
 
   try {
-    const heroSnap = await getDoc(doc(db, 'site_hero', 'main'));
-    if (heroSnap.exists() && heroSnap.data().visibility !== false) {
-      return heroSnap.data();
+    const heroQuery = query(
+      collection(db, 'site_hero'),
+      where('visibility', '==', true),
+      limit(1)
+    );
+    const heroSnap = await getDocs(heroQuery);
+    if (!heroSnap.empty) {
+      const heroData = heroSnap.docs[0].data() || {};
+      return {
+        ...heroData,
+        videoUrl: sanitizePublicUrl(heroData.videoUrl, { allowRelative: true }),
+        ctaPrimaryUrl: sanitizePublicUrl(heroData.ctaPrimaryUrl, { allowRelative: true }),
+        ctaSecondaryUrl: sanitizePublicUrl(heroData.ctaSecondaryUrl, { allowRelative: true })
+      };
     }
   } catch (err) {
     console.warn('[LeoVantage] Using default hero:', err.message);
@@ -801,6 +859,11 @@ export async function submitContactInquiry(briefData) {
     throw new Error('Database service is temporarily unavailable. Please email us at info@leovantagewebstudio.com');
   }
 
+  // Silent honeypot trip: acknowledge without persisting bot submissions
+  if (String(briefData?.companyWebsite || '').trim() !== '') {
+    return { id: 'ignored', success: true };
+  }
+
   const { name, email, phone, service, budget, timeline, message } = briefData;
 
   // Validation & Sanitization
@@ -815,25 +878,39 @@ export async function submitContactInquiry(briefData) {
       .slice(0, maxLen);
 
   const trimmedName = sanitizeField(name, 100);
-  const trimmedEmail = sanitizeField(email, 120).toLowerCase();
+  const rawEmail = sanitizeField(email, 254).toLowerCase();
+  const rawPhone = sanitizeField(phone, 60);
   const trimmedService = sanitizeField(service, 100);
+  const trimmedMessage = sanitizeField(message, 2500);
 
   if (trimmedName.length < 2 || trimmedName.length > 100) {
     throw new Error('Please provide your name (2 to 100 characters).');
   }
 
+  if (rawEmail.length > 120) {
+    throw new Error('Email address must be 120 characters or fewer.');
+  }
+
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  if (!emailRegex.test(trimmedEmail)) {
+  if (!emailRegex.test(rawEmail)) {
     throw new Error('Please enter a valid work email address.');
   }
 
-  if (!trimmedService) {
+  if (rawPhone.length > 30) {
+    throw new Error('Phone number must be 30 characters or fewer.');
+  }
+
+  if (trimmedService.length < 2) {
     throw new Error('Please select the service required for your project.');
   }
 
-  // Rate Limiting Protection (Client Cooldown)
+  if (trimmedMessage.length < 10) {
+    throw new Error('Please provide at least 10 characters in your project details.');
+  }
+
+  // Rate Limiting Protection (Client Cooldown with Tracking Prevention fallback)
   const lastSubKey = 'lvws_last_inquiry_at';
-  const lastSubTime = localStorage.getItem(lastSubKey);
+  const lastSubTime = safeGetStorageItem(lastSubKey);
   const now = Date.now();
   if (lastSubTime && now - parseInt(lastSubTime, 10) < 30000) {
     const waitSec = Math.ceil((30000 - (now - parseInt(lastSubTime, 10))) / 1000);
@@ -842,12 +919,12 @@ export async function submitContactInquiry(briefData) {
 
   const payload = {
     name: trimmedName,
-    email: trimmedEmail,
-    phone: sanitizeField(phone, 30),
+    email: rawEmail,
+    phone: rawPhone,
     service: trimmedService,
     budget: sanitizeField(budget, 80),
     timeline: sanitizeField(timeline || 'Immediately (Within 3 weeks)', 80),
-    message: sanitizeField(message, 2500),
+    message: trimmedMessage,
     status: 'New',
     createdAt: serverTimestamp(),
     submittedAt: new Date().toISOString().slice(0, 40),
@@ -855,7 +932,7 @@ export async function submitContactInquiry(briefData) {
   };
 
   const docRef = await addDoc(collection(db, 'inquiries'), payload);
-  localStorage.setItem(lastSubKey, now.toString());
+  safeSetStorageItem(lastSubKey, now.toString());
 
   return { id: docRef.id, success: true };
 }

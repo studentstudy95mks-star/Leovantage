@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { FOUNDERS } from '../data/team';
 import { PROJECT_IMAGES } from '../data/projects';
+import { BRAND_QUICK_FACTS, BRAND_ENTITY_FAQS } from '../data/brandKnowledge';
 import { useScrollReveal } from '../utils/motion';
 
 const WHAT_WE_BUILD = [
@@ -128,6 +129,7 @@ const PATEL_PROJECT_COMPONENTS = [
 ];
 
 export default function AboutView({ navigate }) {
+  const [openBrandFaq, setOpenBrandFaq] = useState(0);
   const { ref: storyRef, isRevealed: storyRevealed } = useScrollReveal({ threshold: 0.08 });
   const { ref: buildRef, isRevealed: buildRevealed } = useScrollReveal({ threshold: 0.06 });
   const { ref: projectRef, isRevealed: projectRevealed } = useScrollReveal({ threshold: 0.08 });
@@ -326,6 +328,52 @@ export default function AboutView({ navigate }) {
                 <p className="about-card-desc">{item.desc}</p>
               </article>
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 5B. Studio Quick Facts & Brand Entity Q&A */}
+      <section className="about-section about-band-alt" aria-labelledby="aboutFactsHeading">
+        <div className="container">
+          <div className="about-section-head">
+            <h2 id="aboutFactsHeading" className="about-section-heading">
+              LeoVantage Web Studio — Quick Facts &amp; Answers
+            </h2>
+          </div>
+
+          <dl className="about-facts-strip">
+            {BRAND_QUICK_FACTS.map((fact) => (
+              <div key={fact.label} className="about-fact-cell">
+                <dt>{fact.label}</dt>
+                <dd>{fact.value}</dd>
+              </div>
+            ))}
+          </dl>
+
+          <div className="about-entity-qa-list">
+            {BRAND_ENTITY_FAQS.map((item, idx) => {
+              const isOpen = openBrandFaq === idx;
+              return (
+                <div key={item.id} className={`sec-faq-item ${isOpen ? 'is-open' : ''}`}>
+                  <button
+                    type="button"
+                    className="sec-faq-trigger"
+                    aria-expanded={isOpen}
+                    onClick={() => setOpenBrandFaq(isOpen ? -1 : idx)}
+                  >
+                    <span>{item.question}</span>
+                    <span className="sec-faq-plus" aria-hidden="true">
+                      {isOpen ? '−' : '+'}
+                    </span>
+                  </button>
+                  {isOpen && (
+                    <div className="sec-faq-answer">
+                      <p>{item.answer}</p>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>

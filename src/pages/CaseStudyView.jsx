@@ -15,6 +15,7 @@ import {
   buildTelUrl,
   buildProjectWhatsAppUrl
 } from '../data/studioConfig';
+import { sanitizeTelDigits } from '../utils/security';
 
 function getTypeBadge(project) {
   if (project.badgeText) return project.badgeText;
@@ -24,6 +25,10 @@ function getTypeBadge(project) {
 }
 
 export default function CaseStudyView({ slug, navigate }) {
+  return <CaseStudyContent key={slug} slug={slug} navigate={navigate} />;
+}
+
+function CaseStudyContent({ slug, navigate }) {
   const staticMatch = PROJECTS.find((p) => p.id === slug) || null;
   const [loadedProject, setLoadedProject] = useState(staticMatch);
   const [allProjects, setAllProjects] = useState(PROJECTS);
@@ -40,18 +45,7 @@ export default function CaseStudyView({ slug, navigate }) {
 
   useEffect(() => {
     let isMounted = true;
-    setActiveSlide(0);
-    setLightboxOpen(false);
-    setLinkedReview(null);
-    setNotFound(false);
-
-    if (staticMatch) {
-      setLoadedProject(staticMatch);
-      setLoading(false);
-      applyRouteSeo(`work/${slug}`, staticMatch);
-    } else {
-      setLoading(true);
-    }
+    applyRouteSeo(`work/${slug}`, staticMatch);
 
     const unsubProject = subscribeProjectBySlug(slug, (proj) => {
       if (!isMounted) return;
@@ -186,6 +180,8 @@ export default function CaseStudyView({ slug, navigate }) {
   const challenges = Array.isArray(project.challenges) ? project.challenges : [];
   const deliverables = Array.isArray(project.deliverables) ? project.deliverables : [];
   const stats = Array.isArray(project.stats) ? project.stats : [];
+  const securityInfo = project.security || staticMatch?.security || null;
+  const securityControls = Array.isArray(securityInfo?.controls) ? securityInfo.controls : [];
   const pricingGuide = project.pricingGuide;
   const relatedIds = Array.isArray(project.relatedProjects) ? project.relatedProjects : [];
   const relatedList = relatedIds
@@ -381,7 +377,7 @@ export default function CaseStudyView({ slug, navigate }) {
                     <div className="cs-client-verify-item">
                       <strong>OFFICIAL CLIENT CONTACT</strong>
                       <a
-                        href={`tel:${project.clientPhone.replace(/[^+\d]/g, '')}`}
+                        href={`tel:${sanitizeTelDigits(project.clientPhone)}`}
                         className="cs-client-verify-link"
                       >
                         {project.clientPhone}
@@ -643,6 +639,58 @@ export default function CaseStudyView({ slug, navigate }) {
               )}
             </div>
           </section>
+
+          {/* 9B. COMPACT PROJECT-SPECIFIC SECURITY ARCHITECTURE CARD */}
+          {securityInfo && securityControls.length > 0 && (
+            <section className="cs-section-block" aria-labelledby="csSecurityHeading">
+              <div className="cs-security-card">
+                <div className="cs-security-header">
+                  <div className="cs-security-title-wrap">
+                    <span className="cs-security-shield" aria-hidden="true">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                        <path d="M9 12l2 2 4-4" />
+                      </svg>
+                    </span>
+                    <div className="cs-security-title-copy">
+                      <div className="cs-security-title-row">
+                        <h2 id="csSecurityHeading" className="cs-security-title">
+                          Security &amp; Data Protection
+                        </h2>
+                        {securityInfo.badge && (
+                          <span className="cs-security-badge">{securityInfo.badge}</span>
+                        )}
+                      </div>
+                      {securityInfo.summary && (
+                        <p className="cs-security-summary">{securityInfo.summary}</p>
+                      )}
+                    </div>
+                  </div>
+
+                  <a
+                    href="/security"
+                    className="cs-security-all-link"
+                    onClick={(e) => handleInternalNav(e, 'security')}
+                  >
+                    <span>Our Security Standards</span>
+                    <span aria-hidden="true">↗</span>
+                  </a>
+                </div>
+
+                <div className="cs-security-grid">
+                  {securityControls.slice(0, 4).map((ctrl) => (
+                    <div key={ctrl.label} className="cs-security-item">
+                      <span className="cs-security-check" aria-hidden="true">✓</span>
+                      <div>
+                        <strong>{ctrl.label}</strong>
+                        <span>{ctrl.detail}</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </section>
+          )}
 
           {/* 10 & 11. COMPACT INVESTMENT + VERIFIED CLIENT REVIEW ROW */}
           {(pricingGuide?.startingRange || displayQuote) && (

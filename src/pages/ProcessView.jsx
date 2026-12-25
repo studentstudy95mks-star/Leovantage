@@ -20,27 +20,35 @@ const FULL_STEPS = [
     num: '03.',
     title: 'Frontend & Backend Development',
     desc: 'We write clean, reliable code for both user interfaces and backend systems. You receive access to a private preview link to test the progress firsthand.',
-    timeline: 'Weeks 4–7',
-    deliverables: 'Private preview links, organized code repository, and secure backend integrations.'
+    timeline: 'Weeks 4–6',
+    deliverables: 'Private preview links, organized code repository, and connected backend integrations.'
   },
   {
     num: '04.',
-    title: 'Testing & Quality Assurance',
-    desc: 'We test your website or app across popular browsers and mobile devices, verify form submissions, optimize loading speeds, and fix any functional bugs.',
-    timeline: 'Week 8',
-    deliverables: 'Cross-browser and mobile test checklist, speed audit, and bug resolution.'
+    title: 'Security Hardening & Access Control',
+    desc: 'Before QA wraps up and anything goes live, we add full security across your website, admin panel, web app, or mobile app — enforcing database rules, role-based access, HTTPS/CSP headers, XSS sanitization, anti-spam guards, and isolated server secrets.',
+    timeline: 'Week 7',
+    deliverables: 'Database security rules, RBAC admin lockdown, CSP/HTTPS headers, secret isolation, and Play Store privacy checks.',
+    securityLink: true
   },
   {
     num: '05.',
-    title: 'Launch & Handover',
-    desc: 'We connect your custom domain, set up secure hosting and SSL certificates, publish mobile apps where applicable, and hand over all account access to you.',
-    timeline: 'Launch Day',
-    deliverables: 'Live website or app, full source code and design files, and administrative credentials.'
+    title: 'Testing & Quality Assurance',
+    desc: 'After security hardening, we run real-device, cross-browser, role-permission, and speed tests — verifying forms, flows, and edge cases so everything is verified bug-free before production.',
+    timeline: 'Week 8',
+    deliverables: 'Cross-browser and mobile test checklist, security & speed audit, and bug resolution.'
   },
   {
     num: '06.',
+    title: 'Production Launch & Handover',
+    desc: 'Once testing passes, we deploy to production, connect your custom domain and SSL certificates, publish signed Android apps to Google Play where applicable, and transfer full account ownership to you.',
+    timeline: 'Launch Day',
+    deliverables: 'Live production website or app, full source code and design files, and administrative credentials.'
+  },
+  {
+    num: '07.',
     title: 'Post-Launch Support',
-    desc: 'Every project includes 30 days of post-launch support for bug fixes, performance monitoring, and team walkthroughs. Ongoing maintenance plans are also available.',
+    desc: 'Every project includes 30 days of post-launch support for bug fixes, performance monitoring, security updates, and team walkthroughs. Ongoing care plans are also available.',
     timeline: 'Ongoing',
     deliverables: '30 days bug-fixing support, system walkthrough, and optional maintenance plans.'
   }
@@ -263,6 +271,21 @@ export default function ProcessView({ navigate }) {
                     <span className="process-page-meta-item">
                       <strong>DELIVERABLES:</strong> {step.deliverables}
                     </span>
+                    {step.securityLink && (
+                      <a
+                        href="/security"
+                        className="process-security-link"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                          e.preventDefault();
+                          navigate('security');
+                        }}
+                      >
+                        <span>Explore Security Standards</span>
+                        <span aria-hidden="true">↗</span>
+                      </a>
+                    )}
                   </div>
                 </article>
               );

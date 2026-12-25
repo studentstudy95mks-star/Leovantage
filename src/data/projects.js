@@ -143,6 +143,29 @@ export const PROJECTS = [
       'ESP32 RFID Attendance Firmware & Device Management APIs (Heartbeat & OTA)',
       'Google Play Store Legal, Privacy & Compliance Pages'
     ],
+    security: {
+      badge: 'RBAC • RFID API • FIRESTORE RULES',
+      summary:
+        'Multi-surface isolation separating public website visitors, institute admins, student/parent app scopes, and ESP32 RFID hardware sync.',
+      controls: [
+        {
+          label: 'Role-Based Portal & App Scopes',
+          detail: 'Admins control operations while students and parents access only their assigned records.'
+        },
+        {
+          label: 'Protected RFID & AI Endpoints',
+          detail: 'ESP32 attendance sync and Gemini AI routes run server-side with isolated API keys.'
+        },
+        {
+          label: 'Firebase Security Rules',
+          detail: 'Strict read/write boundaries protect student profiles, fee ledgers, and attendance logs.'
+        },
+        {
+          label: 'HTTPS & Play Store Compliance',
+          detail: 'Encrypted web traffic, dedicated legal/privacy portals, and signed Android releases.'
+        }
+      ]
+    },
     stats: [
       { label: 'Connected Platforms', value: '5' },
       { label: 'Play Store Apps', value: '2 Live' },
@@ -255,6 +278,29 @@ export const PROJECTS = [
       'Installable Windows Desktop Admin Console (Electron .exe)',
       'Jitsi Live Classrooms & Firebase Push Notification System'
     ],
+    security: {
+      badge: 'ADMIN AUTH • CLOUD FUNCTIONS • SIGNED APP',
+      summary:
+        'Authenticated administration across web and Windows desktop paired with controlled student course, PDF, and live-class access.',
+      controls: [
+        {
+          label: 'Verified Admin Console Access',
+          detail: 'Firebase Auth gates both web and Windows .exe admin dashboards against unauthorized edits.'
+        },
+        {
+          label: 'Server-Side Cloud Functions',
+          detail: 'Push notifications and sensitive workflows execute through backend Firebase Functions.'
+        },
+        {
+          label: 'Contained Study & Live Flows',
+          detail: 'In-app PDF.js viewing and batch-scoped Jitsi classroom links reduce link leakage.'
+        },
+        {
+          label: 'HTTPS & Sanitized Admissions',
+          detail: 'Encrypted delivery with validated admission inquiries and Play Store compliance pages.'
+        }
+      ]
+    },
     stats: [
       { label: 'Client Surfaces', value: '5' },
       { label: 'Admin Packaging', value: 'Web + .EXE' },
@@ -370,6 +416,29 @@ export const PROJECTS = [
       'Custom Electron Desktop & Express Admin CMS Panel',
       'Vercel Serverless API & Cloudinary Media Pipeline'
     ],
+    security: {
+      badge: 'CMS WRITE LOCK • CLOUDINARY API • XSS GUARD',
+      summary:
+        'Strict separation between read-only public portfolio visitors and authenticated desktop/serverless CMS publishing.',
+      controls: [
+        {
+          label: 'Read-Only Public Portfolio Sync',
+          detail: 'Public visitors receive live read-only data; write access is locked to authenticated CMS admin.'
+        },
+        {
+          label: 'Serverless Cloudinary Credentials',
+          detail: 'Media upload keys stay isolated inside Express/Vercel serverless endpoints, never in frontend JS.'
+        },
+        {
+          label: 'Safe Asset URL Resolution',
+          detail: 'Typed asset resolvers validate legacy paths and HTTPS media URLs before rendering galleries.'
+        },
+        {
+          label: 'Hardened Production Hosting',
+          detail: 'HTTPS-enforced Vercel delivery with clean static asset caching and protected contact forms.'
+        }
+      ]
+    },
     stats: [
       { label: 'Media Assets Managed', value: '87+' },
       { label: 'Publish Sync', value: 'Real-Time' },
@@ -461,6 +530,29 @@ export const PROJECTS = [
       'Interactive Financial Analytics Charts (Recharts)',
       'One-Click PDF Bill & Report Export Engine (jsPDF AutoTable)'
     ],
+    security: {
+      badge: 'ERP DATA LOCK • ISOLATED AUTH • PRIVATE PDFS',
+      summary:
+        'Public brand showcase is decoupled from the internal Construction ERP so site expenses, labour payouts, and bills stay strictly private.',
+      controls: [
+        {
+          label: 'Isolated ERP Financial Collections',
+          detail: 'Site material, labour, and billing records are locked behind authenticated management access.'
+        },
+        {
+          label: 'Public vs. Internal Separation',
+          detail: 'The public showcase site has zero exposure to internal construction ledgers or vendor rates.'
+        },
+        {
+          label: 'Validated Accounting Writes',
+          detail: 'Structured ledger schemas enforce clean payment statuses and numeric totals on every entry.'
+        },
+        {
+          label: 'Client-Side Private PDF Billing',
+          detail: 'Printable invoices render locally via jsPDF without routing sensitive financials to third-party PDF APIs.'
+        }
+      ]
+    },
     stats: [
       { label: 'Core ERP Modules', value: '5+' },
       { label: 'Export Engine', value: 'PDF Bills' },
@@ -563,6 +655,29 @@ export const PROJECTS = [
       'Integrated Gemini AI Doubt Solver & Online MCQ Test Engine',
       'Custom-Sound Firebase Cloud Messaging Push Notifications'
     ],
+    security: {
+      badge: 'SCOPED STUDENT AUTH • PLAY SIGNED • SAFE CACHE',
+      summary:
+        'Student-scoped Firebase authentication and signed Play Store distribution protect academic progress, RFID attendance, and AI queries.',
+      controls: [
+        {
+          label: 'Student-Only Record Access',
+          detail: 'Authenticated sessions read only the student’s own attendance, tests, and enrolled batch content.'
+        },
+        {
+          label: 'Zero Admin Write Surface',
+          detail: 'Database rules block student devices from altering institute notices, attendance, or fee records.'
+        },
+        {
+          label: 'Server-Proxied AI Doubt Queries',
+          detail: 'Gemini AI doubt-solving runs without exposing private backend model keys inside the APK.'
+        },
+        {
+          label: 'Google Play Signed Release',
+          detail: 'Distributed as a signed Android App Bundle with minimal runtime permissions and app-private PDF cache.'
+        }
+      ]
+    },
     stats: [
       { label: 'Store Status', value: 'Google Play' },
       { label: 'Core Modules', value: '6+' },
@@ -665,6 +780,29 @@ export const PROJECTS = [
       'Monthly Attendance Ring, Academic Performance & Class Ranking View',
       'Automated Targeted Notices, Exam Alerts & Batch Validity Tracker'
     ],
+    security: {
+      badge: 'WARD DATA ISOLATION • TARGETED FCM • PLAY SIGNED',
+      summary:
+        'Strict guardian-to-ward data boundaries ensure parents only view their own child’s RFID timestamps, fees, and academic updates.',
+      controls: [
+        {
+          label: 'Linked Ward Isolation',
+          detail: 'Parent accounts are scoped strictly to their linked student’s attendance and fee installment records.'
+        },
+        {
+          label: 'Read-Only Guardian Permissions',
+          detail: 'Database policies prevent client-side modification of RFID check-in logs, rankings, or fee balances.'
+        },
+        {
+          label: 'Targeted Push Delivery',
+          detail: 'Absent and fee alerts route via registered device tokens rather than public broadcast channels.'
+        },
+        {
+          label: 'Play Store Verified Distribution',
+          detail: 'Published via Google Play App Signing with clear privacy disclosures and clean permission scope.'
+        }
+      ]
+    },
     stats: [
       { label: 'Store Status', value: 'Google Play' },
       { label: 'Sync Source', value: 'Live RFID' },
@@ -772,6 +910,29 @@ export const PROJECTS = [
       'One-Tap Jitsi Live Classrooms & Real-Time Alert Center',
       'Student Projects Gallery & Profile Management'
     ],
+    security: {
+      badge: 'AUTH-GATED CONTENT • PLAY SIGNED • SANDBOXED VIEWER',
+      summary:
+        'Authenticated student accounts, bundled document viewing, and signed Android releases protect paid course content and learner data.',
+      controls: [
+        {
+          label: 'Authenticated Batch Access',
+          detail: 'Firebase Auth verifies learner identity before syncing enrolled courses, alerts, and profiles.'
+        },
+        {
+          label: 'Sandboxed In-App PDF.js Viewer',
+          detail: 'Study materials render securely inside the app shell without exposing raw external storage buckets.'
+        },
+        {
+          label: 'Admin-Locked Course Catalog',
+          detail: 'Firestore rules keep course, lecture, and notice writes strictly restricted to academy admins.'
+        },
+        {
+          label: 'Signed Play Store Package',
+          detail: 'Verified release signing (com.nextstep.academy) with encrypted HTTPS/FCM communication.'
+        }
+      ]
+    },
     stats: [
       { label: 'Store Status', value: 'Google Play' },
       { label: 'Navigation Tabs', value: '6 Core Views' },
@@ -873,6 +1034,29 @@ export const PROJECTS = [
       'Post-Alarm App Launcher with Media Volume Handoff & Deep Links',
       'Google Play Production Build (v1.2.0)'
     ],
+    security: {
+      badge: 'LOCAL-ONLY ROOM DB • ON-DEVICE ML • PLAY SIGNED',
+      summary:
+        '100% local Android storage and on-device CameraX/ML Kit barcode verification mean alarm schedules and scans never touch external servers.',
+      controls: [
+        {
+          label: 'Zero Cloud PII Collection',
+          detail: 'All alarms, registered QR/barcodes, and schedules remain strictly inside local Android Room DB.'
+        },
+        {
+          label: 'On-Device Barcode Scanning',
+          detail: 'CameraX and ML Kit process wake missions locally without uploading photos or camera feeds.'
+        },
+        {
+          label: 'Opt-In Transparent Permissions',
+          detail: 'Overlay, Accessibility, and Device Admin guards are opt-in with clear Android 13–16 user disclosures.'
+        },
+        {
+          label: 'Signed Play Store Release',
+          detail: 'Verified Kotlin production build distributed via Google Play App Signing.'
+        }
+      ]
+    },
     stats: [
       { label: 'Android Support', value: 'API 26–36' },
       { label: 'Release Version', value: 'v1.2.0' },
@@ -1003,6 +1187,29 @@ export const PROJECTS = [
       '4×2 & 2×2 Android Glance Home Screen Widgets',
       'Full Portable ZIP Export/Restore & Play Store Launch Kit'
     ],
+    security: {
+      badge: '100% OFFLINE • ZERO TRACKERS • USER-OWNED BACKUP',
+      summary:
+        'Zero-account, offline-first architecture ensures personal habits, study notes, and PDF annotations stay exclusively on the user’s device.',
+      controls: [
+        {
+          label: 'Zero Ads or Analytics SDKs',
+          detail: 'No third-party tracking libraries, ad networks, or forced cloud sign-in flows.'
+        },
+        {
+          label: 'App-Private Local Storage',
+          detail: 'Notes, timers, and PDF annotations stay sandboxed in Android Room DB and DataStore.'
+        },
+        {
+          label: 'User-Controlled ZIP Portability',
+          detail: 'Backup and restore exports stay completely under the user’s own file storage control.'
+        },
+        {
+          label: 'Minimal Android Permissions',
+          detail: 'Requests only foreground timer/notification capabilities with signed Play Store delivery.'
+        }
+      ]
+    },
     stats: [
       { label: 'Privacy Model', value: '100% Offline' },
       { label: 'Ads & Trackers', value: 'Zero' },
@@ -1128,6 +1335,29 @@ export const PROJECTS = [
       'Local Usage Charts, Daily Rollup Worker & One-Tap CSV Exporter',
       'Standalone Privacy Policy Site & Motion-Graphic Launch Video'
     ],
+    security: {
+      badge: 'ZERO INTERNET PERMISSION • ON-DEVICE DETECTORS',
+      summary:
+        'Manifest-level zero internet permission makes it technically impossible for app usage metrics or screen-time logs to ever leave the phone.',
+      controls: [
+        {
+          label: 'Zero Network Permission',
+          detail: 'Android manifest omits INTERNET entirely — guaranteeing zero telemetry or hidden uploads.'
+        },
+        {
+          label: 'On-Device Feed Detection',
+          detail: 'Reels, Shorts, and scroll detectors run 100% locally inside Accessibility Service memory.'
+        },
+        {
+          label: 'Local Room DB & CSV Control',
+          detail: 'Daily usage rollups stay inside private device storage with user-initiated CSV export only.'
+        },
+        {
+          label: 'In-App Security Center & Compliance',
+          detail: 'Explicit Accessibility disclosures, transparent permission audits, and Play Store verification.'
+        }
+      ]
+    },
     stats: [
       { label: 'Network Permission', value: 'NONE (0%)' },
       { label: 'Release Version', value: 'v1.0.3' },
@@ -1253,6 +1483,29 @@ export const PROJECTS = [
       'Node/Express + SQLite Sync Server with JWT Auth & Outbox Engine',
       'Traversal-Safe ZIP Archive Backup & Restore'
     ],
+    security: {
+      badge: 'JWT SYNC AUTH • TRAVERSAL-SAFE ZIP • 3-WAY MERGE',
+      summary:
+        'End-to-end sync safety combining JWT authentication, strict shared TypeScript schemas, and path-traversal-protected archive restores.',
+      controls: [
+        {
+          label: 'JWT-Authenticated Sync Server',
+          detail: 'Node/Express + SQLite sync routes require signed JWT credentials for per-user isolation.'
+        },
+        {
+          label: 'Traversal-Safe ZIP Restoration',
+          detail: 'Archive extraction validates file paths against Zip-Slip / directory traversal attacks.'
+        },
+        {
+          label: 'Conflict-Safe Local-First Data',
+          detail: 'IndexedDB outbox + 3-way merge and cycle checks prevent silent overwrites or tree corruption.'
+        },
+        {
+          label: 'Shared TypeScript Validation',
+          detail: 'Strict shared domain contracts validate payloads consistently across Web, Electron, and Android.'
+        }
+      ]
+    },
     stats: [
       { label: 'Target Platforms', value: '3' },
       { label: 'Sync Strategy', value: '3-Way Merge' },

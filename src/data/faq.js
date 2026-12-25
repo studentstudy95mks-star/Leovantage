@@ -50,9 +50,9 @@ export const PROCESS_STEPS = [
   },
   {
     number: '04.',
-    title: 'Testing & Launch',
-    desc: 'We test across real devices, optimize loading speed and SEO, publish to hosting or Google Play, and provide post-launch support.',
-    pills: ['Real Device QA', 'Domain / Play Store', 'Post-Launch Support'],
+    title: 'Security, Testing & Production',
+    desc: 'We harden database rules, RBAC, and headers, run real-device QA & speed tests, then deploy cleanly to production or Google Play.',
+    pills: ['Security Hardening', 'Real Device QA', 'Production Launch'],
     duration: 'Week 8+'
   }
 ];

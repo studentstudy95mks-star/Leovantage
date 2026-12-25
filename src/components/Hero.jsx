@@ -12,6 +12,11 @@ const formatVideoTime = (seconds) => {
   return `${mins}:${secs.toString().padStart(2, '0')}`;
 };
 
+const normalizeHeroRoute = (rawRoute, fallback) => {
+  const cleaned = String(rawRoute || '').replace(/^#?\/+/, '').trim();
+  return /^[a-z0-9-]+(?:\/[a-z0-9-]+)*$/i.test(cleaned) ? cleaned : fallback;
+};
+
 export default function Hero({ navigate }) {
   const heroRef = useRef(null);
   const cursorFollowerRef = useRef(null);
@@ -27,17 +32,20 @@ export default function Hero({ navigate }) {
   const [duration, setDuration] = useState(0);
   const [isBottomHover, setIsBottomHover] = useState(false);
   const isPlayingRef = useRef(false);
-  const [isLoaded, setIsLoaded] = useState(false);
-  const [customHero, setCustomHero] = useState(null);
   const prefersReduced = usePrefersReducedMotion();
+  const [isLoaded, setIsLoaded] = useState(prefersReduced);
+  const [customHero, setCustomHero] = useState(null);
 
   useEffect(() => {
-    setIsLoaded(true);
+    const rafId = requestAnimationFrame(() => setIsLoaded(true));
     let isMounted = true;
     getSiteHero().then((h) => {
       if (isMounted && h) setCustomHero(h);
     });
-    return () => { isMounted = false; };
+    return () => {
+      isMounted = false;
+      cancelAnimationFrame(rafId);
+    };
   }, []);
 
   useEffect(() => {
@@ -346,35 +354,43 @@ export default function Hero({ navigate }) {
 
         {/* Action Buttons */}
         <div className="hero-cta-group">
-          <a
-            href={`/${(customHero?.primaryCtaLink || 'services').replace(/^#?\/+/, '')}`}
-            className="btn-pill-dark"
-            onClick={(e) => {
-              if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-              e.preventDefault();
-              navigate(customHero?.primaryCtaLink || 'services');
-            }}
-          >
-            <span>
-              {customHero?.primaryCtaText && !customHero.primaryCtaText.includes('SEE MORE')
-                ? customHero.primaryCtaText
-                : 'EXPLORE SERVICES'}
-            </span>
-            <span className="btn-arrow">↗</span>
-          </a>
-          <a
-            href={`/${(customHero?.secondaryCtaLink || 'work').replace(/^#?\/+/, '')}`}
-            className="btn-pill-outline"
-            onClick={(e) => {
-              if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-              e.preventDefault();
-              navigate(customHero?.secondaryCtaLink || 'work');
-            }}
-          >
-            {customHero?.secondaryCtaText && !customHero.secondaryCtaText.includes('SEE PORTFOLIO')
-              ? customHero.secondaryCtaText
-              : 'VIEW OUR WORK'}
-          </a>
+          {(() => {
+            const primaryRoute = normalizeHeroRoute(customHero?.primaryCtaLink, 'services');
+            const secondaryRoute = normalizeHeroRoute(customHero?.secondaryCtaLink, 'work');
+            return (
+              <>
+                <a
+                  href={`/${primaryRoute}`}
+                  className="btn-pill-dark"
+                  onClick={(e) => {
+                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                    e.preventDefault();
+                    navigate(primaryRoute);
+                  }}
+                >
+                  <span>
+                    {customHero?.primaryCtaText && !customHero.primaryCtaText.includes('SEE MORE')
+                      ? customHero.primaryCtaText
+                      : 'EXPLORE SERVICES'}
+                  </span>
+                  <span className="btn-arrow">↗</span>
+                </a>
+                <a
+                  href={`/${secondaryRoute}`}
+                  className="btn-pill-outline"
+                  onClick={(e) => {
+                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                    e.preventDefault();
+                    navigate(secondaryRoute);
+                  }}
+                >
+                  {customHero?.secondaryCtaText && !customHero.secondaryCtaText.includes('SEE PORTFOLIO')
+                    ? customHero.secondaryCtaText
+                    : 'VIEW OUR WORK'}
+                </a>
+              </>
+            );
+          })()}
         </div>
       </div>
 

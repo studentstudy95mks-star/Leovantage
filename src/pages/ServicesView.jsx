@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { SERVICES as defaultServices, PRICING_PACKAGES as defaultPricing } from '../data/services';
+import { SERVICES_SECURITY_HIGHLIGHTS } from '../data/securityContent';
 import { subscribePublishedServices } from '../services/publicContentService';
 import { useScrollReveal } from '../utils/motion';
 
@@ -99,6 +100,47 @@ export default function ServicesView({ navigate }) {
             </article>
           ))}
         </div>
+
+        {/* Compact Built-In Security Strip */}
+        <section className="svc-security-strip" aria-labelledby="svcSecurityHeading">
+          <div className="svc-security-head">
+            <div className="svc-security-title-group">
+              <span className="svc-security-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                  <path d="M9 12l2 2 4-4" />
+                </svg>
+              </span>
+              <div>
+                <div className="svc-security-kicker">INCLUDED BY DEFAULT</div>
+                <h2 id="svcSecurityHeading" className="svc-security-heading">
+                  Security Built Into Every Project
+                </h2>
+              </div>
+            </div>
+            <a
+              href="/security"
+              className="svc-security-link"
+              onClick={(e) => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                e.preventDefault();
+                navigate('security');
+              }}
+            >
+              <span>Full Security Standards</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+
+          <div className="svc-security-grid">
+            {SERVICES_SECURITY_HIGHLIGHTS.map((item) => (
+              <div key={item.title} className="svc-security-pill">
+                <strong>{item.title}</strong>
+                <span>{item.detail}</span>
+              </div>
+            ))}
+          </div>
+        </section>
 
         {/* Pricing Packages Block */}
         <div style={{ textAlign: 'center', marginBottom: '20px' }}>

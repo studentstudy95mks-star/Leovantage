@@ -28,7 +28,7 @@ function renderValueIcon(idx) {
   );
 }
 
-export default function TeamView({ navigate }) {
+export default function TeamView() {
   const { ref: foundersRef, isRevealed: foundersRevealed } = useScrollReveal();
   const { ref: specialistsRef, isRevealed: specialistsRevealed } = useScrollReveal();
   const [selectedMember, setSelectedMember] = useState(null);

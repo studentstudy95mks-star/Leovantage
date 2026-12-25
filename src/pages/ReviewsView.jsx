@@ -27,7 +27,8 @@ export default function ReviewsView() {
     business: '',
     project: '',
     stars: 5,
-    quote: ''
+    quote: '',
+    companyWebsite: ''
   });
   const [hoverRating, setHoverRating] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -134,7 +135,8 @@ export default function ReviewsView() {
         business: '',
         project: '',
         stars: 5,
-        quote: ''
+        quote: '',
+        companyWebsite: ''
       });
     } catch (err) {
       if (audioCtx && audioCtx.state !== 'closed') {
@@ -379,6 +381,24 @@ export default function ReviewsView() {
               </div>
 
               <form onSubmit={handleReviewSubmit} className="write-review-form">
+                <input
+                  type="text"
+                  id="companyWebsite"
+                  name="companyWebsite"
+                  value={formData.companyWebsite}
+                  onChange={handleFieldChange}
+                  tabIndex={-1}
+                  autoComplete="off"
+                  aria-hidden="true"
+                  style={{
+                    position: 'absolute',
+                    left: '-9999px',
+                    width: '1px',
+                    height: '1px',
+                    opacity: 0,
+                    pointerEvents: 'none'
+                  }}
+                />
                 <div className="write-review-grid">
                   <div className="form-group">
                     <label htmlFor="name">Your Name *</label>

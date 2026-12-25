@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { submitContactInquiry } from '../services/publicContentService';
 import { unlockAudioContext, playSuccessChime } from '../utils/sound';
 import { STUDIO_CONTACT, buildTelUrl, buildWhatsAppUrl } from '../data/studioConfig';
@@ -8,6 +8,35 @@ import { PROJECTS } from '../data/projects';
 let hasSubmittedInquiryInPageSession = false;
 
 const WHATSAPP_URL = buildWhatsAppUrl();
+
+function getInitialContactFormData() {
+  let service = '';
+  let message = '';
+
+  if (typeof window !== 'undefined') {
+    const params = new URLSearchParams(window.location.search || '');
+    const projSlug = params.get('project');
+    const svc = params.get('service');
+    service = svc || '';
+    if (projSlug) {
+      const matched = PROJECTS.find((p) => p.id === projSlug);
+      if (matched) {
+        message = `I reviewed the "${matched.title}" case study and would like to discuss a similar project.`;
+      }
+    }
+  }
+
+  return {
+    name: '',
+    email: '',
+    phone: '',
+    service,
+    budget: '',
+    timeline: 'Immediately (Within 3 weeks)',
+    message,
+    companyWebsite: ''
+  };
+}
 
 const SPARK_PARTICLES = [
   { tx: '-54px', ty: '-36px', rot: '-25deg', color: '#10B981', delay: '0.12s', pill: true },
@@ -21,38 +50,12 @@ const SPARK_PARTICLES = [
 ];
 
 export default function ContactView() {
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    phone: '',
-    service: '',
-    budget: '',
-    timeline: 'Immediately (Within 3 weeks)',
-    message: ''
-  });
+  const [formData, setFormData] = useState(getInitialContactFormData);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(() => hasSubmittedInquiryInPageSession);
   const [justSubmitted, setJustSubmitted] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
-
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search || '');
-    const projSlug = params.get('project');
-    const svc = params.get('service');
-    if (projSlug || svc) {
-      const matched = PROJECTS.find((p) => p.id === projSlug);
-      setFormData((prev) => ({
-        ...prev,
-        service: prev.service || svc || '',
-        message:
-          prev.message ||
-          (matched
-            ? `I reviewed the "${matched.title}" case study and would like to discuss a similar project.`
-            : '')
-      }));
-    }
-  }, []);
 
   const handleChange = (e) => {
     const { id, value } = e.target;
@@ -82,7 +85,8 @@ export default function ContactView() {
         service: '',
         budget: '',
         timeline: 'Immediately (Within 3 weeks)',
-        message: ''
+        message: '',
+        companyWebsite: ''
       });
     } catch (err) {
       if (audioCtx && audioCtx.state !== 'closed') {
@@ -188,6 +192,24 @@ export default function ContactView() {
                 Start a Project
               </h3>
               <form onSubmit={handleSubmit}>
+                <input
+                  type="text"
+                  id="companyWebsite"
+                  name="companyWebsite"
+                  value={formData.companyWebsite}
+                  onChange={handleChange}
+                  tabIndex={-1}
+                  autoComplete="off"
+                  aria-hidden="true"
+                  style={{
+                    position: 'absolute',
+                    left: '-9999px',
+                    width: '1px',
+                    height: '1px',
+                    opacity: 0,
+                    pointerEvents: 'none'
+                  }}
+                />
                 <div className="form-row">
                   <div className="form-group">
                     <label htmlFor="name">Your Name *</label>
@@ -198,6 +220,8 @@ export default function ContactView() {
                       placeholder="e.g. Anand Sharma"
                       value={formData.name}
                       onChange={handleChange}
+                      minLength={2}
+                      maxLength={100}
                       required
                     />
                   </div>
@@ -210,6 +234,7 @@ export default function ContactView() {
                       placeholder="anand@company.com"
                       value={formData.email}
                       onChange={handleChange}
+                      maxLength={120}
                       required
                     />
                   </div>
@@ -225,6 +250,7 @@ export default function ContactView() {
                       placeholder="+91 95849 40595"
                       value={formData.phone}
                       onChange={handleChange}
+                      maxLength={30}
                     />
                   </div>
                   <div className="form-group">
@@ -243,6 +269,7 @@ export default function ContactView() {
                       <option value="Education / School Platform">Education / School Platform</option>
                       <option value="Custom Admin Panel / ERP">Custom Admin Panel / ERP</option>
                       <option value="E-Commerce & Storefront">E-Commerce &amp; Storefront</option>
+                      <option value="Security Audit & Hardening">Security Audit &amp; Hardening</option>
                       <option value="SEO & Speed Audit">SEO &amp; Speed Audit</option>
                     </select>
                   </div>
@@ -289,6 +316,8 @@ export default function ContactView() {
                     placeholder="Tell us what you want to build, key features you need, and any reference websites..."
                     value={formData.message}
                     onChange={handleChange}
+                    minLength={10}
+                    maxLength={2500}
                     required
                   />
                 </div>

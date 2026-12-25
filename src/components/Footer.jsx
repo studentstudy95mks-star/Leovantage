@@ -96,6 +96,16 @@ export default function Footer({ navigate }) {
                 </a>
               </li>
               <li>
+                <a href="/security" className="footer-link" onClick={(e) => handleLink('security', e)}>
+                  Security Standards
+                </a>
+              </li>
+              <li>
+                <a href="/seo" className="footer-link" onClick={(e) => handleLink('seo', e)}>
+                  SEO Architecture
+                </a>
+              </li>
+              <li>
                 <a href="/process" className="footer-link" onClick={(e) => handleLink('process', e)}>
                   Our Process
                 </a>
@@ -148,7 +158,7 @@ export default function Footer({ navigate }) {
                 </a>
               </li>
               <li>
-                <a href="/services" className="footer-link" onClick={(e) => handleLink('services', e)}>
+                <a href="/seo" className="footer-link" onClick={(e) => handleLink('seo', e)}>
                   Speed &amp; SEO Optimization
                 </a>
               </li>

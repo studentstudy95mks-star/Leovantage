@@ -9,6 +9,8 @@ import HomeView from './pages/HomeView';
 const ServicesView = lazy(() => import('./pages/ServicesView'));
 const WorkView = lazy(() => import('./pages/WorkView'));
 const CaseStudyView = lazy(() => import('./pages/CaseStudyView'));
+const SecurityView = lazy(() => import('./pages/SecurityView'));
+const SeoView = lazy(() => import('./pages/SeoView'));
 const ProcessView = lazy(() => import('./pages/ProcessView'));
 const TeamView = lazy(() => import('./pages/TeamView'));
 const ReviewsView = lazy(() => import('./pages/ReviewsView'));
@@ -34,7 +36,11 @@ const ROUTE_ALIASES = {
   'leovantage-terms-and-conditions.html': 'terms',
   'leovantage-terms-and-conditions': 'terms',
   'terms-and-conditions': 'terms',
-  'terms-of-service': 'terms'
+  'terms-of-service': 'terms',
+  'security-standards': 'security',
+  'security-architecture': 'security',
+  'seo-services': 'seo',
+  'search-optimization': 'seo'
 };
 
 function parseRouteFromLocation() {
@@ -143,6 +149,8 @@ export default function App() {
       const slug = currentRoute.replace('work/', '');
       return <CaseStudyView slug={slug} navigate={navigate} />;
     }
+    if (currentRoute === 'security') return <SecurityView navigate={navigate} />;
+    if (currentRoute === 'seo') return <SeoView navigate={navigate} />;
     if (currentRoute === 'process') return <ProcessView navigate={navigate} />;
     if (currentRoute === 'team') return <TeamView navigate={navigate} />;
     if (currentRoute === 'reviews') return <ReviewsView navigate={navigate} />;

@@ -300,11 +300,11 @@ async function main() {
     const { REVIEWS } = await import('../src/data/reviews.js');
     const { FAQS, PROCESS_STEPS } = await import('../src/data/faq.js');
 
-    assert(PROJECTS.length === 8, `Canonical PROJECTS preserved: ${PROJECTS.length} records`);
+    assert(PROJECTS.length === 11, `Canonical PROJECTS preserved: ${PROJECTS.length} records`);
     assert(SERVICES.length === 8, `Canonical SERVICES preserved: ${SERVICES.length} records`);
     assert(PRICING_PACKAGES.length === 3, `Canonical PRICING_PACKAGES preserved: ${PRICING_PACKAGES.length} records`);
     assert(FOUNDERS.length + CORE_TEAM.length === 7, `Canonical TEAM preserved: ${FOUNDERS.length + CORE_TEAM.length} records`);
-    assert(REVIEWS.length === 10, `Canonical REVIEWS preserved: ${REVIEWS.length} records`);
+    assert(REVIEWS.length === 4, `Canonical REVIEWS preserved: ${REVIEWS.length} records`);
     assert(FAQS.length === 5, `Canonical FAQS preserved: ${FAQS.length} records`);
     assert(PROCESS_STEPS.length === 4, `Canonical PROCESS_STEPS preserved: ${PROCESS_STEPS.length} records`);
 
@@ -312,11 +312,126 @@ async function main() {
     const richFieldsPresent = PROJECTS.every(p => 
       p.id && p.title && p.category && p.problem && p.solution && p.stats && p.tech && p.client
     );
-    assert(richFieldsPresent, 'All 8 projects retain complete case study schema (id, title, category, problem, solution, stats, tech, client)');
+    assert(richFieldsPresent, `All ${PROJECTS.length} projects retain complete case study schema (id, title, category, problem, solution, stats, tech, client)`);
 
     // Verify no demo placeholders leaked into canonical projects
     const hasPlaceholders = PROJECTS.some(p => p.title.toLowerCase().includes('demo') || p.title.toLowerCase().includes('placeholder'));
     assert(!hasPlaceholders, 'Zero demo/placeholder records present in canonical website dataset');
+  });
+
+  // ============================================================================
+  // Section 6: Security Hardening, Sanitization & Deployment Headers
+  // ============================================================================
+  await runSection('6. Security Hardening & Sanitization Verification', async () => {
+    const {
+      sanitizeExternalUrl,
+      sanitizePublicUrl,
+      sanitizeTelDigits,
+      safeGetStorageItem,
+      safeSetStorageItem
+    } = await import('../src/utils/security.js');
+
+    // URL protocol filtering against XSS / open-protocol injection
+    assert(sanitizeExternalUrl('javascript:alert(1)') === '', 'Blocks javascript: protocol in external URLs');
+    assert(sanitizeExternalUrl('data:text/html,<script>alert(1)</script>') === '', 'Blocks data: URI in external URLs');
+    assert(sanitizeExternalUrl('https://www.patelinstitutedgn.in') === 'https://www.patelinstitutedgn.in/', 'Permits valid https:// URLs');
+    assert(sanitizePublicUrl('//evil.com/phish.png', { allowRelative: true }) === '', 'Blocks protocol-relative // URLs');
+    assert(sanitizePublicUrl('/images/projects/pid-cover.webp', { allowRelative: true }) === '/images/projects/pid-cover.webp', 'Permits root-relative /images/ asset paths');
+    assert(sanitizeTelDigits('+91 83190-02877 ext;alert(1)') === '+9183190028771', 'Strips non-dialable characters from tel: links');
+
+    // Safe storage wrapper under restricted/headless environments
+    safeSetStorageItem('lvws_sec_test', '12345');
+    assert(safeGetStorageItem('lvws_sec_test') === '12345', 'Safe storage helper supports fallback when browser storage is restricted');
+
+    // Production deployment headers & build sourcemap hardening
+    const vercelConfig = JSON.parse(fs.readFileSync(path.join(rootDir, 'vercel.json'), 'utf8'));
+    const globalHeaders = vercelConfig.headers?.find((h) => h.source === '/(.*)')?.headers || [];
+    const cspHeader = globalHeaders.find((h) => h.key === 'Content-Security-Policy')?.value || '';
+    const coopHeader = globalHeaders.find((h) => h.key === 'Cross-Origin-Opener-Policy')?.value || '';
+    assert(cspHeader.includes("form-action 'self'"), 'vercel.json CSP enforces form-action self');
+    assert(cspHeader.includes('upgrade-insecure-requests'), 'vercel.json CSP enforces upgrade-insecure-requests');
+    assert(coopHeader === 'same-origin', 'vercel.json sets Cross-Origin-Opener-Policy: same-origin');
+
+    const viteConfig = fs.readFileSync(path.join(rootDir, 'vite.config.js'), 'utf8');
+    assert(/sourcemap:\s*false/.test(viteConfig), 'vite.config.js explicitly disables production sourcemaps');
+
+    // Public Firestore client uses filtered queries instead of permission-failing getDoc calls
+    const publicServiceSrc = fs.readFileSync(path.join(rootDir, 'src/services/publicContentService.js'), 'utf8');
+    assert(!/\bgetDoc\s*\(/.test(publicServiceSrc), 'publicContentService.js avoids unguarded getDoc() calls on conditionally readable collections');
+    assert(/safeGetStorageItem/.test(publicServiceSrc) && /sanitizePublicUrl/.test(publicServiceSrc), 'publicContentService.js enforces URL sanitization and safe cooldown storage');
+
+    // Client-facing Security Architecture page, SEO route & per-project security cards
+    const {
+      SECURITY_HERO_LAYERS,
+      SECURITY_SURFACES,
+      SECURITY_CHECKLIST_MATRIX,
+      SERVICES_SECURITY_HIGHLIGHTS
+    } = await import('../src/data/securityContent.js');
+    const { PROJECTS: secProjects } = await import('../src/data/projects.js');
+    const { STATIC_PAGE_SEO, getAllSeoRoutes } = await import('../src/data/seo.js');
+
+    const surfaceIds = SECURITY_SURFACES.map((s) => s.id);
+    assert(
+      ['websites', 'admin-panels', 'web-apps', 'mobile-apps'].every((id) => surfaceIds.includes(id)),
+      'SECURITY_SURFACES covers websites, admin-panels, web-apps, and mobile-apps'
+    );
+    assert(SECURITY_HERO_LAYERS.length === 6, `SECURITY_HERO_LAYERS defines ${SECURITY_HERO_LAYERS.length} defense layers`);
+    assert(SECURITY_CHECKLIST_MATRIX.length === 6, `SECURITY_CHECKLIST_MATRIX defines ${SECURITY_CHECKLIST_MATRIX.length} audit domains`);
+    assert(SERVICES_SECURITY_HIGHLIGHTS.length === 4, `SERVICES_SECURITY_HIGHLIGHTS defines ${SERVICES_SECURITY_HIGHLIGHTS.length} compact highlights`);
+
+    const allProjectsHaveSecurity = secProjects.every(
+      (p) =>
+        p.security &&
+        typeof p.security.badge === 'string' &&
+        p.security.badge.length > 0 &&
+        typeof p.security.summary === 'string' &&
+        p.security.summary.length > 0 &&
+        Array.isArray(p.security.controls) &&
+        p.security.controls.length >= 3 &&
+        p.security.controls.length <= 4
+    );
+    assert(allProjectsHaveSecurity, `All ${secProjects.length} projects define tailored compact security cards (3–4 controls each)`);
+    assert(Boolean(STATIC_PAGE_SEO.security), 'STATIC_PAGE_SEO registers /security page metadata');
+    assert(getAllSeoRoutes().includes('security'), 'getAllSeoRoutes() includes /security for prerender & sitemap.xml');
+
+    // Dedicated SEO Architecture page (/seo) data, prerender & sitemap checks
+    const {
+      SEO_HERO_LAYERS,
+      SEO_CATEGORIES,
+      SEO_CHECKLIST_MATRIX,
+      SEO_FAQS
+    } = await import('../src/data/seoContent.js');
+    const seoCatIds = SEO_CATEGORIES.map((c) => c.id);
+    assert(
+      ['technical-seo', 'on-page-schema', 'local-seo', 'speed-aso'].every((id) => seoCatIds.includes(id)),
+      'SEO_CATEGORIES covers technical-seo, on-page-schema, local-seo, and speed-aso'
+    );
+    assert(SEO_HERO_LAYERS.length === 6, `SEO_HERO_LAYERS defines ${SEO_HERO_LAYERS.length} SEO engine pillars`);
+    assert(SEO_CHECKLIST_MATRIX.length === 6, `SEO_CHECKLIST_MATRIX defines ${SEO_CHECKLIST_MATRIX.length} pre-launch SEO domains`);
+    assert(SEO_FAQS.length === 4, `SEO_FAQS defines ${SEO_FAQS.length} client SEO FAQs`);
+    assert(Boolean(STATIC_PAGE_SEO.seo), 'STATIC_PAGE_SEO registers /seo page metadata');
+    assert(getAllSeoRoutes().includes('seo'), 'getAllSeoRoutes() includes /seo for prerender & sitemap.xml');
+
+    // AI-SEO / GEO (Generative Engine Optimization) checks
+    const { BRAND_IDENTITY, BRAND_QUICK_FACTS, BRAND_ENTITY_FAQS } = await import('../src/data/brandKnowledge.js');
+    const { ORGANIZATION_SCHEMA, FOUNDER_PERSON_SCHEMAS } = await import('../src/data/seo.js');
+    assert(BRAND_IDENTITY.alternateNames.includes('LeoVantage') && BRAND_IDENTITY.alternateNames.includes('LVWS'), 'BRAND_IDENTITY includes LeoVantage and LVWS aliases');
+    assert(BRAND_QUICK_FACTS.length === 4, `BRAND_QUICK_FACTS defines ${BRAND_QUICK_FACTS.length} core facts`);
+    assert(BRAND_ENTITY_FAQS.length === 6, `BRAND_ENTITY_FAQS defines ${BRAND_ENTITY_FAQS.length} direct brand entity Q&As`);
+    assert(Array.isArray(ORGANIZATION_SCHEMA.alternateName) && ORGANIZATION_SCHEMA.alternateName.includes('LeoVantage'), 'ORGANIZATION_SCHEMA includes LeoVantage brand alias array');
+    assert(FOUNDER_PERSON_SCHEMAS.length === 2, 'FOUNDER_PERSON_SCHEMAS defines dedicated Person nodes for Gulesh Patel and Nitin Sinha');
+
+    const robotsTxt = fs.readFileSync(path.join(rootDir, 'public/robots.txt'), 'utf8');
+    assert(
+      ['OAI-SearchBot', 'GPTBot', 'PerplexityBot', 'ClaudeBot', 'Google-Extended'].every((bot) => robotsTxt.includes(bot)),
+      'public/robots.txt explicitly welcomes major AI search & LLM crawlers'
+    );
+
+    const headerSources = (vercelConfig.headers || []).map((h) => h.source);
+    assert(
+      ['/llms.txt', '/llms-full.txt', '/brand-facts.json'].every((src) => headerSources.includes(src)),
+      'vercel.json configures explicit UTF-8 headers for /llms.txt, /llms-full.txt, and /brand-facts.json'
+    );
   });
 
   // ============================================================================

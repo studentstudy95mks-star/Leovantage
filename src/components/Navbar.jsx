@@ -16,7 +16,11 @@ const DARK_SURFACE_SELECTOR = [
 
 export default function Navbar({ currentRoute, navigate }) {
   const isDarkHeroRoute = (route) =>
-    route === 'home' || route === 'work' || (typeof route === 'string' && route.startsWith('work'));
+    route === 'home' ||
+    route === 'work' ||
+    route === 'security' ||
+    route === 'seo' ||
+    (typeof route === 'string' && route.startsWith('work'));
 
   const [scrolled, setScrolled] = useState(false);
   const [onDarkBg, setOnDarkBg] = useState(() => isDarkHeroRoute(currentRoute));
@@ -127,6 +131,8 @@ export default function Navbar({ currentRoute, navigate }) {
     { label: 'HOME', route: 'home' },
     { label: 'SERVICES', route: 'services' },
     { label: 'PROJECTS', route: 'work' },
+    { label: 'SECURITY', route: 'security' },
+    { label: 'SEO', route: 'seo' },
     { label: 'PROCESS', route: 'process' },
     { label: 'TEAM', route: 'team' },
     { label: 'REVIEWS', route: 'reviews' },
