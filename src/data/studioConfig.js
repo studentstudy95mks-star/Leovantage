@@ -4,7 +4,7 @@
  */
 export const STUDIO_CONTACT = {
   brandName: 'LeoVantage Web Studio',
-  siteUrl: 'https://leovantagewebstudio.com',
+  siteUrl: 'https://www.leovantagewebstudio.com',
   email: 'info@leovantagewebstudio.com',
   location: 'Durg, Chhattisgarh, India',
   // PROTOTYPE: Confirm preferred primary call number (Gulesh vs Nitin vs both)

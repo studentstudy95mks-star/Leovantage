@@ -5,7 +5,7 @@ import { REVIEWS, RATING_SUMMARY } from './reviews.js';
 import { FOUNDERS, CORE_TEAM } from './team.js';
 import { BRAND_IDENTITY, BRAND_ENTITY_FAQS } from './brandKnowledge.js';
 
-export const SITE_URL = 'https://leovantagewebstudio.com';
+export const SITE_URL = 'https://www.leovantagewebstudio.com';
 export const SITE_NAME = 'LeoVantage Web Studio';
 export const GA_MEASUREMENT_ID = 'G-P83WEV31DD';
 export const DEFAULT_OG_IMAGE = `${SITE_URL}/og-image.png`;

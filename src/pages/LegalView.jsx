@@ -272,7 +272,7 @@ export function PrivacyView({ navigate }) {
               </div>
               <div className="legal-contact-item">
                 <span className="legal-contact-label">Website</span>
-                <a href="https://leovantagewebstudio.com" target="_blank" rel="noopener noreferrer">
+                <a href="https://www.leovantagewebstudio.com" target="_blank" rel="noopener noreferrer">
                   leovantagewebstudio.com
                 </a>
               </div>
@@ -388,7 +388,7 @@ export function TermsView({ navigate }) {
               </div>
               <div className="legal-contact-item">
                 <span className="legal-contact-label">Website</span>
-                <a href="https://leovantagewebstudio.com" target="_blank" rel="noopener noreferrer">
+                <a href="https://www.leovantagewebstudio.com" target="_blank" rel="noopener noreferrer">
                   leovantagewebstudio.com
                 </a>
               </div>

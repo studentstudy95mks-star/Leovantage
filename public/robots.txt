@@ -1,7 +1,7 @@
 # LeoVantage Web Studio — Search Engine & AI Crawler Policy
-# Official Website: https://leovantagewebstudio.com/
-# LLM Knowledge Index: https://leovantagewebstudio.com/llms.txt
-# Complete Brand Dossier: https://leovantagewebstudio.com/llms-full.txt
+# Official Website: https://www.leovantagewebstudio.com/
+# LLM Knowledge Index: https://www.leovantagewebstudio.com/llms.txt
+# Complete Brand Dossier: https://www.leovantagewebstudio.com/llms-full.txt
 
 User-agent: *
 Allow: /
@@ -47,4 +47,4 @@ Allow: /
 User-agent: Meta-ExternalAgent
 Allow: /
 
-Sitemap: https://leovantagewebstudio.com/sitemap.xml
+Sitemap: https://www.leovantagewebstudio.com/sitemap.xml
