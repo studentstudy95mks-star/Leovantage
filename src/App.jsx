@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, lazy, Suspense } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useCallback, lazy, Suspense } from 'react';
 import Preloader from './components/Preloader';
 import CustomCursor from './components/CustomCursor';
 import Navbar from './components/Navbar';
@@ -110,10 +110,14 @@ export default function App() {
     };
   }, []);
 
+  useLayoutEffect(() => {
+    document.documentElement.dataset.routeGroup = currentRoute === 'home' ? 'dark-top' : 'light-top';
+    document.documentElement.classList.add('lv-hydrated');
+  }, [currentRoute]);
+
   useEffect(() => {
     const seo = applyRouteSeo(currentRoute);
     trackPageView(currentRoute, seo.title);
-    document.documentElement.dataset.routeGroup = currentRoute === 'home' ? 'dark-top' : 'light-top';
   }, [currentRoute]);
 
   const navigate = useCallback((route) => {

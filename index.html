@@ -6,7 +6,13 @@
     <script>document.documentElement.classList.add('lv-js');</script>
     <style>
       .lv-js .lv-ssr-snapshot { display: none !important; }
-      .lv-js:not(.lv-hydrated) body { background: #F5F5F0 !important; overflow: hidden; }
+      html.lv-js:not(.lv-hydrated),
+      html.lv-js:not(.lv-hydrated) body {
+        background: #F5F5F0 !important;
+        background-image: none !important;
+        min-height: 100vh !important;
+        overflow: hidden !important;
+      }
     </style>
     <title>LeoVantage Web Studio — AI-Powered Web Development, Mobile Apps &amp; Digital Solutions Agency</title>
     <meta name="description" content="LeoVantage Web Studio is a digital agency specializing in AI-powered website development, custom web applications, React Native mobile apps, education ERPs, UI/UX design, and SEO optimization." />

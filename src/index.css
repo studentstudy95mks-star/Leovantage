@@ -321,6 +321,7 @@ img, svg {
   overflow: hidden;
   pointer-events: auto;
   background: transparent;
+  contain: strict;
 }
 
 #preloader.lv-preloader.is-curtain-open {
@@ -344,9 +345,10 @@ img, svg {
   background: #F5F5F0;
   box-shadow: inset -1px 0 0 rgba(10, 10, 10, 0.045);
   transform: translate3d(0, 0%, 0);
+  backface-visibility: hidden;
   will-change: transform;
-  transition: transform 0.68s cubic-bezier(0.76, 0, 0.24, 1);
-  transition-delay: calc(var(--slat-idx, 0) * 52ms);
+  transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: calc(var(--slat-idx, 0) * 44ms);
 }
 
 .lv-curtain-slat:last-child {

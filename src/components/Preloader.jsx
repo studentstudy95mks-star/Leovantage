@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { usePrefersReducedMotion } from '../utils/motion';
 
 const SLAT_COUNT = 5;
@@ -7,14 +7,14 @@ const WORDS = ['PLAN.', 'BUILD.', 'LAUNCH.'];
 /**
  * Editorial Agency Entry Motion Transition
  * Phase 1 (0–520ms): Piece-by-piece official LeoVantage SVG mark assembly + masked Sora wordmark reveal
- * Phase 2 (520–1120ms): Kinetic PLAN. -> BUILD. -> LAUNCH. cadence + eased 00->100 tabular counter
- * Phase 3 (1140–1880ms): Staggered 5-column architectural curtain lift unveiling the Hero stage
+ * Phase 2 (520–1060ms): Kinetic PLAN. -> BUILD. -> LAUNCH. cadence + zero-re-render 00->100 counter
+ * Phase 3 (1160–1940ms): GPU-composited 5-column architectural curtain lift unveiling the Hero stage
  */
 export default function Preloader() {
   const prefersReduced = usePrefersReducedMotion();
   const [phase, setPhase] = useState('enter'); // 'enter' | 'exit-content' | 'curtain' | 'done'
   const [wordIndex, setWordIndex] = useState(0);
-  const [progress, setProgress] = useState(0);
+  const counterRef = useRef(null);
 
   useEffect(() => {
     if (prefersReduced) return;
@@ -23,32 +23,46 @@ export default function Preloader() {
     document.body.style.overflow = 'hidden';
 
     let rafId = null;
+    let curtainRaf1 = null;
+    let curtainRaf2 = null;
     const startTime = performance.now();
-    const countDuration = 1040;
+    const countDuration = 980;
+    let lastShown = -1;
 
+    // Update counter text directly via ref (0 React re-renders during 60-120fps boot!)
     const tickCounter = (now) => {
       const elapsed = now - startTime;
       const t = Math.min(1, elapsed / countDuration);
-      // Cubic ease-out for tactile, physical deceleration into 100
       const eased = 1 - Math.pow(1 - t, 3);
-      setProgress(Math.round(eased * 100));
+      const nextVal = Math.round(eased * 100);
+      if (nextVal !== lastShown && counterRef.current) {
+        lastShown = nextVal;
+        counterRef.current.textContent = String(nextVal).padStart(2, '0');
+      }
       if (t < 1) {
         rafId = requestAnimationFrame(tickCounter);
       }
     };
     rafId = requestAnimationFrame(tickCounter);
 
-    const tWord1 = setTimeout(() => setWordIndex(1), 560);
-    const tWord2 = setTimeout(() => setWordIndex(2), 840);
-    const tExitContent = setTimeout(() => setPhase('exit-content'), 1160);
+    const tWord1 = setTimeout(() => setWordIndex(1), 500);
+    const tWord2 = setTimeout(() => setWordIndex(2), 780);
+    const tExitContent = setTimeout(() => setPhase('exit-content'), 1080);
     const tCurtain = setTimeout(() => {
-      setPhase('curtain');
-      document.body.style.overflow = prevOverflow;
-    }, 1260);
+      // Double-rAF guarantees browser has flushed layout before GPU curtain glide starts
+      curtainRaf1 = requestAnimationFrame(() => {
+        curtainRaf2 = requestAnimationFrame(() => {
+          setPhase('curtain');
+          document.body.style.overflow = prevOverflow;
+        });
+      });
+    }, 1180);
     const tDone = setTimeout(() => setPhase('done'), 2060);
 
     return () => {
       if (rafId) cancelAnimationFrame(rafId);
+      if (curtainRaf1) cancelAnimationFrame(curtainRaf1);
+      if (curtainRaf2) cancelAnimationFrame(curtainRaf2);
       clearTimeout(tWord1);
       clearTimeout(tWord2);
       clearTimeout(tExitContent);
@@ -93,8 +107,8 @@ export default function Preloader() {
         </div>
 
         <div className="lv-pre-corner lv-pre-tr">
-          <span className="lv-pre-counter">
-            {String(progress).padStart(2, '0')}
+          <span className="lv-pre-counter" ref={counterRef}>
+            00
           </span>
           <span className="lv-pre-counter-unit">%</span>
         </div>
