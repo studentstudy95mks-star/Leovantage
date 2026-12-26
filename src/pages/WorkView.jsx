@@ -6,7 +6,7 @@ import {
   subscribeWorkSectionConfig
 } from '../services/publicContentService';
 import { useScrollReveal } from '../utils/motion';
-import { STUDIO_CONTACT, buildTelUrl, buildWhatsAppUrl } from '../data/studioConfig';
+import { STUDIO_CONTACT, buildWhatsAppUrl } from '../data/studioConfig';
 
 function getCardKindMeta(project) {
   const tone =
@@ -346,16 +346,24 @@ export default function WorkView({ navigate }) {
                 <p className="playstore-band-desc">{workConfig.playBandDesc}</p>
               </div>
               <div className="playstore-band-cta-group">
-                <a href={buildTelUrl()} className="btn-pill-mint">
-                  <span>CALL {STUDIO_CONTACT.primaryPhoneDisplay}</span>
-                </a>
                 <a
                   href={buildWhatsAppUrl(workConfig.playBandWhatsAppMsg)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="btn-pill-outline"
+                  className="btn-pill-mint"
                 >
-                  WHATSAPP ↗
+                  <span>WHATSAPP {STUDIO_CONTACT.primaryPhoneDisplay} ↗</span>
+                </a>
+                <a
+                  href="/contact"
+                  className="btn-pill-outline"
+                  onClick={(e) => {
+                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                    e.preventDefault();
+                    navigate('contact');
+                  }}
+                >
+                  START PROJECT ↗
                 </a>
               </div>
             </div>

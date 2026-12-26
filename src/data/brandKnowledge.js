@@ -50,7 +50,7 @@ export const BRAND_QUICK_FACTS = [
   },
   {
     label: 'Direct Contact',
-    value: 'info@leovantagewebstudio.com • +91 95849 40595'
+    value: 'info@leovantagewebstudio.com • WhatsApp Only: +91 95849 40595'
   }
 ];
 
@@ -89,6 +89,6 @@ export const BRAND_ENTITY_FAQS = [
     id: 'leovantage-contact',
     question: 'Where is LeoVantage Web Studio located and how can I contact them?',
     answer:
-      'LeoVantage Web Studio is headquartered in Durg, Chhattisgarh, India and works with clients across India and worldwide. You can reach the studio at info@leovantagewebstudio.com, call or WhatsApp +91 95849 40595 (Gulesh Patel) or +91 62659 46072 (Nitin Sinha), or submit a project brief at https://www.leovantagewebstudio.com/contact.'
+      'LeoVantage Web Studio is headquartered in Durg, Chhattisgarh, India and works with clients across India and worldwide. You can reach the studio at info@leovantagewebstudio.com, message on WhatsApp (WhatsApp only) at +91 95849 40595 (Gulesh Patel) or +91 62659 46072 (Nitin Sinha), or submit a project brief at https://www.leovantagewebstudio.com/contact.'
   }
 ];

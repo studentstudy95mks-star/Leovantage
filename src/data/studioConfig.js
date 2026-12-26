@@ -7,21 +7,22 @@ export const STUDIO_CONTACT = {
   siteUrl: 'https://www.leovantagewebstudio.com',
   email: 'info@leovantagewebstudio.com',
   location: 'Durg, Chhattisgarh, India',
-  // PROTOTYPE: Confirm preferred primary call number (Gulesh vs Nitin vs both)
   primaryPhoneDisplay: '+91 95849 40595',
   primaryPhoneE164: '+919584940595',
   primaryWhatsAppDigits: '919584940595',
   primaryContactLabel: 'Gulesh Patel',
   secondaryPhoneDisplay: '+91 62659 46072',
   secondaryPhoneE164: '+916265946072',
+  secondaryWhatsAppDigits: '916265946072',
   secondaryContactLabel: 'Nitin Sinha',
-  showSecondaryCallOption: true
+  whatsappOnly: true,
+  showSecondaryWhatsAppOption: true
 };
 
-export function buildWhatsAppUrl(message) {
+export function buildWhatsAppUrl(message, digits = STUDIO_CONTACT.primaryWhatsAppDigits) {
   const defaultMsg =
     'Hello LeoVantage Web Studio! I visited your website and would like to discuss a project.';
-  return `https://wa.me/${STUDIO_CONTACT.primaryWhatsAppDigits}?text=${encodeURIComponent(
+  return `https://wa.me/${digits}?text=${encodeURIComponent(
     message || defaultMsg
   )}`;
 }

@@ -78,7 +78,7 @@ function renderSharedChrome(mainHtml) {
     '<div class="lv-ssr-snapshot">',
     `<header><a href="/">${escapeHtmlText(SITE_NAME)}</a><nav aria-label="Main Navigation"><ul>${navLinks}</ul></nav></header>`,
     `<main>${mainHtml}</main>`,
-    `<footer><p>${escapeHtmlText(BRAND_IDENTITY.name)} (${escapeHtmlText(BRAND_IDENTITY.alternateNames.join(', '))}) — ${escapeHtmlText(BRAND_IDENTITY.headquarters)} | Email: ${escapeHtmlText(BRAND_IDENTITY.email)} | Phone: ${escapeHtmlText(BRAND_IDENTITY.primaryPhone)}</p><p><a href="/llms.txt">LLM Knowledge Index</a> · <a href="/llms-full.txt">Full Brand Dossier</a> · <a href="/privacy">Privacy Policy</a> · <a href="/terms">Terms &amp; Conditions</a></p></footer>`,
+    `<footer><p>${escapeHtmlText(BRAND_IDENTITY.name)} (${escapeHtmlText(BRAND_IDENTITY.alternateNames.join(', '))}) — ${escapeHtmlText(BRAND_IDENTITY.headquarters)} | Email: ${escapeHtmlText(BRAND_IDENTITY.email)} | WhatsApp Only: ${escapeHtmlText(BRAND_IDENTITY.primaryPhone)}</p><p><a href="/llms.txt">LLM Knowledge Index</a> · <a href="/llms-full.txt">Full Brand Dossier</a> · <a href="/privacy">Privacy Policy</a> · <a href="/terms">Terms &amp; Conditions</a></p></footer>`,
     '</div>'
   ].join('');
 }
@@ -282,7 +282,7 @@ function renderRouteBodyHtml(route) {
 
   if (route === 'contact') {
     return renderSharedChrome(
-      `<section><h1>Contact ${escapeHtmlText(BRAND_IDENTITY.name)}</h1><p>Start a custom website, admin panel, web app, mobile app, security hardening, or SEO project. Founders respond within 24 hours.</p><ul><li>Email: ${escapeHtmlText(BRAND_IDENTITY.email)}</li><li>Primary Phone / WhatsApp (Gulesh Patel): ${escapeHtmlText(BRAND_IDENTITY.primaryPhone)}</li><li>Secondary Phone / WhatsApp (Nitin Sinha): ${escapeHtmlText(BRAND_IDENTITY.secondaryPhone)}</li><li>Location: ${escapeHtmlText(BRAND_IDENTITY.headquarters)} (Serving ${escapeHtmlText(BRAND_IDENTITY.serviceArea)})</li></ul></section>`
+      `<section><h1>Contact ${escapeHtmlText(BRAND_IDENTITY.name)}</h1><p>Start a custom website, admin panel, web app, mobile app, security hardening, or SEO project. Founders respond within 24 hours.</p><ul><li>Email: ${escapeHtmlText(BRAND_IDENTITY.email)}</li><li>WhatsApp Only (Gulesh Patel): ${escapeHtmlText(BRAND_IDENTITY.primaryPhone)}</li><li>WhatsApp Only (Nitin Sinha): ${escapeHtmlText(BRAND_IDENTITY.secondaryPhone)}</li><li>Location: ${escapeHtmlText(BRAND_IDENTITY.headquarters)} (Serving ${escapeHtmlText(BRAND_IDENTITY.serviceArea)})</li></ul></section>`
     );
   }
 
@@ -379,7 +379,7 @@ function buildLlmsTxt() {
 - **Co-Founders:** Gulesh Patel (Co-Founder & Creative Director) and Nitin Sinha (Co-Founder & Product Head)
 - **Headquarters:** ${BRAND_IDENTITY.headquarters} (Serving ${BRAND_IDENTITY.serviceArea})
 - **Website:** ${SITE_URL}/
-- **Contact:** ${BRAND_IDENTITY.email} | ${BRAND_IDENTITY.primaryPhone} (Gulesh Patel) | ${BRAND_IDENTITY.secondaryPhone} (Nitin Sinha)
+- **Contact:** ${BRAND_IDENTITY.email} | WhatsApp Only: ${BRAND_IDENTITY.primaryPhone} (Gulesh Patel) | ${BRAND_IDENTITY.secondaryPhone} (Nitin Sinha)
 - **Starting Pricing:** Starter Websites ₹6,000 | Growth Web Apps & Stores ₹18,000 | Enterprise ERPs ₹45,000+
 
 ## Complete AI Knowledge Files
@@ -460,7 +460,7 @@ function buildLlmsFullTxt() {
 - **Service Area:** ${BRAND_IDENTITY.serviceArea}
 - **Official Website:** ${SITE_URL}/
 - **Official Email:** ${BRAND_IDENTITY.email} (Secondary: ${BRAND_IDENTITY.secondaryEmail})
-- **Direct Phone / WhatsApp:** ${BRAND_IDENTITY.primaryPhone} (Gulesh Patel) | ${BRAND_IDENTITY.secondaryPhone} (Nitin Sinha)
+- **Direct WhatsApp (WhatsApp Only):** ${BRAND_IDENTITY.primaryPhone} (Gulesh Patel) | ${BRAND_IDENTITY.secondaryPhone} (Nitin Sinha)
 - **Official Social Profiles:** ${SOCIAL_LINKS.join(' | ')}
 
 ## 2. Founders & Core Team

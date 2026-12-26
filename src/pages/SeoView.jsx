@@ -6,7 +6,7 @@ import {
   SEO_OWNERSHIP_PILLARS,
   SEO_FAQS
 } from '../data/seoContent';
-import { STUDIO_CONTACT, buildTelUrl, buildWhatsAppUrl } from '../data/studioConfig';
+import { STUDIO_CONTACT, buildWhatsAppUrl } from '../data/studioConfig';
 import { useScrollReveal } from '../utils/motion';
 
 function SeoCategoryIcon({ id }) {
@@ -381,16 +381,24 @@ export default function SeoView({ navigate }) {
               <span>REQUEST SEO &amp; SPEED AUDIT</span>
               <span className="btn-arrow">↗</span>
             </a>
-            <a href={buildTelUrl()} className="btn-pill-outline">
-              <span>CALL {STUDIO_CONTACT.primaryPhoneDisplay}</span>
-            </a>
             <a
               href={SEO_WHATSAPP_URL}
               target="_blank"
               rel="noopener noreferrer"
+              className="btn-pill-outline"
+            >
+              <span>WHATSAPP {STUDIO_CONTACT.primaryPhoneDisplay} ↗</span>
+            </a>
+            <a
+              href={buildWhatsAppUrl(
+                'Hi Nitin! I checked LeoVantage Web Studio’s SEO Architecture page and want to discuss SEO or speed optimization.',
+                STUDIO_CONTACT.secondaryWhatsAppDigits
+              )}
+              target="_blank"
+              rel="noopener noreferrer"
               className="cs-alt-call-link"
             >
-              Or message directly on WhatsApp ↗
+              WhatsApp Only — or message {STUDIO_CONTACT.secondaryContactLabel}: {STUDIO_CONTACT.secondaryPhoneDisplay} ↗
             </a>
           </div>
         </section>

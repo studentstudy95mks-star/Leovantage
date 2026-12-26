@@ -6,7 +6,7 @@ import {
   SECURITY_OWNERSHIP_PILLARS,
   SECURITY_FAQS
 } from '../data/securityContent';
-import { STUDIO_CONTACT, buildTelUrl, buildWhatsAppUrl } from '../data/studioConfig';
+import { STUDIO_CONTACT, buildWhatsAppUrl } from '../data/studioConfig';
 import { useScrollReveal } from '../utils/motion';
 
 function SurfaceIcon({ id }) {
@@ -384,16 +384,24 @@ export default function SecurityView({ navigate }) {
               <span>REQUEST SECURITY CONSULTATION</span>
               <span className="btn-arrow">↗</span>
             </a>
-            <a href={buildTelUrl()} className="btn-pill-outline">
-              <span>CALL {STUDIO_CONTACT.primaryPhoneDisplay}</span>
-            </a>
             <a
               href={SECURITY_WHATSAPP_URL}
               target="_blank"
               rel="noopener noreferrer"
+              className="btn-pill-outline"
+            >
+              <span>WHATSAPP {STUDIO_CONTACT.primaryPhoneDisplay} ↗</span>
+            </a>
+            <a
+              href={buildWhatsAppUrl(
+                'Hi Nitin! I reviewed LeoVantage Web Studio’s Security Architecture page and would like to discuss a secure project or audit.',
+                STUDIO_CONTACT.secondaryWhatsAppDigits
+              )}
+              target="_blank"
+              rel="noopener noreferrer"
               className="cs-alt-call-link"
             >
-              Or message directly on WhatsApp ↗
+              WhatsApp Only — or message {STUDIO_CONTACT.secondaryContactLabel}: {STUDIO_CONTACT.secondaryPhoneDisplay} ↗
             </a>
           </div>
         </section>

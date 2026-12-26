@@ -12,7 +12,7 @@ import { useScrollReveal } from '../utils/motion';
 import { applyRouteSeo } from '../utils/seo';
 import {
   STUDIO_CONTACT,
-  buildTelUrl,
+  buildWhatsAppUrl,
   buildProjectWhatsAppUrl
 } from '../data/studioConfig';
 import { sanitizeTelDigits } from '../utils/security';
@@ -156,8 +156,13 @@ function CaseStudyContent({ slug, navigate }) {
                 <span>VIEW ALL PROJECTS ({allProjects.length})</span>
                 <span className="btn-arrow">↗</span>
               </a>
-              <a href={buildTelUrl()} className="btn-pill-outline">
-                CALL {STUDIO_CONTACT.primaryPhoneDisplay}
+              <a
+                href={buildWhatsAppUrl()}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-pill-outline"
+              >
+                WHATSAPP {STUDIO_CONTACT.primaryPhoneDisplay} ↗
               </a>
             </div>
           </div>
@@ -248,7 +253,7 @@ function CaseStudyContent({ slug, navigate }) {
           <h1 className="headline-mega">{project.title.toUpperCase()}.</h1>
           <p className="hero-subcopy">{project.tagline}</p>
 
-          {/* Compact Single-Row Live Proof + Call / WhatsApp Actions */}
+          {/* Compact Single-Row Live Proof + WhatsApp Actions */}
           <div className="cs-hero-actions">
             {project.liveUrl && (
               <a
@@ -279,16 +284,13 @@ function CaseStudyContent({ slug, navigate }) {
                 </a>
               );
             })}
-            <a href={buildTelUrl()} className="btn-pill-outline cs-hero-btn">
-              <span>CALL {STUDIO_CONTACT.primaryPhoneDisplay}</span>
-            </a>
             <a
               href={whatsAppUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="btn-pill-outline cs-hero-btn"
             >
-              <span>WHATSAPP ↗</span>
+              <span>WHATSAPP {STUDIO_CONTACT.primaryPhoneDisplay} ↗</span>
             </a>
           </div>
         </div>
@@ -803,7 +805,7 @@ function CaseStudyContent({ slug, navigate }) {
             </section>
           )}
 
-          {/* 12. DIRECT FOUNDER CONVERSION CARD (CALL + WHATSAPP + BRIEF) */}
+          {/* 12. DIRECT FOUNDER CONVERSION CARD (WHATSAPP ONLY + PROJECT BRIEF) */}
           <section className="cs-conversion-card" aria-labelledby="csCallHeading">
             <div>
               <div className="sub-title light">{workConfig.founderCardEyebrow}</div>
@@ -813,20 +815,32 @@ function CaseStudyContent({ slug, navigate }) {
               <p className="cs-conversion-desc">{workConfig.founderCardDesc}</p>
             </div>
             <div className="cs-conversion-actions">
-              <a href={buildTelUrl()} className="btn-pill-mint">
-                <span>CALL {STUDIO_CONTACT.primaryPhoneDisplay}</span>
-              </a>
               <a
                 href={whatsAppUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn-pill-outline"
+                className="btn-pill-mint"
               >
-                <span>WHATSAPP PROJECT BRIEF ↗</span>
+                <span>WHATSAPP {STUDIO_CONTACT.primaryPhoneDisplay} ↗</span>
               </a>
-              {STUDIO_CONTACT.showSecondaryCallOption && (
-                <a href={buildTelUrl(STUDIO_CONTACT.secondaryPhoneE164)} className="cs-alt-call-link">
-                  Or call {STUDIO_CONTACT.secondaryContactLabel}: {STUDIO_CONTACT.secondaryPhoneDisplay}
+              <a
+                href={`/${contactPreFill}`}
+                className="btn-pill-outline"
+                onClick={(e) => handleInternalNav(e, contactPreFill)}
+              >
+                <span>SEND PROJECT BRIEF ↗</span>
+              </a>
+              {STUDIO_CONTACT.showSecondaryWhatsAppOption && (
+                <a
+                  href={buildWhatsAppUrl(
+                    project.whatsappPrompt || `Hi Nitin! I saw the "${project.title}" case study on LeoVantage Web Studio and want to discuss a similar project.`,
+                    STUDIO_CONTACT.secondaryWhatsAppDigits
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="cs-alt-call-link"
+                >
+                  WhatsApp Only — or message {STUDIO_CONTACT.secondaryContactLabel}: {STUDIO_CONTACT.secondaryPhoneDisplay} ↗
                 </a>
               )}
             </div>
