@@ -67,6 +67,14 @@ export default function proxy(request) {
   // 2. Serve standalone product subdomain site
   const slug = SUBDOMAIN_ROUTES[host];
   if (slug) {
+    // Serve Google Search Console HTML verification directly with 200 OK (bypasses cleanUrls .html strip)
+    if (normalizedPath === '/googlee9ec66bb2cc120e5.html') {
+      return new Response('google-site-verification: googlee9ec66bb2cc120e5.html', {
+        status: 200,
+        headers: { 'content-type': 'text/html; charset=utf-8' }
+      });
+    }
+
     // Allow shared product screenshots under /images/ straight through
     if (normalizedPath.startsWith('/images/')) {
       return next();

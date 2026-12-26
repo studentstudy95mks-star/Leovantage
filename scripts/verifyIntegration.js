@@ -475,6 +475,11 @@ async function main() {
       (csTerms.headers.get('x-middleware-rewrite') || '').endsWith('/apps/consistency/terms'),
       'proxy.js rewrites /terms to cleanUrl path /apps/consistency/terms'
     );
+    const gscRes = proxyFn(new Request('https://wakeupbell.leovantagewebstudio.com/googlee9ec66bb2cc120e5.html'));
+    assert(
+      gscRes.status === 200 && (await gscRes.text()) === 'google-site-verification: googlee9ec66bb2cc120e5.html',
+      'proxy.js serves Google Search Console HTML verification file with direct 200 OK on subdomains'
+    );
 
     // Exact Gradle versions, package IDs, and direct Play Store URLs
     const expectedSpecs = [
