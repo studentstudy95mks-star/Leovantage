@@ -77,7 +77,7 @@ export const BRAND_ENTITY_FAQS = [
     id: 'leovantage-projects',
     question: 'What real websites and mobile apps has LeoVantage Web Studio built?',
     answer:
-      'LeoVantage has delivered 11 showcased systems including the complete Patel Institute Dongargaon (PID) ecosystem (patelinstitutedgn.in, Admin Portal, PID Student & Parent Google Play apps, and ESP32 RFID attendance), NEXTSTEP AI Solutions (nextstepaisolution.online, Play Store app & Windows .exe admin), Architect Sohan Mali (architectsohanmali.com + real-time CMS), Vastutej Infratech (vastutejinfratech.com + construction ERP), plus in-house Google Play Android apps WakeUp Bell, Consistency, and Why Use.'
+      'LeoVantage has delivered 11 showcased systems including the complete Patel Institute Dongargaon (PID) ecosystem (patelinstitutedgn.in, Admin Portal, PID Student & Parent Google Play apps, and ESP32 RFID attendance), NEXTSTEP AI Solutions (nextstepaisolution.online, Play Store app & Windows .exe admin), Architect Sohan Mali (architectsohanmali.com + real-time CMS), Vastutej Infratech (vastutejinfratech.com + construction ERP), plus in-house Android apps WakeUp Bell, Consistency, and Why Use (currently in Google Play Closed Testing / Beta).'
   },
   {
     id: 'leovantage-security-seo',

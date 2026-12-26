@@ -391,6 +391,19 @@ async function main() {
         p.security.controls.length <= 4
     );
     assert(allProjectsHaveSecurity, `All ${secProjects.length} projects define tailored compact security cards (3–4 controls each)`);
+
+    // Verify closed-testing Android apps have no broken public Play Store links and display testing notices
+    const closedBetaOk = ['wakeup-bell', 'consistency', 'why-use'].every((id) => {
+      const proj = secProjects.find((p) => p.id === id);
+      return (
+        proj &&
+        Array.isArray(proj.playStoreUrls) &&
+        proj.playStoreUrls.length === 0 &&
+        typeof proj.testingNotice === 'string' &&
+        proj.testingNotice.toLowerCase().includes('closed testing')
+      );
+    });
+    assert(closedBetaOk, 'Closed-testing apps (WakeUp Bell, Consistency, Why Use) omit dead Play Store links and show Closed Testing notice');
     assert(Boolean(STATIC_PAGE_SEO.security), 'STATIC_PAGE_SEO registers /security page metadata');
     assert(getAllSeoRoutes().includes('security'), 'getAllSeoRoutes() includes /security for prerender & sitemap.xml');
 

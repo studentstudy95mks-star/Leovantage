@@ -94,6 +94,33 @@ function sanitizeProjectRecord(project) {
   };
 }
 
+// Apps currently in Google Play Closed Testing (Beta) — strip pre-launch Play links
+// from older v2 Firestore records until explicitly upgraded to v3+ on public Play release.
+const CLOSED_TESTING_PROJECT_IDS = new Set(['wakeup-bell', 'consistency', 'why-use']);
+
+function applyCanonicalFieldSafeguards(project, canonical) {
+  if (!canonical) return project;
+  const merged = {
+    ...project,
+    security: project.security || canonical.security || null
+  };
+
+  if (CLOSED_TESTING_PROJECT_IDS.has(project.id) && Number(project.dataVersion || 2) < 3) {
+    return {
+      ...merged,
+      playStoreUrls: [],
+      testingNotice: canonical.testingNotice,
+      verificationStatus: canonical.verificationStatus,
+      badgeText: canonical.badgeText,
+      cardKindLabel: canonical.cardKindLabel,
+      location: canonical.location,
+      platforms: canonical.platforms
+    };
+  }
+
+  return merged;
+}
+
 function resolveProjectsSnapshot(docs) {
   if (!docs || docs.length === 0) {
     return { projects: fallbackProjects.map(sanitizeProjectRecord), authoritative: false };
@@ -105,15 +132,12 @@ function resolveProjectsSnapshot(docs) {
 
   // Once the Admin Panel has synced/saved v2+ projects in Firestore, treat Firestore
   // as the 100% authoritative database source (edits, Cloudinary images, drafts & deletions reflect live),
-  // while preserving canonical security metadata until customized in Admin Panel.
+  // while preserving canonical security metadata and closed-testing safeguards.
   if (hasCurrentDbData) {
     const canonicalMap = new Map(fallbackProjects.map((p) => [p.id, p]));
     const liveProjects = remoteItems
       .filter((p) => (p.status || 'Published') === 'Published')
-      .map((p) => ({
-        ...p,
-        security: p.security || canonicalMap.get(p.id)?.security || null
-      }));
+      .map((p) => applyCanonicalFieldSafeguards(p, canonicalMap.get(p.id)));
     return { projects: sortProjectsList(liveProjects).map(sanitizeProjectRecord), authoritative: true };
   }
 

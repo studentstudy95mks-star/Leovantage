@@ -19,12 +19,12 @@ export const DEFAULT_WORK_SECTION = {
 
   // /work Page Google Play Proof Band
   playBandVisible: true,
-  playBandEyebrow: 'LIVE ENGINEERING PROOF',
-  playBandTitle: 'Built & Published by Us on Google Play.',
+  playBandEyebrow: 'IN-HOUSE ANDROID PRODUCTS',
+  playBandTitle: 'Native Android Apps Built by Our Studio.',
   playBandDesc:
-    'Beyond client work, we design, engineer, and publish our own native Kotlin & Jetpack Compose Android apps — passing strict Play Store privacy and policy reviews.',
+    'Beyond live client Play Store launches, we design and engineer our own native Kotlin & Jetpack Compose Android apps — currently in Google Play Closed Testing (Beta).',
   playBandWhatsAppMsg:
-    'Hi LeoVantage! I saw your published Google Play apps and want to discuss an Android app project.',
+    'Hi LeoVantage! I saw your native Android apps and want to discuss an Android app project or beta access.',
 
   // /work/:slug Direct Founder Conversion Card
   founderCardEyebrow: 'DIRECT FOUNDER ACCESS',

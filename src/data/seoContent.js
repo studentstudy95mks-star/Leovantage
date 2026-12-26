@@ -169,9 +169,9 @@ export const SEO_CATEGORIES = [
       }
     ],
     proofProjects: [
-      { id: 'wakeup-bell', label: 'WakeUp Bell (Play Store)' },
-      { id: 'consistency', label: 'Consistency (Play Store)' },
-      { id: 'why-use', label: 'Why Use (Play Store)' }
+      { id: 'pid-student-app', label: 'PID Student App (Play Store)' },
+      { id: 'wakeup-bell', label: 'WakeUp Bell (Closed Beta)' },
+      { id: 'why-use', label: 'Why Use (Closed Beta)' }
     ]
   }
 ];

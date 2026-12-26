@@ -14387,3 +14387,90 @@ img, svg {
     padding: 12px 14px;
   }
 }
+
+/* ==========================================================================
+   CASE STUDY — COMPACT CLOSED BETA TESTING NOTICE BANNER
+   ========================================================================== */
+.cs-beta-notice {
+  background: var(--surface-white);
+  border: 1px solid rgba(18, 26, 46, 0.14);
+  border-left: 4px solid #D97706;
+  border-radius: 14px;
+  padding: 16px 20px;
+  margin-bottom: 22px;
+  box-shadow: 0 6px 18px rgba(18, 26, 46, 0.04);
+}
+
+.cs-beta-notice-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.cs-beta-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(217, 119, 6, 0.12);
+  color: #92400E;
+  font-family: var(--font-heading);
+  font-size: 0.69rem;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+}
+
+.cs-beta-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #D97706;
+  flex-shrink: 0;
+}
+
+.cs-beta-access-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--brand-navy);
+  color: #FFFFFF;
+  font-family: var(--font-heading);
+  font-size: 0.74rem;
+  font-weight: 700;
+  transition: transform 140ms ease, background-color 160ms ease, color 160ms ease;
+}
+
+.cs-beta-access-link:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cs-beta-access-link:hover {
+    background: var(--brand-navy-secondary);
+    color: var(--brand-lime);
+  }
+}
+
+.cs-beta-notice-text {
+  font-size: 0.87rem;
+  line-height: 1.55;
+  color: #1E293B;
+  font-weight: 450;
+  margin: 0;
+}
+
+@media (max-width: 640px) {
+  .cs-beta-notice {
+    padding: 14px 15px;
+    margin-bottom: 18px;
+  }
+  .cs-beta-notice-text {
+    font-size: 0.82rem;
+  }
+}

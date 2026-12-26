@@ -20,7 +20,10 @@ function getCardKindMeta(project) {
     return { label: project.cardKindLabel.trim(), tone };
   }
   if (project.projectType === 'product') {
-    return { label: 'Google Play Product', tone: 'product' };
+    return {
+      label: project.testingNotice ? 'Closed Beta · Android' : 'Google Play Product',
+      tone: 'product'
+    };
   }
   if (project.projectType === 'rd') {
     return { label: 'In-House R&D', tone: 'rd' };
@@ -135,11 +138,9 @@ export default function WorkView({ navigate }) {
   const clientCount = allProjects.filter((p) => (p.projectType || 'client') === 'client').length;
   const livePlayStoreAppsCount = allProjects.filter(
     (p) =>
-      p.projectType === 'product' ||
-      (p.projectType === 'client' &&
-        p.parentProjectId &&
-        Array.isArray(p.playStoreUrls) &&
-        p.playStoreUrls.length > 0)
+      (p.projectType === 'product' || (p.projectType === 'client' && p.parentProjectId)) &&
+      Array.isArray(p.playStoreUrls) &&
+      p.playStoreUrls.length > 0
   ).length;
 
   const handleOpenProject = (e, id) => {
@@ -376,7 +377,9 @@ export default function WorkView({ navigate }) {
                     />
                   </div>
                   <div className="playstore-mini-body">
-                    <span className="playstore-mini-badge">Google Play · Android</span>
+                    <span className="playstore-mini-badge">
+                      {app.testingNotice ? 'Closed Testing · Beta' : 'Google Play · Android'}
+                    </span>
                     <h3>{app.title}</h3>
                     <p>{(app.tech || []).slice(0, 3).join(' · ')}</p>
                   </div>

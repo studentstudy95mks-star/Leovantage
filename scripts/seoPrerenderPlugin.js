@@ -212,6 +212,7 @@ function renderRouteBodyHtml(route) {
         `<p><strong>Client:</strong> ${escapeHtmlText(p.client)} | <strong>Industry:</strong> ${escapeHtmlText(p.industry)} | <strong>Location:</strong> ${escapeHtmlText(p.location)} | <strong>Value:</strong> ${escapeHtmlText(p.pricingGuide?.startingRange || 'Custom')}</p>` +
         (p.liveUrl ? `<p>Live Website: <a href="${escapeHtmlAttr(p.liveUrl)}">${escapeHtmlText(p.liveUrl)}</a></p>` : '') +
         (playHtml ? `<ul>${playHtml}</ul>` : '') +
+        (p.testingNotice ? `<p><strong>Beta Testing Status:</strong> ${escapeHtmlText(p.testingNotice)}</p>` : '') +
         `<section><h2>Problem</h2><p>${escapeHtmlText(p.problem)}</p><h2>Solution</h2><p>${escapeHtmlText(p.solution)}</p></section>` +
         `<section><h2>Deliverables &amp; Tech Stack</h2><ul>${delivHtml}</ul><p>Tech Stack: ${escapeHtmlText((p.tech || []).join(', '))}</p></section>` +
         secHtml +

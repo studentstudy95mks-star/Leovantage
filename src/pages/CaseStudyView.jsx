@@ -180,6 +180,7 @@ function CaseStudyContent({ slug, navigate }) {
   const challenges = Array.isArray(project.challenges) ? project.challenges : [];
   const deliverables = Array.isArray(project.deliverables) ? project.deliverables : [];
   const stats = Array.isArray(project.stats) ? project.stats : [];
+  const testingNotice = project.testingNotice || staticMatch?.testingNotice || '';
   const securityInfo = project.security || staticMatch?.security || null;
   const securityControls = Array.isArray(securityInfo?.controls) ? securityInfo.controls : [];
   const pricingGuide = project.pricingGuide;
@@ -298,6 +299,26 @@ function CaseStudyContent({ slug, navigate }) {
         ref={contentRef}
       >
         <div className="container">
+          {testingNotice && (
+            <div className="cs-beta-notice" role="status" aria-live="polite">
+              <div className="cs-beta-notice-head">
+                <span className="cs-beta-pill">
+                  <span className="cs-beta-dot" aria-hidden="true" />
+                  GOOGLE PLAY CLOSED TESTING (BETA)
+                </span>
+                <a
+                  href={whatsAppUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="cs-beta-access-link"
+                >
+                  Request Early Beta Access ↗
+                </a>
+              </div>
+              <p className="cs-beta-notice-text">{testingNotice}</p>
+            </div>
+          )}
+
           {/* 2. COMPACT SIDE-BY-SIDE SHOWCASE BENTO (RIGHT-SIZED THUMBNAIL + PROJECT SNAPSHOT) */}
           <section className="cs-showcase-bento" aria-label="Project overview and visual preview">
             {coverUrl && (
@@ -329,9 +350,11 @@ function CaseStudyContent({ slug, navigate }) {
                   <span className="cs-verified-badge">
                     {project.projectType === 'client'
                       ? '✓ VERIFIED CLIENT PROJECT'
-                      : project.projectType === 'product'
-                        ? '● GOOGLE PLAY PRODUCT'
-                        : '◆ IN-HOUSE R&D'}
+                      : testingNotice
+                        ? '● CLOSED TESTING · BETA'
+                        : project.projectType === 'product'
+                          ? '● GOOGLE PLAY PRODUCT'
+                          : '◆ IN-HOUSE R&D'}
                   </span>
                   <h2 className="cs-snapshot-title">{project.client}</h2>
                 </div>

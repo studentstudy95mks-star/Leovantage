@@ -966,7 +966,8 @@ export const PROJECTS = [
     order: 8,
     title: 'WakeUp Bell',
     projectType: 'product',
-    badgeText: 'GOOGLE PLAY PRODUCT • ANDROID',
+    badgeText: 'ANDROID APP • CLOSED BETA TESTING',
+    cardKindLabel: 'Closed Beta · Android',
     image: PROJECT_IMAGES['wakeup-bell'],
     coverImage: PROJECT_IMAGES['wakeup-bell'],
     category: 'product mobile productivity',
@@ -977,24 +978,20 @@ export const PROJECTS = [
     tech: ['Kotlin', 'Jetpack Compose', 'Material 3', 'Hilt', 'Room DB', 'CameraX', 'ML Kit Barcode', 'Media3 ExoPlayer'],
     featured: false,
     status: 'Published',
-    verificationStatus: 'Live on Google Play',
+    verificationStatus: 'In Closed Testing (Beta)',
+    testingNotice:
+      'WakeUp Bell is currently in Google Play Closed Testing (Beta). The public Google Play download link will be published here once closed testing review finishes. Message us on WhatsApp if you would like early beta tester access.',
     client: 'LeoVantage Web Studio (In-House Product)',
     clientFounder: 'Built In-House by LeoVantage Studio',
     clientPhone: '',
     clientAddress: '',
-    location: 'Google Play Store',
+    location: 'Google Play — Closed Testing (Beta)',
     industry: 'Mobile Productivity & Utility',
     timeline: '4–6 Weeks',
     role: 'Product Design, Native Kotlin Engineering & Play Store Release',
-    platforms: ['Native Android App (API 26–36)', 'Google Play Store'],
+    platforms: ['Native Android App (API 26–36)', 'Google Play Closed Testing (Beta)'],
     liveUrl: '',
-    playStoreUrls: [
-      {
-        label: 'Google Play — WakeUp Bell',
-        url: 'https://play.google.com/store/apps/details?id=com.wakelock.ai',
-        packageId: 'com.wakelock.ai'
-      }
-    ],
+    playStoreUrls: [],
     gallery: [
       {
         url: '/images/projects/wakeup-bell/cover.webp',
@@ -1089,7 +1086,8 @@ export const PROJECTS = [
     order: 9,
     title: 'Consistency — Focus & Notes',
     projectType: 'product',
-    badgeText: 'GOOGLE PLAY PRODUCT • ANDROID',
+    badgeText: 'ANDROID APP • CLOSED BETA TESTING',
+    cardKindLabel: 'Closed Beta · Android',
     image: PROJECT_IMAGES.consistency,
     coverImage: PROJECT_IMAGES.consistency,
     category: 'product mobile productivity',
@@ -1100,24 +1098,20 @@ export const PROJECTS = [
     tech: ['Kotlin', 'Jetpack Compose', 'Room DB', 'DataStore', 'WorkManager', 'Glance Widgets', 'Foreground Service'],
     featured: false,
     status: 'Published',
-    verificationStatus: 'Live on Google Play',
+    verificationStatus: 'In Closed Testing (Beta)',
+    testingNotice:
+      'Consistency is currently in Google Play Closed Testing (Beta). The public Google Play download link will go live here once beta testing completes. Reach out on WhatsApp if you want early tester access.',
     client: 'LeoVantage Web Studio (In-House Product)',
     clientFounder: 'Built In-House by LeoVantage Studio',
     clientPhone: '',
     clientAddress: '',
-    location: 'Google Play Store',
+    location: 'Google Play — Closed Testing (Beta)',
     industry: 'Productivity & Study Tech',
     timeline: '6–8 Weeks',
     role: 'Product Design, Native Kotlin Architecture, Promo Media & Play Store Launch',
-    platforms: ['Native Android App (API 26–36)', 'Home Screen Glance Widgets', 'Google Play Store'],
+    platforms: ['Native Android App (API 26–36)', 'Home Screen Glance Widgets', 'Google Play Closed Testing (Beta)'],
     liveUrl: '',
-    playStoreUrls: [
-      {
-        label: 'Google Play — Consistency',
-        url: 'https://play.google.com/store/apps/details?id=com.gulesh.consistency',
-        packageId: 'com.gulesh.consistency'
-      }
-    ],
+    playStoreUrls: [],
     gallery: [
       {
         url: '/images/projects/consistency/feature.webp',
@@ -1242,7 +1236,8 @@ export const PROJECTS = [
     order: 10,
     title: 'Why Use — Digital Wellbeing',
     projectType: 'product',
-    badgeText: 'GOOGLE PLAY PRODUCT • ZERO NETWORK',
+    badgeText: 'ANDROID APP • CLOSED BETA • ZERO NETWORK',
+    cardKindLabel: 'Closed Beta · Android',
     image: PROJECT_IMAGES['why-use'],
     coverImage: PROJECT_IMAGES['why-use'],
     category: 'product mobile productivity',
@@ -1253,24 +1248,20 @@ export const PROJECTS = [
     tech: ['Kotlin', 'Jetpack Compose', 'Room DB', 'DataStore', 'Accessibility Service', 'Device Admin', 'Foreground Service'],
     featured: false,
     status: 'Published',
-    verificationStatus: 'Live on Google Play',
+    verificationStatus: 'In Closed Testing (Beta)',
+    testingNotice:
+      'Why Use is currently in Google Play Closed Testing (Beta). The public Play Store download link will be enabled right after Google Play testing review completes. Message us on WhatsApp for early beta tester access.',
     client: 'LeoVantage Web Studio (In-House Product)',
     clientFounder: 'Built In-House by LeoVantage Studio',
     clientPhone: '',
     clientAddress: '',
-    location: 'Google Play Store',
+    location: 'Google Play — Closed Testing (Beta)',
     industry: 'Digital Wellbeing & Focus',
     timeline: '5–6 Weeks',
     role: 'System Architecture, Anti-Cheat Wellbeing Detectors & Play Store Release',
-    platforms: ['Native Android App (API 26–36)', 'Google Play Store', 'Privacy Policy Microsite'],
+    platforms: ['Native Android App (API 26–36)', 'Google Play Closed Testing (Beta)', 'Privacy Policy Microsite'],
     liveUrl: '',
-    playStoreUrls: [
-      {
-        label: 'Google Play — Why Use',
-        url: 'https://play.google.com/store/apps/details?id=com.why.wellbeing',
-        packageId: 'com.why.wellbeing'
-      }
-    ],
+    playStoreUrls: [],
     gallery: [
       {
         url: '/images/projects/why-use/cover.webp',
