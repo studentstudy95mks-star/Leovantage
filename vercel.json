@@ -48,7 +48,7 @@
   ],
   "rewrites": [
     {
-      "source": "/((?!assets/|robots\\.txt|sitemap\\.xml|site\\.webmanifest|favicon|apple-touch-icon|android-chrome|logo-|hero-video-thumbnail|og-image|icons\\.svg|.*\\.[a-zA-Z0-9]+$).*)",
+      "source": "/((?!assets/|robots\\.txt|sitemap\\.xml|site\\.webmanifest|favicon|apple-touch-icon|android-chrome|logo-|hero-video-thumbnail|leovantage-logo-share|icons\\.svg|.*\\.[a-zA-Z0-9]+$).*)",
       "destination": "/index.html"
     }
   ],

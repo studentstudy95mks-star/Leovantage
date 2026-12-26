@@ -8,7 +8,7 @@ import { BRAND_IDENTITY, BRAND_ENTITY_FAQS } from './brandKnowledge.js';
 export const SITE_URL = 'https://www.leovantagewebstudio.com';
 export const SITE_NAME = 'LeoVantage Web Studio';
 export const GA_MEASUREMENT_ID = 'G-P83WEV31DD';
-export const DEFAULT_OG_IMAGE = `${SITE_URL}/og-image.png`;
+export const DEFAULT_OG_IMAGE = `${SITE_URL}/leovantage-logo-share.png`;
 export const SITE_LOGO_URL = `${SITE_URL}/android-chrome-512x512.png`;
 
 export const SOCIAL_LINKS = [

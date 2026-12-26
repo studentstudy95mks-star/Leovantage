@@ -315,6 +315,7 @@ function injectRouteSeoIntoHtml(templateHtml, route) {
   html = replaceMetaTag(html, 'property', 'og:type', seo.ogType || 'website');
   html = replaceMetaTag(html, 'property', 'og:url', seo.canonical);
   html = replaceMetaTag(html, 'property', 'og:image', seo.ogImage);
+  html = replaceMetaTag(html, 'property', 'og:image:secure_url', seo.ogImage);
 
   html = replaceMetaTag(html, 'name', 'twitter:title', seo.ogTitle || seo.title);
   html = replaceMetaTag(html, 'name', 'twitter:description', seo.ogDescription || seo.description);
