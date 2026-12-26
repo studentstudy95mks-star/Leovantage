@@ -989,8 +989,8 @@ export const PROJECTS = [
     industry: 'Mobile Productivity & Utility',
     timeline: '4–6 Weeks',
     role: 'Product Design, Native Kotlin Engineering & Play Store Release',
-    platforms: ['Native Android App (API 26–36)', 'Google Play Closed Testing (Beta)'],
-    liveUrl: '',
+    platforms: ['Native Android App (API 26–36)', 'Official Product Website', 'Google Play Closed Testing (Beta)'],
+    liveUrl: 'https://wakeupbell.leovantagewebstudio.com',
     playStoreUrls: [],
     gallery: [
       {
@@ -1008,7 +1008,7 @@ export const PROJECTS = [
     problem:
       'Heavy sleepers routinely dismiss or snooze standard phone alarms while half-asleep — or force-close the app and lower volume — causing missed mornings and broken routines.',
     solution:
-      'We engineered a native Kotlin & Jetpack Compose alarm (com.wakelock.ai, v1.2.0) enforcing real physical wake-up via registered QR/Barcode scans powered by CameraX + ML Kit, snooze penalties, Accessibility/Overlay/Device Admin anti-cheat guards, and automatic post-alarm morning app handoff.',
+      'We engineered a native Kotlin & Jetpack Compose alarm (com.wakelock.ai, v1.3.0) enforcing real physical wake-up via registered QR/Barcode scans powered by CameraX + ML Kit, snooze penalties, Accessibility/Overlay/Device Admin anti-cheat guards, and automatic post-alarm morning app handoff.',
     challenges: [
       {
         title: 'Preventing Half-Asleep Force-Close Cheating',
@@ -1029,7 +1029,7 @@ export const PROJECTS = [
       'Gradual Volume Ramp (10s–120s), Custom Ringtone SAF & Vibration Patterns',
       'Anti-Cheat Guards (Accessibility, Overlay, Device Admin & Volume Lock)',
       'Post-Alarm App Launcher with Media Volume Handoff & Deep Links',
-      'Google Play Production Build (v1.2.0)'
+      'Google Play Production Build (v1.3.0)'
     ],
     security: {
       badge: 'LOCAL-ONLY ROOM DB • ON-DEVICE ML • PLAY SIGNED',
@@ -1056,7 +1056,7 @@ export const PROJECTS = [
     },
     stats: [
       { label: 'Android Support', value: 'API 26–36' },
-      { label: 'Release Version', value: 'v1.2.0' },
+      { label: 'Release Version', value: 'v1.3.0' },
       { label: 'Stack', value: 'Kotlin + ML Kit' }
     ],
     pricingGuide: {
@@ -1109,8 +1109,8 @@ export const PROJECTS = [
     industry: 'Productivity & Study Tech',
     timeline: '6–8 Weeks',
     role: 'Product Design, Native Kotlin Architecture, Promo Media & Play Store Launch',
-    platforms: ['Native Android App (API 26–36)', 'Home Screen Glance Widgets', 'Google Play Closed Testing (Beta)'],
-    liveUrl: '',
+    platforms: ['Native Android App (API 26–36)', 'Home Screen Glance Widgets', 'Official Product Website', 'Google Play Closed Testing (Beta)'],
+    liveUrl: 'https://consistency.leovantagewebstudio.com',
     playStoreUrls: [],
     gallery: [
       {
@@ -1158,7 +1158,7 @@ export const PROJECTS = [
     problem:
       'Most habit trackers reward raw hours on a single task — letting students or professionals overwork one exciting goal while silently neglecting reading, practicals, health, or revision.',
     solution:
-      'We designed Consistency (com.gulesh.consistency, v1.0.1) around a Daily Balance Score with minimum time floors, a Neglect Radar, a low-friction 5-10-10 Foreground Service timer with synthesized offline chimes, integrated smart notes & PDF annotations, Android Glance home widgets, and portable ZIP ownership — zero ads, zero trackers, zero account required.',
+      'We designed Consistency (com.gulesh.consistency, v1.1.0) around a Daily Balance Score with minimum time floors, a Neglect Radar, a low-friction 5-10-10 Foreground Service timer with synthesized offline chimes, integrated smart notes & PDF annotations, Android Glance home widgets, and portable ZIP ownership — zero ads, zero trackers, zero account required.',
     challenges: [
       {
         title: 'Fair Cross-Category Habit Scoring',
@@ -1207,7 +1207,7 @@ export const PROJECTS = [
     stats: [
       { label: 'Privacy Model', value: '100% Offline' },
       { label: 'Ads & Trackers', value: 'Zero' },
-      { label: 'Release Version', value: 'v1.0.1' }
+      { label: 'Release Version', value: 'v1.1.0' }
     ],
     pricingGuide: {
       tierLabel: 'Multi-Module Native Android App',
@@ -1259,8 +1259,8 @@ export const PROJECTS = [
     industry: 'Digital Wellbeing & Focus',
     timeline: '5–6 Weeks',
     role: 'System Architecture, Anti-Cheat Wellbeing Detectors & Play Store Release',
-    platforms: ['Native Android App (API 26–36)', 'Google Play Closed Testing (Beta)', 'Privacy Policy Microsite'],
-    liveUrl: '',
+    platforms: ['Native Android App (API 26–36)', 'Official Product Website', 'Google Play Closed Testing (Beta)'],
+    liveUrl: 'https://whyuse.leovantagewebstudio.com',
     playStoreUrls: [],
     gallery: [
       {

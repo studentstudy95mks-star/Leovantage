@@ -1,0 +1,1057 @@
+/* ==========================================================================
+   Why Use — Kanso Swiss-Editorial Wellbeing Theme
+   Dieter Rams / Braun Tactile Clarity · Warm Alabaster Paper + Matte Rust + Sage
+   STRICT: Zero purple, zero neon, zero gradients, zero glassmorphism/blur.
+   ========================================================================== */
+
+:root {
+  --wu-paper: #f6f4ef;
+  --wu-sheet: #ffffff;
+  --wu-sand: #ece7dc;
+  --wu-rule: #d9d3c6;
+  --wu-rule-strong: #bdb5a6;
+
+  --wu-ink: #1c1b18;
+  --wu-body: #45423b;
+  --wu-muted: #656055;
+
+  --wu-rust: #b84a24;
+  --wu-rust-dark: #993b1a;
+  --wu-rust-tint: #f6e7e1;
+
+  --wu-sage: #255b40;
+  --wu-sage-tint: #e3eee8;
+
+  --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --radius-sm: 6px;
+  --radius-md: 12px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background-color: var(--wu-paper);
+  color: var(--wu-ink);
+  font-family: var(--font-body);
+  line-height: 1.65;
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--wu-paper);
+  color: var(--wu-ink);
+  overflow-x: clip;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--wu-rust);
+  outline-offset: 3px;
+}
+
+.wu-container {
+  width: min(1120px, 100% - 2.5rem);
+  margin-inline: auto;
+}
+
+.wu-mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Swiss Masthead ---------- */
+.wu-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background-color: var(--wu-paper);
+  border-bottom: 1px solid var(--wu-rule);
+}
+
+.wu-header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 68px;
+}
+
+.wu-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.wu-brand-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  border: 1px solid var(--wu-rule-strong);
+  object-fit: cover;
+}
+
+.wu-brand-name {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.05rem;
+  letter-spacing: -0.02em;
+}
+
+.wu-brand-ver {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--wu-muted);
+  background: var(--wu-sand);
+  border: 1px solid var(--wu-rule);
+  padding: 0.14rem 0.45rem;
+  border-radius: 4px;
+}
+
+.wu-nav {
+  display: flex;
+  align-items: center;
+  gap: 1.45rem;
+}
+
+.wu-nav a {
+  font-size: 0.87rem;
+  font-weight: 500;
+  color: var(--wu-body);
+  padding-block: 0.25rem;
+  border-bottom: 1.5px solid transparent;
+  transition: color 150ms var(--ease-out), border-color 150ms var(--ease-out);
+}
+
+.wu-nav a[aria-current='page'] {
+  color: var(--wu-ink);
+  border-bottom-color: var(--wu-rust);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .wu-nav a:hover {
+    color: var(--wu-ink);
+  }
+}
+
+.wu-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.wu-menu-btn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  background: var(--wu-sheet);
+  border: 1px solid var(--wu-rule-strong);
+  border-radius: var(--radius-sm);
+}
+
+.wu-mobile-drawer {
+  display: none;
+  background: var(--wu-sheet);
+  border-top: 1px solid var(--wu-rule);
+  padding: 1rem 1.25rem 1.35rem;
+}
+
+.wu-mobile-drawer.is-open {
+  display: block;
+}
+
+.wu-mobile-drawer nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.wu-mobile-drawer nav a {
+  padding: 0.6rem 0.5rem;
+  font-weight: 500;
+  color: var(--wu-body);
+  border-bottom: 1px solid var(--wu-sand);
+}
+
+/* ---------- Flat Tactile Buttons (Zero Gradient) ---------- */
+.wu-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.68rem 1.25rem;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  font-size: 0.9rem;
+  border: 1px solid transparent;
+  transition: transform 130ms var(--ease-out), background-color 150ms var(--ease-out), border-color 150ms var(--ease-out);
+}
+
+.wu-btn:active {
+  transform: scale(0.97);
+}
+
+.wu-btn-ink {
+  background: var(--wu-ink);
+  color: var(--wu-sheet);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .wu-btn-ink:hover {
+    background: #302e29;
+  }
+}
+
+.wu-btn-rust {
+  background: var(--wu-rust);
+  color: var(--wu-sheet);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .wu-btn-rust:hover {
+    background: var(--wu-rust-dark);
+  }
+}
+
+.wu-btn-paper {
+  background: var(--wu-sheet);
+  border-color: var(--wu-rule-strong);
+  color: var(--wu-ink);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .wu-btn-paper:hover {
+    background: var(--wu-sand);
+  }
+}
+
+.wu-btn-sm {
+  min-height: 38px;
+  padding: 0.48rem 0.95rem;
+  font-size: 0.84rem;
+}
+
+/* ---------- Editorial Hero ---------- */
+.wu-hero {
+  padding: clamp(3rem, 6.5vw, 5.2rem) 0 clamp(2.5rem, 5vw, 4rem);
+}
+
+.wu-hero-inner {
+  max-width: 820px;
+  margin-inline: auto;
+  text-align: center;
+}
+
+.wu-catalog-tag {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--wu-sage);
+  background: var(--wu-sage-tint);
+  border: 1px solid #b9d4c4;
+  padding: 0.38rem 0.85rem;
+  border-radius: 4px;
+  margin-bottom: 1.5rem;
+}
+
+.wu-h1 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(2.3rem, 5vw, 3.8rem);
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+  margin: 0 0 1.2rem;
+  color: var(--wu-ink);
+}
+
+.wu-h1 span {
+  color: var(--wu-rust);
+}
+
+.wu-lead {
+  font-size: clamp(1.02rem, 1.45vw, 1.16rem);
+  color: var(--wu-body);
+  max-width: 60ch;
+  margin: 0 auto 1.85rem;
+}
+
+.wu-cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.wu-beta-strip {
+  margin: 1.1rem auto 2.3rem;
+  max-width: 60ch;
+  padding: 0.7rem 1rem;
+  background: var(--wu-sheet);
+  border: 1px solid var(--wu-rule);
+  border-left: 3px solid var(--wu-rust);
+  border-radius: var(--radius-sm);
+  font-size: 0.86rem;
+  color: var(--wu-body);
+  text-align: left;
+}
+
+.wu-beta-strip a {
+  color: var(--wu-rust);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.wu-ledger {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  background: var(--wu-sheet);
+  border: 1px solid var(--wu-rule-strong);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  text-align: left;
+}
+
+.wu-ledger-cell {
+  padding: 1rem 1.15rem;
+  border-right: 1px solid var(--wu-rule);
+}
+
+.wu-ledger-cell:last-child {
+  border-right: 0;
+}
+
+.wu-ledger-k {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.69rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--wu-muted);
+  margin-bottom: 0.25rem;
+}
+
+.wu-ledger-v {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 0.96rem;
+  color: var(--wu-ink);
+}
+
+/* ---------- Sections ---------- */
+.wu-section {
+  padding: clamp(2.8rem, 5.5vw, 4.5rem) 0;
+  border-top: 1px solid var(--wu-rule);
+}
+
+.wu-section-alt {
+  background-color: var(--wu-sheet);
+}
+
+.wu-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--wu-rust);
+  margin: 0 0 0.45rem;
+}
+
+.wu-h2 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(1.65rem, 3vw, 2.35rem);
+  line-height: 1.14;
+  letter-spacing: -0.025em;
+  margin: 0 0 0.65rem;
+}
+
+.wu-sub {
+  color: var(--wu-body);
+  max-width: 60ch;
+  margin: 0 0 2rem;
+  font-size: 0.98rem;
+}
+
+/* ---------- Interactive Breath Pause & Intention Gatekeeper Bench ---------- */
+.wu-bench {
+  background: var(--wu-paper);
+  border: 1px solid var(--wu-rule-strong);
+  border-radius: var(--radius-md);
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  overflow: hidden;
+}
+
+.wu-bench-left {
+  padding: clamp(1.5rem, 3vw, 2.25rem);
+  border-right: 1px solid var(--wu-rule);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.wu-bench-right {
+  background: var(--wu-sheet);
+  padding: clamp(1.5rem, 3vw, 2.25rem);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 330px;
+  text-align: center;
+}
+
+.wu-breath-ring {
+  width: 124px;
+  height: 124px;
+  border-radius: 50%;
+  border: 2px solid var(--wu-sage);
+  background: var(--wu-sage-tint);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1.1rem;
+  transition: transform 900ms var(--ease-out), border-color 220ms var(--ease-out);
+}
+
+.wu-breath-ring.is-expanding {
+  transform: scale(1.14);
+}
+
+.wu-breath-count {
+  font-family: var(--font-mono);
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--wu-sage);
+}
+
+.wu-breath-label {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--wu-sage);
+  margin-top: 0.2rem;
+}
+
+.wu-gate-card {
+  width: 100%;
+  max-width: 390px;
+  text-align: left;
+}
+
+.wu-gate-title {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin: 0 0 0.4rem;
+}
+
+.wu-gate-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.9rem 0 1.1rem;
+}
+
+.wu-chip {
+  min-height: 38px;
+  padding: 0.4rem 0.78rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--wu-rule-strong);
+  background: var(--wu-paper);
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: var(--wu-ink);
+  transition: background-color 140ms var(--ease-out), border-color 140ms var(--ease-out), transform 120ms var(--ease-out);
+}
+
+.wu-chip:active {
+  transform: scale(0.97);
+}
+
+.wu-chip.is-selected {
+  background: var(--wu-ink);
+  border-color: var(--wu-ink);
+  color: var(--wu-sheet);
+}
+
+.wu-gate-outcome {
+  padding: 0.95rem 1.05rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid #b9d4c4;
+  background: var(--wu-sage-tint);
+  color: var(--wu-ink);
+  font-size: 0.9rem;
+}
+
+/* ---------- Surgical Block 2-Col Ledger ---------- */
+.wu-surgical-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.wu-surgical-col {
+  background: var(--wu-sheet);
+  border: 1px solid var(--wu-rule-strong);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.wu-surgical-head {
+  padding: 0.95rem 1.25rem;
+  border-bottom: 1px solid var(--wu-rule);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.wu-surgical-head--open {
+  background: var(--wu-sage-tint);
+  color: var(--wu-sage);
+}
+
+.wu-surgical-head--block {
+  background: var(--wu-rust-tint);
+  color: var(--wu-rust);
+}
+
+.wu-surgical-list {
+  list-style: none;
+  margin: 0;
+  padding: 0.5rem 1.25rem 1rem;
+}
+
+.wu-surgical-list li {
+  padding: 0.72rem 0;
+  border-bottom: 1px solid var(--wu-sand);
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  font-size: 0.95rem;
+  color: var(--wu-ink);
+  font-weight: 500;
+}
+
+.wu-surgical-list li:last-child {
+  border-bottom: 0;
+}
+
+.wu-mark {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 0.85rem;
+  width: 22px;
+  height: 22px;
+  border-radius: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.wu-mark--open {
+  background: var(--wu-sage-tint);
+  color: var(--wu-sage);
+}
+
+.wu-mark--block {
+  background: var(--wu-rust-tint);
+  color: var(--wu-rust);
+}
+
+/* ---------- 6-Plate Walkthrough Gallery ---------- */
+.wu-plates {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.wu-plate {
+  margin: 0;
+  background: var(--wu-sheet);
+  border: 1px solid var(--wu-rule-strong);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.wu-plate-btn {
+  padding: 0;
+  border: 0;
+  background: var(--wu-sand);
+  width: 100%;
+  overflow: hidden;
+  text-align: left;
+}
+
+.wu-plate-btn img {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  transition: transform 240ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .wu-plate-btn:hover img {
+    transform: scale(1.025);
+  }
+}
+
+.wu-plate-cap {
+  padding: 1rem 1.1rem 1.15rem;
+  border-top: 1px solid var(--wu-rule);
+}
+
+.wu-plate-cap strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  margin-bottom: 0.25rem;
+}
+
+.wu-plate-cap span {
+  font-size: 0.88rem;
+  color: var(--wu-body);
+}
+
+/* ---------- Features & Permissions ---------- */
+.wu-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.15rem;
+}
+
+.wu-feature {
+  background: var(--wu-paper);
+  border: 1px solid var(--wu-rule);
+  border-radius: var(--radius-md);
+  padding: 1.35rem;
+}
+
+.wu-feature-num {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--wu-rust);
+  margin-bottom: 0.55rem;
+}
+
+.wu-feature h3 {
+  font-family: var(--font-display);
+  font-size: 1.08rem;
+  font-weight: 700;
+  margin: 0 0 0.5rem;
+}
+
+.wu-feature p {
+  margin: 0;
+  font-size: 0.91rem;
+  color: var(--wu-body);
+}
+
+.wu-perm-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--wu-sheet);
+  border: 1px solid var(--wu-rule-strong);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.wu-perm-table th,
+.wu-perm-table td {
+  text-align: left;
+  padding: 1rem 1.15rem;
+  border-bottom: 1px solid var(--wu-rule);
+  vertical-align: top;
+  font-size: 0.92rem;
+}
+
+.wu-perm-table th {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  background: var(--wu-sand);
+  color: var(--wu-ink);
+}
+
+.wu-perm-table td:first-child {
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--wu-ink);
+  width: 34%;
+}
+
+.wu-perm-table td:last-child {
+  color: var(--wu-body);
+}
+
+.wu-perm-table tr:last-child td {
+  border-bottom: 0;
+}
+
+/* ---------- Changelog & FAQ ---------- */
+.wu-changelog-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.15rem;
+}
+
+.wu-release {
+  background: var(--wu-sheet);
+  border: 1px solid var(--wu-rule);
+  border-radius: var(--radius-md);
+  padding: 1.3rem;
+}
+
+.wu-release-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.75rem;
+  padding-bottom: 0.65rem;
+  border-bottom: 1px solid var(--wu-sand);
+}
+
+.wu-release ul {
+  margin: 0;
+  padding-left: 1.15rem;
+  color: var(--wu-body);
+  font-size: 0.92rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.wu-faq-list {
+  max-width: 820px;
+  border-top: 1px solid var(--wu-rule-strong);
+}
+
+.wu-faq-item {
+  border-bottom: 1px solid var(--wu-rule-strong);
+}
+
+.wu-faq-q {
+  width: 100%;
+  background: transparent;
+  border: 0;
+  padding: 1.15rem 0;
+  text-align: left;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.02rem;
+  color: var(--wu-ink);
+}
+
+.wu-faq-a {
+  padding: 0 0 1.15rem;
+  color: var(--wu-body);
+  font-size: 0.94rem;
+}
+
+.wu-faq-a[hidden] {
+  display: none;
+}
+
+/* ---------- Lightbox (Solid Ink, Zero Blur) ---------- */
+.wu-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(28, 27, 24, 0.94);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+}
+
+.wu-lightbox[hidden] {
+  display: none;
+}
+
+.wu-lightbox-bar {
+  width: min(1000px, 100%);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--wu-paper);
+  margin-bottom: 0.85rem;
+  gap: 1rem;
+}
+
+.wu-lightbox-img {
+  max-width: min(1000px, 100%);
+  max-height: 76vh;
+  border-radius: var(--radius-sm);
+  border: 1px solid #4d4940;
+  background: var(--wu-ink);
+}
+
+.wu-lightbox-close {
+  min-height: 40px;
+  padding: 0.4rem 0.9rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid #757063;
+  background: #2b2924;
+  color: var(--wu-paper);
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+}
+
+/* ---------- Legal Document Pages ---------- */
+.wu-legal-wrap {
+  padding: clamp(2.5rem, 5vw, 4rem) 0 4.5rem;
+}
+
+.wu-legal-head {
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--wu-rule-strong);
+  margin-bottom: 2rem;
+}
+
+.wu-legal-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1rem;
+}
+
+.wu-legal-meta span {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  padding: 0.32rem 0.65rem;
+  background: var(--wu-sheet);
+  border: 1px solid var(--wu-rule-strong);
+  border-radius: 4px;
+  color: var(--wu-body);
+}
+
+.wu-legal-grid {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 2.5rem;
+  align-items: start;
+}
+
+.wu-legal-toc {
+  position: sticky;
+  top: 90px;
+  background: var(--wu-sheet);
+  border: 1px solid var(--wu-rule-strong);
+  border-radius: var(--radius-sm);
+  padding: 1.1rem;
+}
+
+.wu-legal-toc ul {
+  list-style: none;
+  margin: 0.7rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  font-size: 0.84rem;
+  color: var(--wu-body);
+}
+
+.wu-legal-body {
+  max-width: 72ch;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.wu-legal-sec {
+  background: var(--wu-sheet);
+  border: 1px solid var(--wu-rule);
+  border-radius: var(--radius-sm);
+  padding: 1.4rem 1.55rem;
+}
+
+.wu-legal-sec h2 {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  margin: 0 0 0.7rem;
+}
+
+.wu-legal-sec p,
+.wu-legal-sec li {
+  color: var(--wu-body);
+  font-size: 0.95rem;
+}
+
+.wu-legal-sec p {
+  margin: 0 0 0.7rem;
+}
+
+.wu-legal-sec p:last-child {
+  margin-bottom: 0;
+}
+
+/* ---------- Footer ---------- */
+.wu-footer {
+  background: var(--wu-sand);
+  border-top: 1px solid var(--wu-rule-strong);
+  padding: 2.4rem 0;
+}
+
+.wu-footer-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+.wu-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.2rem;
+  font-size: 0.88rem;
+  color: var(--wu-body);
+}
+
+.wu-footer-bottom {
+  margin-top: 1.4rem;
+  padding-top: 1.15rem;
+  border-top: 1px solid var(--wu-rule-strong);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: 0.82rem;
+  color: var(--wu-muted);
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 960px) {
+  .wu-bench,
+  .wu-legal-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .wu-bench-left {
+    border-right: 0;
+    border-bottom: 1px solid var(--wu-rule);
+  }
+
+  .wu-plates,
+  .wu-grid-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .wu-legal-toc {
+    position: static;
+  }
+}
+
+@media (max-width: 720px) {
+  .wu-nav,
+  .wu-header-actions .wu-btn {
+    display: none;
+  }
+
+  .wu-menu-btn {
+    display: inline-flex;
+  }
+
+  .wu-ledger {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .wu-ledger-cell:nth-child(2) {
+    border-right: 0;
+  }
+
+  .wu-ledger-cell:nth-child(1),
+  .wu-ledger-cell:nth-child(2) {
+    border-bottom: 1px solid var(--wu-rule);
+  }
+
+  .wu-surgical-grid,
+  .wu-plates,
+  .wu-grid-3,
+  .wu-changelog-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .wu-perm-table thead {
+    display: none;
+  }
+
+  .wu-perm-table tr,
+  .wu-perm-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .wu-perm-table td:first-child {
+    width: 100%;
+    padding-bottom: 0.25rem;
+    border-bottom: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

@@ -4,6 +4,12 @@
   "outputDirectory": "dist",
   "cleanUrls": true,
   "trailingSlash": false,
+  "proxy": {
+    "entrypoint": "proxy.js",
+    "matcher": [
+      "/((?!assets/|images/).*)"
+    ]
+  },
   "redirects": [
     {
       "source": "/leovantage-privacy-policy.html",
@@ -48,7 +54,7 @@
   ],
   "rewrites": [
     {
-      "source": "/((?!assets/|robots\\.txt|sitemap\\.xml|site\\.webmanifest|favicon|apple-touch-icon|android-chrome|logo-|hero-video-thumbnail|leovantage-logo-share|icons\\.svg|.*\\.[a-zA-Z0-9]+$).*)",
+      "source": "/((?!assets/|apps/|images/|robots\\.txt|sitemap\\.xml|site\\.webmanifest|favicon|apple-touch-icon|android-chrome|logo-|hero-video-thumbnail|leovantage-logo-share|icons\\.svg|.*\\.[a-zA-Z0-9]+$).*)",
       "destination": "/index.html"
     }
   ],
@@ -85,6 +91,34 @@
       "source": "/brand-facts.json",
       "headers": [
         { "key": "Content-Type", "value": "application/json; charset=utf-8" },
+        { "key": "Cache-Control", "value": "public, max-age=3600, stale-while-revalidate=86400" }
+      ]
+    },
+    {
+      "source": "/apps/:slug/sitemap.xml",
+      "headers": [
+        { "key": "Content-Type", "value": "application/xml; charset=utf-8" },
+        { "key": "Cache-Control", "value": "public, max-age=3600, stale-while-revalidate=86400" }
+      ]
+    },
+    {
+      "source": "/apps/:slug/robots.txt",
+      "headers": [
+        { "key": "Content-Type", "value": "text/plain; charset=utf-8" },
+        { "key": "Cache-Control", "value": "public, max-age=3600, stale-while-revalidate=86400" }
+      ]
+    },
+    {
+      "source": "/apps/:slug/llms.txt",
+      "headers": [
+        { "key": "Content-Type", "value": "text/markdown; charset=utf-8" },
+        { "key": "Cache-Control", "value": "public, max-age=3600, stale-while-revalidate=86400" }
+      ]
+    },
+    {
+      "source": "/apps/:slug/site.webmanifest",
+      "headers": [
+        { "key": "Content-Type", "value": "application/manifest+json; charset=utf-8" },
         { "key": "Cache-Control", "value": "public, max-age=3600, stale-while-revalidate=86400" }
       ]
     },

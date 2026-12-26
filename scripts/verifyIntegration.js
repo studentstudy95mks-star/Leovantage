@@ -448,6 +448,112 @@ async function main() {
   });
 
   // ============================================================================
+  // Section 7: Standalone Product Subdomain Websites (WakeUp Bell, Why Use, Consistency)
+  // ============================================================================
+  await runSection('7. Product Subdomain Websites, Icons, Routing & SEO', async () => {
+    const { PRODUCT_SITES, PRODUCT_SITE_LIST } = await import('../src/data/productSitesData.js');
+    const { SUBDOMAIN_ROUTES } = await import('../proxy.js');
+    const { buildStructuredData, buildProductRobotsTxt, buildProductSitemapXml, buildProductLlmsTxt } =
+      await import('../src/product-sites/shared/seoHead.js');
+    const { PROJECTS } = await import('../src/data/projects.js');
+
+    assert(PRODUCT_SITE_LIST.length === 3, `Exactly 3 standalone product websites configured (${PRODUCT_SITE_LIST.length})`);
+
+    // Exact Gradle versions, package IDs, and direct Play Store URLs
+    const expectedSpecs = [
+      { slug: 'wakeupbell', version: '1.3.0', pkg: 'com.wakelock.ai', subdomain: 'wakeupbell.leovantagewebstudio.com', projectId: 'wakeup-bell' },
+      { slug: 'whyuse', version: '1.0.3', pkg: 'com.why.wellbeing', subdomain: 'whyuse.leovantagewebstudio.com', projectId: 'why-use' },
+      { slug: 'consistency', version: '1.1.0', pkg: 'com.gulesh.consistency', subdomain: 'consistency.leovantagewebstudio.com', projectId: 'consistency' }
+    ];
+
+    const requiredIcons = [
+      'favicon.ico',
+      'favicon-48x48.png',
+      'favicon-96x96.png',
+      'apple-touch-icon.png',
+      'icon-192.png',
+      'app-icon-512.png',
+      'og-share.png'
+    ];
+
+    for (const spec of expectedSpecs) {
+      const app = PRODUCT_SITES[spec.slug];
+      assert(Boolean(app), `${spec.slug} exists in PRODUCT_SITES`);
+      assert(app.versionName === spec.version, `${app.name} matches exact Gradle version v${spec.version}`);
+      assert(app.packageId === spec.pkg, `${app.name} matches exact packageId ${spec.pkg}`);
+      assert(
+        app.playStoreUrl === `https://play.google.com/store/apps/details?id=${spec.pkg}`,
+        `${app.name} points directly to Google Play package ${spec.pkg}`
+      );
+      assert(
+        SUBDOMAIN_ROUTES[spec.subdomain] === spec.slug,
+        `proxy.js routes ${spec.subdomain} -> /apps/${spec.slug}`
+      );
+      assert(
+        Array.isArray(app.privacySections) && app.privacySections.length >= 4 &&
+        Array.isArray(app.termsSections) && app.termsSections.length >= 4,
+        `${app.name} defines complete Privacy Policy and Terms & Conditions sections`
+      );
+
+      // Verify pre-generated Google-compliant icon set exists in public/apps/{slug}/
+      const iconDir = path.join(rootDir, 'public', 'apps', spec.slug);
+      const allIconsExist = requiredIcons.every((file) => fs.existsSync(path.join(iconDir, file)));
+      assert(allIconsExist, `${app.name} has all 7 Google-compliant favicons & OG icons in public/apps/${spec.slug}/`);
+
+      // Verify JSON-LD structured data, sitemap, robots, and llms.txt
+      const homeLd = buildStructuredData(app, 'home');
+      const types = homeLd['@graph'].map((n) => n['@type']);
+      assert(
+        ['Organization', 'WebSite', 'MobileApplication', 'BreadcrumbList', 'FAQPage'].every((t) => types.includes(t)),
+        `${app.name} JSON-LD graph includes Organization, WebSite, MobileApplication, BreadcrumbList & FAQPage`
+      );
+      assert(
+        buildProductRobotsTxt(app).includes(`Sitemap: https://${spec.subdomain}/sitemap.xml`),
+        `${app.name} robots.txt advertises subdomain sitemap.xml`
+      );
+      const sitemapXml = buildProductSitemapXml(app);
+      assert(
+        sitemapXml.includes(`https://${spec.subdomain}/`) &&
+        sitemapXml.includes(`https://${spec.subdomain}/privacy`) &&
+        sitemapXml.includes(`https://${spec.subdomain}/terms`),
+        `${app.name} sitemap.xml indexes /, /privacy, and /terms`
+      );
+      assert(
+        buildProductLlmsTxt(app).includes(spec.pkg) && buildProductLlmsTxt(app).includes(`v${spec.version}`),
+        `${app.name} llms.txt includes exact package ID and version`
+      );
+
+      // Verify main studio case study links to the new product subdomain
+      const studioProj = PROJECTS.find((p) => p.id === spec.projectId);
+      assert(
+        studioProj && studioProj.liveUrl === `https://${spec.subdomain}`,
+        `Main studio project "${spec.projectId}" liveUrl links to https://${spec.subdomain}`
+      );
+    }
+
+    // Verify Why Use strictly obeys Kanso design constraints (zero gradients, zero backdrop-filter)
+    const whyUseCss = fs.readFileSync(path.join(rootDir, 'src/product-sites/whyuse/styles.css'), 'utf8');
+    assert(
+      !/gradient\s*\(/i.test(whyUseCss) && !/backdrop-filter\s*:/i.test(whyUseCss),
+      'Why Use Kanso CSS strictly enforces zero gradients and zero glassmorphism/backdrop-filter'
+    );
+
+    // Verify vercel.json registers proxy.entrypoint and subdomain headers
+    const vercelConfig = JSON.parse(fs.readFileSync(path.join(rootDir, 'vercel.json'), 'utf8'));
+    assert(
+      vercelConfig.proxy && vercelConfig.proxy.entrypoint === 'proxy.js',
+      'vercel.json configures platform Routing Middleware via proxy.entrypoint = "proxy.js"'
+    );
+    const headerSources = (vercelConfig.headers || []).map((h) => h.source);
+    assert(
+      ['/apps/:slug/sitemap.xml', '/apps/:slug/robots.txt', '/apps/:slug/llms.txt', '/apps/:slug/site.webmanifest'].every((s) =>
+        headerSources.includes(s)
+      ),
+      'vercel.json sets explicit UTF-8 Content-Type headers for all subdomain SEO files'
+    );
+  });
+
+  // ============================================================================
   // Summary
   // ============================================================================
   console.log(`\n==================================================`);

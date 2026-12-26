@@ -108,6 +108,7 @@ function applyCanonicalFieldSafeguards(project, canonical) {
   if (CLOSED_TESTING_PROJECT_IDS.has(project.id) && Number(project.dataVersion || 2) < 3) {
     return {
       ...merged,
+      liveUrl: project.liveUrl || canonical.liveUrl,
       playStoreUrls: [],
       testingNotice: canonical.testingNotice,
       verificationStatus: canonical.verificationStatus,
