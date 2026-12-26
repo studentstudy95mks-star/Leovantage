@@ -452,12 +452,29 @@ async function main() {
   // ============================================================================
   await runSection('7. Product Subdomain Websites, Icons, Routing & SEO', async () => {
     const { PRODUCT_SITES, PRODUCT_SITE_LIST } = await import('../src/data/productSitesData.js');
-    const { SUBDOMAIN_ROUTES } = await import('../proxy.js');
+    const { default: proxyFn, SUBDOMAIN_ROUTES } = await import('../proxy.js');
     const { buildStructuredData, buildProductRobotsTxt, buildProductSitemapXml, buildProductLlmsTxt } =
       await import('../src/product-sites/shared/seoHead.js');
     const { PROJECTS } = await import('../src/data/projects.js');
 
     assert(PRODUCT_SITE_LIST.length === 3, `Exactly 3 standalone product websites configured (${PRODUCT_SITE_LIST.length})`);
+
+    // Verify cleanUrls-compatible rewrites in proxy.js (no .html suffix under cleanUrls: true)
+    const wbRoot = proxyFn(new Request('https://wakeupbell.leovantagewebstudio.com/'));
+    const wuPriv = proxyFn(new Request('https://whyuse.leovantagewebstudio.com/privacy'));
+    const csTerms = proxyFn(new Request('https://consistency.leovantagewebstudio.com/terms'));
+    assert(
+      (wbRoot.headers.get('x-middleware-rewrite') || '').endsWith('/apps/wakeupbell'),
+      'proxy.js rewrites subdomain root / to cleanUrl path /apps/wakeupbell'
+    );
+    assert(
+      (wuPriv.headers.get('x-middleware-rewrite') || '').endsWith('/apps/whyuse/privacy'),
+      'proxy.js rewrites /privacy to cleanUrl path /apps/whyuse/privacy'
+    );
+    assert(
+      (csTerms.headers.get('x-middleware-rewrite') || '').endsWith('/apps/consistency/terms'),
+      'proxy.js rewrites /terms to cleanUrl path /apps/consistency/terms'
+    );
 
     // Exact Gradle versions, package IDs, and direct Play Store URLs
     const expectedSpecs = [

@@ -92,16 +92,18 @@ export default function proxy(request) {
     }
 
     const targetUrl = new URL(request.url);
+    // Note: vercel.json sets "cleanUrls": true, which mounts static .html files
+    // without extensions (/apps/{slug}, /apps/{slug}/privacy, /apps/{slug}/terms).
     if (normalizedPath === '/' || normalizedPath === '/index.html') {
-      targetUrl.pathname = `/apps/${slug}/index.html`;
+      targetUrl.pathname = `/apps/${slug}`;
       return rewrite(targetUrl);
     }
     if (normalizedPath === '/privacy') {
-      targetUrl.pathname = `/apps/${slug}/privacy.html`;
+      targetUrl.pathname = `/apps/${slug}/privacy`;
       return rewrite(targetUrl);
     }
     if (normalizedPath === '/terms') {
-      targetUrl.pathname = `/apps/${slug}/terms.html`;
+      targetUrl.pathname = `/apps/${slug}/terms`;
       return rewrite(targetUrl);
     }
     if (STATIC_ROOT_FILES.has(normalizedPath)) {
@@ -110,7 +112,7 @@ export default function proxy(request) {
     }
 
     // Fallback any unrecognized route on a product subdomain to that product's homepage
-    targetUrl.pathname = `/apps/${slug}/index.html`;
+    targetUrl.pathname = `/apps/${slug}`;
     return rewrite(targetUrl);
   }
 
