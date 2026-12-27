@@ -187,7 +187,7 @@ export function renderWakeUpBellHome(app, basePath = '') {
             <span>NATIVE KOTLIN · ${escapeHtml(app.packageId)} · v${escapeHtml(app.versionName)}</span>
           </div>
           <h1 class="wb-h1">An alarm that refuses to stop until you <em>stand up and scan.</em></h1>
-          <p class="wb-lead">${escapeHtml(app.tagline)} Engineered natively in Kotlin &amp; Jetpack Compose with CameraX + ML Kit on-device verification and zero internet permission.</p>
+          <p class="wb-lead">${escapeHtml(app.tagline)} Engineered natively in Kotlin &amp; Jetpack Compose with CameraX + ML Kit on-device verification, optional Location Guard geofencing, and 100% local on-device storage.</p>
 
           <div class="wb-cta-row">
             <a class="wb-btn wb-btn-primary" href="${escapeAttr(app.playStoreUrl)}" target="_blank" rel="noopener noreferrer">
@@ -294,7 +294,7 @@ export function renderWakeUpBellHome(app, basePath = '') {
             ${permsHtml}
           </div>
           <aside class="wb-guide-box">
-            <div class="wb-zero-seal">ZERO INTERNET PERMISSION VERIFIED</div>
+            <div class="wb-zero-seal">100% ON-DEVICE LOCAL PRIVACY</div>
             <h3>Android 13–16 Opt-In Anti-Cheat Setup</h3>
             <p>Core QR alarms work immediately without Accessibility. If you enable optional Anti-Force Close or No Power-Off guards on Android 13–16, Android protects Accessibility under Restricted Settings:</p>
             <ol class="wb-step-list">
@@ -364,8 +364,8 @@ export function renderWakeUpBellLegal(app, pageType, basePath = '') {
   const sections = isPrivacy ? app.privacySections : app.termsSections;
   const heading = isPrivacy ? 'Privacy Policy' : 'Terms & Conditions';
   const intro = isPrivacy
-    ? 'WakeUp Bell is engineered with zero internet permission. This document explains exactly how permissions and local storage work on your Android device.'
-    : 'Clear terms governing use of WakeUp Bell (com.wakelock.ai), alarm hardware considerations, and optional anti-cheat protections.';
+    ? 'WakeUp Bell is an offline-first Android utility. This Privacy Policy explains how WakeUp Bell accesses, collects locally, uses, stores, and deletes device data—including optional Precise, Approximate, and Background Location data for Location Guard, camera input, motion sensors, and permissions.'
+    : 'Clear terms governing use of WakeUp Bell (com.wakelock.ai), wake-up missions, Location Guard, alarm hardware considerations, and optional anti-cheat protections.';
   const head = buildProductHead(app, pageType, basePath, WAKEUPBELL_FONTS);
 
   const tocHtml = sections
