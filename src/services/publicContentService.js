@@ -24,6 +24,18 @@ import { FOUNDERS as fallbackFounders, CORE_TEAM as fallbackCoreTeam, VALUES as 
 import { REVIEWS as fallbackReviews } from '../data/reviews';
 import { FAQS as fallbackFaqs, PROCESS_STEPS as fallbackProcessSteps } from '../data/faq';
 
+export function isPrototypeProject(project) {
+  return Boolean(project && project.projectType === 'prototype');
+}
+
+export function filterStandardProjects(list = []) {
+  return Array.isArray(list) ? list.filter((p) => !isPrototypeProject(p)) : [];
+}
+
+export function filterPrototypeProjects(list = []) {
+  return Array.isArray(list) ? list.filter((p) => isPrototypeProject(p)) : [];
+}
+
 function sortProjectsList(projects) {
   return [...projects].sort((a, b) => {
     const orderA = typeof a.order === 'number' ? a.order : 999;
@@ -128,32 +140,44 @@ function resolveProjectsSnapshot(docs) {
   }
 
   const remoteItems = docs.map((d) => ({ id: d.id, ...d.data() }));
-  const canonicalVersion = Number(PROJECTS_DATA_VERSION || 2);
-  const hasCurrentDbData = remoteItems.some((item) => Number(item.dataVersion || 1) >= canonicalVersion);
+  const remoteStandard = remoteItems.filter((item) => !isPrototypeProject(item));
+  const publishedPrototypes = sortProjectsList(
+    remoteItems.filter((item) => isPrototypeProject(item) && (item.status || 'Published') === 'Published')
+  ).map(sanitizeProjectRecord);
 
-  // Once the Admin Panel has synced/saved v2+ projects in Firestore, treat Firestore
+  const canonicalVersion = Number(PROJECTS_DATA_VERSION || 2);
+  const hasCurrentDbData = remoteStandard.some((item) => Number(item.dataVersion || 1) >= canonicalVersion);
+
+  // Once the Admin Panel has synced/saved v2+ standard case studies in Firestore, treat Firestore
   // as the 100% authoritative database source (edits, Cloudinary images, drafts & deletions reflect live),
-  // while preserving canonical security metadata and closed-testing safeguards.
+  // while preserving canonical security metadata, closed-testing safeguards, and published prototypes.
   if (hasCurrentDbData) {
     const canonicalMap = new Map(fallbackProjects.map((p) => [p.id, p]));
-    const liveProjects = remoteItems
+    const liveStandard = remoteStandard
       .filter((p) => (p.status || 'Published') === 'Published')
       .map((p) => applyCanonicalFieldSafeguards(p, canonicalMap.get(p.id)));
-    return { projects: sortProjectsList(liveProjects).map(sanitizeProjectRecord), authoritative: true };
+    return {
+      projects: [...sortProjectsList(liveStandard).map(sanitizeProjectRecord), ...publishedPrototypes],
+      authoritative: true
+    };
   }
 
-  // Legacy v1 prototype Firestore docs: gracefully upgrade with verified canonical data until synced
+  // Legacy v1 prototype Firestore docs (or Firestore currently holds only Prototypes tab items):
+  // keep verified canonical case studies intact while still streaming live published Prototypes.
   const canonicalMap = new Map(fallbackProjects.map((p) => [p.id, p]));
   const mergedMap = new Map(fallbackProjects.map((p) => [p.id, p]));
-  remoteItems.forEach((remote) => {
+  remoteStandard.forEach((remote) => {
     const canonical = canonicalMap.get(remote.id);
     mergedMap.set(remote.id, mergeProjectWithCanonical(remote, canonical));
   });
 
-  const mergedProjects = Array.from(mergedMap.values()).filter(
+  const mergedStandard = Array.from(mergedMap.values()).filter(
     (p) => (p.status || 'Published') === 'Published'
   );
-  return { projects: sortProjectsList(mergedProjects).map(sanitizeProjectRecord), authoritative: false };
+  return {
+    projects: [...sortProjectsList(mergedStandard).map(sanitizeProjectRecord), ...publishedPrototypes],
+    authoritative: false
+  };
 }
 
 /**

@@ -3,7 +3,9 @@ import { PROJECTS as defaultProjects, PROJECT_IMAGES, PROJECT_FILTERS } from '..
 import { DEFAULT_WORK_SECTION } from '../data/workSection';
 import {
   subscribePublishedProjects,
-  subscribeWorkSectionConfig
+  subscribeWorkSectionConfig,
+  filterStandardProjects,
+  filterPrototypeProjects
 } from '../services/publicContentService';
 import { useScrollReveal } from '../utils/motion';
 import { STUDIO_CONTACT, buildWhatsAppUrl } from '../data/studioConfig';
@@ -91,8 +93,20 @@ function getShortPlayLabel(playLink, totalCount) {
     .replace(/\s+App$/i, '');
 }
 
+function getInitialWorkTab() {
+  if (typeof window === 'undefined') return 'all';
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const tab = (params.get('tab') || '').toLowerCase().trim();
+    if (tab === 'prototypes' || tab === 'prototype') return 'prototypes';
+  } catch {
+    // Ignore malformed query string
+  }
+  return 'all';
+}
+
 export default function WorkView({ navigate }) {
-  const [filter, setFilter] = useState('all');
+  const [filter, setFilter] = useState(getInitialWorkTab);
   const [allProjects, setAllProjects] = useState(defaultProjects);
   const [workConfig, setWorkConfig] = useState(DEFAULT_WORK_SECTION);
   const { ref: containerRef, isRevealed } = useScrollReveal();
@@ -112,6 +126,13 @@ export default function WorkView({ navigate }) {
       unsubConfig();
     };
   }, []);
+
+  // Strictly isolate Prototype Tab items from All Work and every other standard tab
+  const standardProjects = filterStandardProjects(allProjects);
+  const prototypeProjects = filterPrototypeProjects(allProjects);
+  const showPrototypeTab = workConfig.prototypeTabVisible !== false;
+  const effectiveFilter = filter === 'prototypes' && !showPrototypeTab ? 'all' : filter;
+  const isPrototypesTab = effectiveFilter === 'prototypes';
 
   const matchesFilter = (project, val) => {
     if (val === 'all') return true;
@@ -133,10 +154,12 @@ export default function WorkView({ navigate }) {
     return tokens.includes(val);
   };
 
-  const filteredProjects = allProjects.filter((p) => matchesFilter(p, filter));
-  const playStoreProducts = allProjects.filter((p) => p.projectType === 'product');
-  const clientCount = allProjects.filter((p) => (p.projectType || 'client') === 'client').length;
-  const livePlayStoreAppsCount = allProjects.filter(
+  const filteredProjects = isPrototypesTab
+    ? prototypeProjects
+    : standardProjects.filter((p) => matchesFilter(p, effectiveFilter));
+  const playStoreProducts = standardProjects.filter((p) => p.projectType === 'product');
+  const clientCount = standardProjects.filter((p) => (p.projectType || 'client') === 'client').length;
+  const livePlayStoreAppsCount = standardProjects.filter(
     (p) =>
       (p.projectType === 'product' || (p.projectType === 'client' && p.parentProjectId)) &&
       Array.isArray(p.playStoreUrls) &&
@@ -170,7 +193,7 @@ export default function WorkView({ navigate }) {
                 <span>{workConfig.metric2Label}</span>
               </div>
               <div className="work-metric-cell">
-                <strong>{allProjects.length}</strong>
+                <strong>{standardProjects.length}</strong>
                 <span>{workConfig.metric3Label}</span>
               </div>
             </div>
@@ -186,8 +209,8 @@ export default function WorkView({ navigate }) {
         <div className="work-toolbar">
           <div className="work-filter-rail" role="tablist" aria-label="Filter projects by type">
             {PROJECT_FILTERS.map((tab) => {
-              const isSelected = filter === tab.val;
-              const count = allProjects.filter((p) => matchesFilter(p, tab.val)).length;
+              const isSelected = effectiveFilter === tab.val;
+              const count = standardProjects.filter((p) => matchesFilter(p, tab.val)).length;
               if (count === 0 && tab.val !== 'all') return null;
               return (
                 <button
@@ -205,19 +228,160 @@ export default function WorkView({ navigate }) {
                 </button>
               );
             })}
+
+            {showPrototypeTab && (
+              <>
+                <span className="work-filter-divider" aria-hidden="true" />
+                <button
+                  type="button"
+                  role="tab"
+                  id="work-tab-prototypes"
+                  aria-selected={isPrototypesTab}
+                  aria-controls="projectsArchiveGrid"
+                  className={`work-filter-pill is-prototype-tab ${isPrototypesTab ? 'is-active' : ''}`}
+                  onClick={() => setFilter('prototypes')}
+                >
+                  <span>{workConfig.prototypeTabLabel || 'Prototypes'}</span>
+                  <span className="work-filter-num">{prototypeProjects.length}</span>
+                </button>
+              </>
+            )}
           </div>
           <div className="work-results-meta">
-            Showing <strong>{filteredProjects.length}</strong> of {allProjects.length}
+            {isPrototypesTab ? (
+              <>
+                Showing <strong>{prototypeProjects.length}</strong>{' '}
+                {prototypeProjects.length === 1 ? 'prototype' : 'prototypes'}
+              </>
+            ) : (
+              <>
+                Showing <strong>{filteredProjects.length}</strong> of {standardProjects.length}
+              </>
+            )}
           </div>
         </div>
 
-        {/* Crisp 3-Column Structured Project Grid */}
+        {/* Dedicated Prototypes Tab Intro Note */}
+        {isPrototypesTab && workConfig.prototypeTabIntro && (
+          <div className="work-proto-intro">
+            <span className="work-proto-intro-dot" aria-hidden="true" />
+            <p>{workConfig.prototypeTabIntro}</p>
+          </div>
+        )}
+
+        {/* Dedicated Prototypes Single-Card Grid OR Standard Case Studies Grid */}
+        {isPrototypesTab ? (
+          <div
+            id="projectsArchiveGrid"
+            key="prototypes"
+            className={prototypeProjects.length > 0 ? 'work-cards-grid work-proto-grid' : 'work-proto-empty-wrap'}
+            role="tabpanel"
+            aria-labelledby="work-tab-prototypes"
+          >
+            {prototypeProjects.length === 0 ? (
+              <div className="work-proto-empty">
+                <span className="work-proto-empty-pill">
+                  {workConfig.prototypeTabLabel || 'Prototypes'}
+                </span>
+                <h2>Interactive Prototypes Coming Soon</h2>
+                <p>
+                  {workConfig.prototypeEmptyText ||
+                    'New interactive prototypes are being prepared. Check back shortly or explore our shipped production work.'}
+                </p>
+                <button
+                  type="button"
+                  className="work-proto-btn"
+                  onClick={() => setFilter('all')}
+                >
+                  <span>Browse All Work</span>
+                  <span aria-hidden="true">→</span>
+                </button>
+              </div>
+            ) : (
+              prototypeProjects.map((proto, idx) => {
+                const thumbSrc = proto.coverImage || proto.image || '';
+                const desc = proto.description || proto.tagline || '';
+                const viewUrl = proto.liveUrl || '';
+                const btnLabel = proto.ctaLabel || workConfig.prototypeCtaLabel || 'View Prototype';
+
+                return (
+                  <article key={proto.id} className="work-proto-card">
+                    {viewUrl ? (
+                      <a
+                        href={viewUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="work-proto-media"
+                        aria-label={`View ${proto.title} live prototype`}
+                      >
+                        {thumbSrc ? (
+                          <img
+                            src={thumbSrc}
+                            alt={proto.title}
+                            width="640"
+                            height="400"
+                            loading={idx < 3 ? 'eager' : 'lazy'}
+                            decoding="async"
+                          />
+                        ) : (
+                          <div className="project-archive-fallback">
+                            <span>{proto.title}</span>
+                          </div>
+                        )}
+                      </a>
+                    ) : (
+                      <div className="work-proto-media">
+                        {thumbSrc ? (
+                          <img
+                            src={thumbSrc}
+                            alt={proto.title}
+                            width="640"
+                            height="400"
+                            loading={idx < 3 ? 'eager' : 'lazy'}
+                            decoding="async"
+                          />
+                        ) : (
+                          <div className="project-archive-fallback">
+                            <span>{proto.title}</span>
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    <div className="work-proto-body">
+                      <h2 className="work-proto-title">{proto.title}</h2>
+                      {desc && <p className="work-proto-desc">{desc}</p>}
+
+                      <div className="work-proto-action">
+                        {viewUrl ? (
+                          <a
+                            href={viewUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="work-proto-btn"
+                          >
+                            <span>{btnLabel}</span>
+                            <span aria-hidden="true">↗</span>
+                          </a>
+                        ) : (
+                          <span className="work-proto-btn is-disabled">
+                            <span>Preview Link Coming Soon</span>
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </article>
+                );
+              })
+            )}
+          </div>
+        ) : (
         <div
           id="projectsArchiveGrid"
-          key={filter}
+          key={effectiveFilter}
           className="work-cards-grid"
           role="tabpanel"
-          aria-labelledby={`work-tab-${filter}`}
+          aria-labelledby={`work-tab-${effectiveFilter}`}
         >
           {filteredProjects.map((project, idx) => {
             const imageSrc = project.coverImage || project.image || PROJECT_IMAGES[project.id];
@@ -329,6 +493,7 @@ export default function WorkView({ navigate }) {
             );
           })}
         </div>
+        )}
 
         {/* Dedicated Google Play Products Trust Strip */}
         {workConfig.playBandVisible !== false && playStoreProducts.length > 0 && (

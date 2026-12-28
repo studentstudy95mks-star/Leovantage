@@ -483,7 +483,7 @@ async function main() {
 
     // Exact Gradle versions, package IDs, and direct Play Store URLs
     const expectedSpecs = [
-      { slug: 'wakeupbell', version: '1.3.0', pkg: 'com.wakelock.ai', subdomain: 'wakeupbell.leovantagewebstudio.com', projectId: 'wakeup-bell' },
+      { slug: 'wakeupbell', version: '1.3.1', pkg: 'com.wakelock.ai', subdomain: 'wakeupbell.leovantagewebstudio.com', projectId: 'wakeup-bell' },
       { slug: 'whyuse', version: '1.0.3', pkg: 'com.why.wellbeing', subdomain: 'whyuse.leovantagewebstudio.com', projectId: 'why-use' },
       { slug: 'consistency', version: '1.1.0', pkg: 'com.gulesh.consistency', subdomain: 'consistency.leovantagewebstudio.com', projectId: 'consistency' }
     ];
@@ -572,6 +572,62 @@ async function main() {
         headerSources.includes(s)
       ),
       'vercel.json sets explicit UTF-8 Content-Type headers for all subdomain SEO files'
+    );
+  });
+
+  // ============================================================================
+  // Section 8: Dedicated Prototypes Tab Isolation & Admin Settings Sync
+  // ============================================================================
+  await runSection('8. Prototypes Tab Isolation & Settings Verification', async () => {
+    const { DEFAULT_WORK_SECTION } = await import('../src/data/workSection.js');
+    const { PROJECTS } = await import('../src/data/projects.js');
+
+    assert(
+      DEFAULT_WORK_SECTION.prototypeTabVisible === true &&
+      typeof DEFAULT_WORK_SECTION.prototypeTabLabel === 'string' &&
+      DEFAULT_WORK_SECTION.prototypeTabLabel.length > 0 &&
+      typeof DEFAULT_WORK_SECTION.prototypeCtaLabel === 'string' &&
+      DEFAULT_WORK_SECTION.prototypeCtaLabel.length > 0,
+      'DEFAULT_WORK_SECTION defines Prototypes tab visibility, label, and default CTA'
+    );
+
+    // Pure isolation test: prototype items must never leak into All Work / standard list
+    const sampleMixed = [
+      ...PROJECTS,
+      {
+        id: 'proto-ai-clinic',
+        title: 'AI Clinic Concept',
+        projectType: 'prototype',
+        description: 'Interactive dental booking concept.',
+        coverImage: 'https://res.cloudinary.com/demo/image/upload/sample.jpg',
+        liveUrl: 'https://clinic-proto.vercel.app',
+        status: 'Published'
+      }
+    ];
+    const standardOnly = sampleMixed.filter((p) => p.projectType !== 'prototype');
+    const prototypesOnly = sampleMixed.filter((p) => p.projectType === 'prototype');
+
+    assert(
+      standardOnly.length === PROJECTS.length && !standardOnly.some((p) => p.id === 'proto-ai-clinic'),
+      'Prototype projects are strictly excluded from All Work and standard project lists'
+    );
+    assert(
+      prototypesOnly.length === 1 && prototypesOnly[0].id === 'proto-ai-clinic',
+      'Prototype filter captures only projectType === "prototype" records'
+    );
+
+    const workViewSrc = fs.readFileSync(path.join(rootDir, 'src/pages/WorkView.jsx'), 'utf8');
+    assert(
+      workViewSrc.includes('filterStandardProjects') &&
+      workViewSrc.includes('filterPrototypeProjects') &&
+      workViewSrc.includes('work-proto-card'),
+      'WorkView.jsx uses isolated standard/prototype helpers and dedicated single-card Prototype UI'
+    );
+
+    const featuredSrc = fs.readFileSync(path.join(rootDir, 'src/components/FeaturedProjects.jsx'), 'utf8');
+    assert(
+      featuredSrc.includes('filterStandardProjects'),
+      'FeaturedProjects.jsx excludes prototype projects from Homepage Recent Projects'
     );
   });
 

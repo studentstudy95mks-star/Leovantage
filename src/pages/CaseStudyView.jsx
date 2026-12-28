@@ -6,7 +6,9 @@ import {
   subscribeProjectBySlug,
   subscribePublishedProjects,
   subscribeWorkSectionConfig,
-  getReviewForProject
+  getReviewForProject,
+  isPrototypeProject,
+  filterStandardProjects
 } from '../services/publicContentService';
 import { useScrollReveal } from '../utils/motion';
 import { applyRouteSeo } from '../utils/seo';
@@ -49,7 +51,7 @@ function CaseStudyContent({ slug, navigate }) {
 
     const unsubProject = subscribeProjectBySlug(slug, (proj) => {
       if (!isMounted) return;
-      if (proj) {
+      if (proj && !isPrototypeProject(proj)) {
         setLoadedProject(proj);
         setLoading(false);
         setNotFound(false);
@@ -66,8 +68,9 @@ function CaseStudyContent({ slug, navigate }) {
     });
 
     const unsubAll = subscribePublishedProjects((projs) => {
-      if (isMounted && Array.isArray(projs) && projs.length > 0) {
-        setAllProjects(projs);
+      if (isMounted && Array.isArray(projs)) {
+        const standard = filterStandardProjects(projs);
+        if (standard.length > 0) setAllProjects(standard);
       }
     });
 

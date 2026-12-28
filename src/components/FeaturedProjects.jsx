@@ -3,7 +3,8 @@ import { PROJECTS as defaultProjects, PROJECT_IMAGES } from '../data/projects';
 import { DEFAULT_WORK_SECTION } from '../data/workSection';
 import {
   subscribePublishedProjects,
-  subscribeWorkSectionConfig
+  subscribeWorkSectionConfig,
+  filterStandardProjects
 } from '../services/publicContentService';
 import { useScrollReveal } from '../utils/motion';
 
@@ -14,7 +15,7 @@ export default function FeaturedProjects({ navigate }) {
   useEffect(() => {
     const unsubProjects = subscribePublishedProjects((projs) => {
       if (Array.isArray(projs)) {
-        setAllProjects(projs);
+        setAllProjects(filterStandardProjects(projs));
       }
     });
     const unsubConfig = subscribeWorkSectionConfig((cfg) => {
