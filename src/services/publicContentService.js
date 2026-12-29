@@ -108,7 +108,8 @@ function sanitizeProjectRecord(project) {
 
 // Apps currently in Google Play Closed Testing (Beta) — strip pre-launch Play links
 // from older v2 Firestore records until explicitly upgraded to v3+ on public Play release.
-const CLOSED_TESTING_PROJECT_IDS = new Set(['wakeup-bell', 'consistency', 'why-use']);
+const CLOSED_TESTING_PROJECT_IDS = new Set(['consistency', 'why-use']);
+const LIVE_PLAY_PRODUCT_IDS = new Set(['wakeup-bell']);
 
 function applyCanonicalFieldSafeguards(project, canonical) {
   if (!canonical) return project;
@@ -116,6 +117,23 @@ function applyCanonicalFieldSafeguards(project, canonical) {
     ...project,
     security: project.security || canonical.security || null
   };
+
+  if (LIVE_PLAY_PRODUCT_IDS.has(project.id) && Number(project.dataVersion || 2) < 3) {
+    return {
+      ...merged,
+      liveUrl: project.liveUrl || canonical.liveUrl,
+      playStoreUrls:
+        Array.isArray(project.playStoreUrls) && project.playStoreUrls.length > 0
+          ? project.playStoreUrls
+          : canonical.playStoreUrls,
+      testingNotice: '',
+      verificationStatus: canonical.verificationStatus,
+      badgeText: canonical.badgeText,
+      cardKindLabel: canonical.cardKindLabel,
+      location: canonical.location,
+      platforms: canonical.platforms
+    };
+  }
 
   if (CLOSED_TESTING_PROJECT_IDS.has(project.id) && Number(project.dataVersion || 2) < 3) {
     return {
@@ -827,6 +845,7 @@ export async function submitClientReview(reviewData) {
 
   const docRef = await addDoc(collection(db, 'reviews'), payload);
   safeSetStorageItem(lastKey, now.toString());
+  notifyAdminBackgroundPush('review', docRef.id);
 
   return { id: docRef.id, success: true };
 }
@@ -982,6 +1001,25 @@ export async function submitContactInquiry(briefData) {
 
   const docRef = await addDoc(collection(db, 'inquiries'), payload);
   safeSetStorageItem(lastSubKey, now.toString());
+  notifyAdminBackgroundPush('inquiry', docRef.id);
 
   return { id: docRef.id, success: true };
+}
+
+/**
+ * Best-effort non-blocking trigger for /api/notify-admin so Admin Panel phones
+ * receive real-time lock-screen Web Push notifications immediately on submission.
+ */
+function notifyAdminBackgroundPush(type, docId) {
+  if (typeof fetch !== 'function' || !docId) return;
+  try {
+    fetch('/api/notify-admin', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ type, docId }),
+      keepalive: true
+    }).catch(() => {});
+  } catch {
+    // Never interrupt public visitor submission flow
+  }
 }

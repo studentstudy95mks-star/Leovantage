@@ -195,7 +195,7 @@ export function renderWakeUpBellHome(app, basePath = '') {
               <span>Get WakeUp Bell · v${escapeHtml(app.versionName)}</span>
             </a>
             <a class="wb-btn wb-btn-ghost" href="${escapeAttr(app.whatsappBetaUrl)}" target="_blank" rel="noopener noreferrer">
-              Request Beta Access (WhatsApp)
+              WhatsApp Support
             </a>
           </div>
 

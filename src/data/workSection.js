@@ -31,7 +31,7 @@ export const DEFAULT_WORK_SECTION = {
   playBandEyebrow: 'IN-HOUSE ANDROID PRODUCTS',
   playBandTitle: 'Native Android Apps Built by Our Studio.',
   playBandDesc:
-    'Beyond live client Play Store launches, we design and engineer our own native Kotlin & Jetpack Compose Android apps — currently in Google Play Closed Testing (Beta).',
+    'Beyond live client Play Store launches, we design and engineer our own native Kotlin & Jetpack Compose Android apps — including WakeUp Bell (live on Google Play) plus apps in Closed Testing (Beta).',
   playBandWhatsAppMsg:
     'Hi LeoVantage! I saw your native Android apps and want to discuss an Android app project or beta access.',
 

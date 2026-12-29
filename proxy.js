@@ -55,6 +55,11 @@ export default function proxy(request) {
   const rawPath = url.pathname || '/';
   const normalizedPath = rawPath.length > 1 ? rawPath.replace(/\/+$/, '') : '/';
 
+  // 0. Never intercept Serverless API functions (/api/*)
+  if (normalizedPath.startsWith('/api/')) {
+    return next();
+  }
+
   // 1. Canonicalize www.<product>.leovantagewebstudio.com -> <product>.leovantagewebstudio.com
   if (host.startsWith('www.')) {
     const bareSubdomain = host.slice(4);

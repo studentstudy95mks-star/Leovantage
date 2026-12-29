@@ -170,7 +170,7 @@ export const SEO_CATEGORIES = [
     ],
     proofProjects: [
       { id: 'pid-student-app', label: 'PID Student App (Play Store)' },
-      { id: 'wakeup-bell', label: 'WakeUp Bell (Closed Beta)' },
+      { id: 'wakeup-bell', label: 'WakeUp Bell (Play Store)' },
       { id: 'why-use', label: 'Why Use (Closed Beta)' }
     ]
   }

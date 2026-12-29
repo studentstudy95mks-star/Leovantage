@@ -392,8 +392,21 @@ async function main() {
     );
     assert(allProjectsHaveSecurity, `All ${secProjects.length} projects define tailored compact security cards (3–4 controls each)`);
 
-    // Verify closed-testing Android apps have no broken public Play Store links and display testing notices
-    const closedBetaOk = ['wakeup-bell', 'consistency', 'why-use'].every((id) => {
+    // Verify WakeUp Bell is upgraded to live Google Play Production (no Closed Testing notice)
+    const wakeupProj = secProjects.find((p) => p.id === 'wakeup-bell');
+    assert(
+      wakeupProj &&
+        wakeupProj.verificationStatus === 'Live on Google Play' &&
+        !wakeupProj.testingNotice &&
+        Array.isArray(wakeupProj.playStoreUrls) &&
+        wakeupProj.playStoreUrls.some(
+          (item) => item.url === 'https://play.google.com/store/apps/details?id=com.wakelock.ai'
+        ),
+      'WakeUp Bell is live on Google Play Production with direct Play Store URL and no Closed Testing notice'
+    );
+
+    // Verify remaining closed-testing Android apps have no broken public Play Store links and display testing notices
+    const closedBetaOk = ['consistency', 'why-use'].every((id) => {
       const proj = secProjects.find((p) => p.id === id);
       return (
         proj &&
@@ -403,7 +416,7 @@ async function main() {
         proj.testingNotice.toLowerCase().includes('closed testing')
       );
     });
-    assert(closedBetaOk, 'Closed-testing apps (WakeUp Bell, Consistency, Why Use) omit dead Play Store links and show Closed Testing notice');
+    assert(closedBetaOk, 'Closed-testing apps (Consistency, Why Use) omit dead Play Store links and show Closed Testing notice');
     assert(Boolean(STATIC_PAGE_SEO.security), 'STATIC_PAGE_SEO registers /security page metadata');
     assert(getAllSeoRoutes().includes('security'), 'getAllSeoRoutes() includes /security for prerender & sitemap.xml');
 
@@ -483,7 +496,7 @@ async function main() {
 
     // Exact Gradle versions, package IDs, and direct Play Store URLs
     const expectedSpecs = [
-      { slug: 'wakeupbell', version: '1.3.1', pkg: 'com.wakelock.ai', subdomain: 'wakeupbell.leovantagewebstudio.com', projectId: 'wakeup-bell' },
+      { slug: 'wakeupbell', version: '1.3.2', pkg: 'com.wakelock.ai', subdomain: 'wakeupbell.leovantagewebstudio.com', projectId: 'wakeup-bell' },
       { slug: 'whyuse', version: '1.0.3', pkg: 'com.why.wellbeing', subdomain: 'whyuse.leovantagewebstudio.com', projectId: 'why-use' },
       { slug: 'consistency', version: '1.1.0', pkg: 'com.gulesh.consistency', subdomain: 'consistency.leovantagewebstudio.com', projectId: 'consistency' }
     ];
@@ -628,6 +641,58 @@ async function main() {
     assert(
       featuredSrc.includes('filterStandardProjects'),
       'FeaturedProjects.jsx excludes prototype projects from Homepage Recent Projects'
+    );
+  });
+
+  // ============================================================================
+  // Section 9: Real-Time Background Web Push API & Routing Verification
+  // ============================================================================
+  await runSection('9. Real-Time Background Web Push API & Routing Verification', async () => {
+    const vercelConfig = JSON.parse(fs.readFileSync(path.join(rootDir, 'vercel.json'), 'utf8'));
+    const proxyMatchers = vercelConfig.proxy?.matcher || [];
+    const spaRewrite = (vercelConfig.rewrites || [])[0]?.source || '';
+
+    assert(
+      proxyMatchers.some((m) => m.includes('api/')),
+      'vercel.json proxy.matcher excludes /api/ routes so Vercel Serverless Functions bypass middleware'
+    );
+    assert(
+      spaRewrite.includes('api/'),
+      'vercel.json SPA fallback rewrite excludes /api/ routes'
+    );
+
+    const { default: proxyFn } = await import('../proxy.js');
+    const apiProxyRes = proxyFn(new Request('https://www.leovantagewebstudio.com/api/notify-admin', { method: 'POST' }));
+    assert(
+      !apiProxyRes.headers.get('x-middleware-rewrite'),
+      'proxy.js passes /api/notify-admin straight through without rewriting'
+    );
+
+    const { default: notifyHandler } = await import('../api/notify-admin.js');
+    assert(typeof notifyHandler === 'function', 'api/notify-admin.js exports a default Vercel function handler');
+
+    // Verify anti-spoof validation without touching production secrets
+    const mockRes = () => {
+      const out = { statusCode: 200, headers: {}, body: null };
+      out.setHeader = (k, v) => { out.headers[k] = v; };
+      out.status = (code) => { out.statusCode = code; return out; };
+      out.json = (payload) => { out.body = payload; return out; };
+      return out;
+    };
+
+    const getRes = mockRes();
+    await notifyHandler({ method: 'GET', body: {} }, getRes);
+    assert(getRes.statusCode === 405, 'api/notify-admin rejects non-POST requests with 405');
+
+    const badDocRes = mockRes();
+    await notifyHandler({ method: 'POST', body: { type: 'inquiry', docId: '../secret' } }, badDocRes);
+    assert(badDocRes.statusCode === 400, 'api/notify-admin rejects malformed/path-traversal docId with 400');
+
+    const publicServiceSrc = fs.readFileSync(path.join(rootDir, 'src/services/publicContentService.js'), 'utf8');
+    assert(
+      publicServiceSrc.includes("notifyAdminBackgroundPush('inquiry'") &&
+      publicServiceSrc.includes("notifyAdminBackgroundPush('review'"),
+      'publicContentService.js triggers /api/notify-admin after both inquiry and review submissions'
     );
   });
 
