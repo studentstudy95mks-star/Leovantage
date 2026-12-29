@@ -1,6 +1,6 @@
 /**
  * Canonical Data & Legal Specification for All 3 Standalone Product Subdomain Websites:
- *   1. WakeUp Bell   -> https://wakeupbell.leovantagewebstudio.com  (com.wakelock.ai, v1.3.1)
+ *   1. WakeUp Bell   -> https://wakeupbell.leovantagewebstudio.com  (com.wakelock.ai, v1.3.2)
  *   2. Why Use       -> https://whyuse.leovantagewebstudio.com      (com.why.wellbeing, v1.0.3)
  *   3. Consistency   -> https://consistency.leovantagewebstudio.com (com.gulesh.consistency, v1.1.0)
  *
@@ -27,20 +27,20 @@ export const PRODUCT_SITES = {
     fullTitle: 'WakeUp Bell — Anti-Cheat QR & Multi-Mission Smart Alarm Clock for Android',
     tagline: 'An offline-first alarm clock that refuses to shut off until you complete your wake-up mission—QR/barcode scanning with mandatory Walk Steps Backup, Math Solving, Phone Shake, Walk Steps, or Memory Pattern Grid.',
     packageId: 'com.wakelock.ai',
-    versionName: '1.3.1',
-    versionCode: 6,
+    versionName: '1.3.2',
+    versionCode: 7,
     minAndroid: 'Android 8.0+ (API 26–36)',
-    releaseDate: '2026-12-27',
-    effectiveDate: 'December 27, 2026',
+    releaseDate: '2026-12-29',
+    effectiveDate: 'December 29, 2026',
     playStoreUrl: 'https://play.google.com/store/apps/details?id=com.wakelock.ai',
     betaNote: 'Currently rolling out via Google Play Closed Testing & Production review. Need early tester access? Message us on WhatsApp.',
-    whatsappBetaUrl: 'https://wa.me/919584940595?text=Hi%20LeoVantage%20Web%20Studio!%20I%20would%20like%20early%20beta%20tester%20access%20for%20WakeUp%20Bell%20(v1.3.1).',
+    whatsappBetaUrl: 'https://wa.me/919584940595?text=Hi%20LeoVantage%20Web%20Studio!%20I%20would%20like%20early%20beta%20tester%20access%20for%20WakeUp%20Bell%20(v1.3.2).',
     themeColor: '#0B0E14',
     appCategory: 'UtilitiesApplication',
     price: '0',
     currency: 'INR',
     seo: {
-      title: 'WakeUp Bell (v1.3.1) — Anti-Cheat QR & Multi-Mission Smart Alarm for Android',
+      title: 'WakeUp Bell (v1.3.2) — Anti-Cheat QR & Multi-Mission Smart Alarm for Android',
       description: 'WakeUp Bell is a native Android smart alarm clock with registered QR/Barcode wake missions, mandatory Walk Steps Backup, Math/Shake/Memory tasks, 60s quiet-walk mute, optional Location Guard geofencing, Anti-Cheat shields, and post-alarm app launcher. 100% on-device local storage.',
       keywords: 'WakeUp Bell, WakeUp Bell Android app, QR alarm clock Android, barcode alarm app, walk steps alarm, math alarm, location guard alarm, anti-cheat alarm clock, com.wakelock.ai, LeoVantage Web Studio',
       privacyTitle: 'Privacy Policy — WakeUp Bell (com.wakelock.ai)',
@@ -49,7 +49,7 @@ export const PRODUCT_SITES = {
       termsDescription: 'Official Terms and Conditions for WakeUp Bell Android smart alarm clock (com.wakelock.ai), covering wake-up missions, Location Guard, alarm reliability notice, and optional anti-cheat disclosures.'
     },
     heroSpecs: [
-      { label: 'Version', value: 'v1.3.1' },
+      { label: 'Version', value: 'v1.3.2' },
       { label: 'Android', value: 'API 26–36' },
       { label: 'Storage', value: '100% Local' },
       { label: 'Cost', value: 'Free · No Ads' }
@@ -142,8 +142,8 @@ export const PRODUCT_SITES = {
         purpose: 'Used strictly in real time while an alarm is actively ringing for Walk Steps, Walk Steps Backup (on QR alarms), and Phone Shake missions. Does not request ACTIVITY_RECOGNITION and never stores or transmits step or fitness history.'
       },
       {
-        name: 'Installed Apps Query (QUERY_ALL_PACKAGES)',
-        purpose: 'Populates the local picker inside Post-Alarm App Launcher so you can select which morning app launches after clearing a mission.'
+        name: 'Package Visibility (<queries> — No QUERY_ALL_PACKAGES)',
+        purpose: 'Uses standard Android <queries> declarations to populate the local picker inside Post-Alarm App Launcher so you can select which morning app launches after clearing a mission. WakeUp Bell does not request QUERY_ALL_PACKAGES.'
       },
       {
         name: 'Accessibility, Overlay & Device Admin (Optional)',
@@ -155,6 +155,13 @@ export const PRODUCT_SITES = {
       }
     ],
     changelog: [
+      {
+        version: 'v1.3.2',
+        date: 'Dec 2026',
+        notes: [
+          'Removed QUERY_ALL_PACKAGES permission and migrated Post-Alarm App Launcher to standard Android <queries> package visibility for full Google Play compliance.'
+        ]
+      },
       {
         version: 'v1.3.1',
         date: 'Dec 2026',
@@ -241,7 +248,7 @@ export const PRODUCT_SITES = {
           'ACCESS_FINE_LOCATION, ACCESS_COARSE_LOCATION & ACCESS_BACKGROUND_LOCATION (Optional): Accesses precise and approximate location (and background geofence transitions when "Allow all the time" is granted) strictly when you enable Location Guard on an alarm, so alarms ring only inside your saved area (e.g., hostel), auto-pause when you leave, and auto-reactivate when you return—even while the app is closed. On-device only.',
           'CAMERA: Scans QR codes and barcodes in real time via CameraX and on-device Google ML Kit to register items and dismiss ringing alarms. No photos or videos are saved or uploaded. On-device only.',
           'Photo Picker & Audio Picker (SAF): Reads only the specific QR image or local audio file (.mp3, .wav, .m4a, .ogg) that you manually choose. On-device only.',
-          'QUERY_ALL_PACKAGES: Lists launchable apps locally so you can pick an app (e.g., Spotify or YouTube) for the optional Post-Alarm App Launcher. On-device only.',
+          'Package Visibility (<queries> — No QUERY_ALL_PACKAGES): Uses standard Android <queries> intent visibility strictly locally to populate your launchable apps list for the optional Post-Alarm App Launcher. On-device only.',
           'BIND_ACCESSIBILITY_SERVICE (Optional): Active only when an alarm is ringing to prevent power-off menus or force-close screens from bypassing a wake-up mission. Does not read messages, passwords, or financial data. On-device only.',
           'BIND_DEVICE_ADMIN (Optional): Optional safeguard to prevent accidental uninstallation while Anti-Cheat protection is enabled. Can be deactivated anytime in Android Settings. On-device only.',
           'Exact Alarms, Foreground Media Playback (FOREGROUND_SERVICE_MEDIA_PLAYBACK), Notifications, Boot Rescheduling, Full-Screen Intent & Overlay: Schedules and reschedules alarms reliably across reboots, plays alarm audio in the foreground, wakes the screen, and keeps the dismissal screen visible over the lock screen. On-device only.',
