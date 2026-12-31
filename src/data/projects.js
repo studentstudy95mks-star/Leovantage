@@ -1013,7 +1013,7 @@ export const PROJECTS = [
     problem:
       'Heavy sleepers routinely dismiss or snooze standard phone alarms while half-asleep — or force-close the app and lower volume — causing missed mornings and broken routines.',
     solution:
-      'We engineered a native Kotlin & Jetpack Compose alarm (com.wakelock.ai, v1.3.2) enforcing real physical wake-up via registered QR/Barcode scans powered by CameraX + ML Kit, snooze penalties, Accessibility/Overlay/Device Admin anti-cheat guards, and automatic post-alarm morning app handoff.',
+      'We engineered a native Kotlin & Jetpack Compose alarm (com.wakelock.ai, v1.4.0) enforcing real physical wake-up via registered QR/Barcode scans powered by CameraX + ML Kit (with anti-shake Walk Steps Backup, Math Solving, Phone Shake & Memory Grid missions), a 30s temporary mission mute, snooze penalties, Accessibility/Overlay/Device Admin anti-cheat guards, and automatic post-alarm morning app handoff.',
     challenges: [
       {
         title: 'Preventing Half-Asleep Force-Close Cheating',
@@ -1034,7 +1034,7 @@ export const PROJECTS = [
       'Gradual Volume Ramp (10s–120s), Custom Ringtone SAF & Vibration Patterns',
       'Anti-Cheat Guards (Accessibility, Overlay, Device Admin & Volume Lock)',
       'Post-Alarm App Launcher with Media Volume Handoff & Deep Links',
-      'Google Play Production Build (v1.3.2)'
+      'Google Play Production Build (v1.4.0)'
     ],
     security: {
       badge: 'LOCAL-ONLY ROOM DB • ON-DEVICE ML • PLAY SIGNED',
@@ -1061,7 +1061,7 @@ export const PROJECTS = [
     },
     stats: [
       { label: 'Android Support', value: 'API 26–36' },
-      { label: 'Release Version', value: 'v1.3.2' },
+      { label: 'Release Version', value: 'v1.4.0' },
       { label: 'Stack', value: 'Kotlin + ML Kit' }
     ],
     pricingGuide: {

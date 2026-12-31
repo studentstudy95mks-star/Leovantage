@@ -187,7 +187,7 @@ export function renderWakeUpBellHome(app, basePath = '') {
             <span>NATIVE KOTLIN · ${escapeHtml(app.packageId)} · v${escapeHtml(app.versionName)}</span>
           </div>
           <h1 class="wb-h1">An alarm that refuses to stop until you <em>stand up and scan.</em></h1>
-          <p class="wb-lead">${escapeHtml(app.tagline)} Engineered natively in Kotlin &amp; Jetpack Compose with CameraX + ML Kit on-device verification, optional Location Guard geofencing, and 100% local on-device storage.</p>
+          <p class="wb-lead">${escapeHtml(app.tagline)} Engineered natively in Kotlin &amp; Jetpack Compose with CameraX + ML Kit on-device verification, anti-shake step &amp; motion missions, and 100% local on-device storage.</p>
 
           <div class="wb-cta-row">
             <a class="wb-btn wb-btn-primary" href="${escapeAttr(app.playStoreUrl)}" target="_blank" rel="noopener noreferrer">
@@ -364,8 +364,8 @@ export function renderWakeUpBellLegal(app, pageType, basePath = '') {
   const sections = isPrivacy ? app.privacySections : app.termsSections;
   const heading = isPrivacy ? 'Privacy Policy' : 'Terms & Conditions';
   const intro = isPrivacy
-    ? 'WakeUp Bell is an offline-first Android utility. This Privacy Policy explains how WakeUp Bell accesses, collects locally, uses, stores, and deletes device data—including optional Precise, Approximate, and Background Location data for Location Guard, camera input, motion sensors, and permissions.'
-    : 'Clear terms governing use of WakeUp Bell (com.wakelock.ai), wake-up missions, Location Guard, alarm hardware considerations, and optional anti-cheat protections.';
+    ? 'WakeUp Bell is an offline-first Android utility. This Privacy Policy explains how WakeUp Bell accesses, processes locally, stores, and deletes device data—including Camera input for QR/barcode missions, local accelerometer sensor input, Post-Alarm app selection, and optional anti-cheat permissions.'
+    : 'Clear terms governing use of WakeUp Bell (com.wakelock.ai), wake-up missions, 30-second temporary mute, alarm hardware considerations, and optional anti-cheat protections.';
   const head = buildProductHead(app, pageType, basePath, WAKEUPBELL_FONTS);
 
   const tocHtml = sections

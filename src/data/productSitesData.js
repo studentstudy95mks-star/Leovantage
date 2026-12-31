@@ -1,6 +1,6 @@
 /**
  * Canonical Data & Legal Specification for All 3 Standalone Product Subdomain Websites:
- *   1. WakeUp Bell   -> https://wakeupbell.leovantagewebstudio.com  (com.wakelock.ai, v1.3.2)
+ *   1. WakeUp Bell   -> https://wakeupbell.leovantagewebstudio.com  (com.wakelock.ai, v1.4.0)
  *   2. Why Use       -> https://whyuse.leovantagewebstudio.com      (com.why.wellbeing, v1.0.3)
  *   3. Consistency   -> https://consistency.leovantagewebstudio.com (com.gulesh.consistency, v1.1.0)
  *
@@ -27,29 +27,29 @@ export const PRODUCT_SITES = {
     fullTitle: 'WakeUp Bell — Anti-Cheat QR & Multi-Mission Smart Alarm Clock for Android',
     tagline: 'An offline-first alarm clock that refuses to shut off until you complete your wake-up mission—QR/barcode scanning with mandatory Walk Steps Backup, Math Solving, Phone Shake, Walk Steps, or Memory Pattern Grid.',
     packageId: 'com.wakelock.ai',
-    versionName: '1.3.2',
-    versionCode: 7,
+    versionName: '1.4.0',
+    versionCode: 9,
     minAndroid: 'Android 8.0+ (API 26–36)',
-    releaseDate: '2026-12-29',
-    effectiveDate: 'December 29, 2026',
+    releaseDate: '2026-12-31',
+    effectiveDate: 'December 31, 2026',
     playStoreUrl: 'https://play.google.com/store/apps/details?id=com.wakelock.ai',
     betaNote: 'Now live in Google Play Production. Install directly from the Play Store or message us on WhatsApp for support.',
-    whatsappBetaUrl: 'https://wa.me/919584940595?text=Hi%20LeoVantage%20Web%20Studio!%20I%20have%20a%20question%20about%20WakeUp%20Bell%20(v1.3.2).',
+    whatsappBetaUrl: 'https://wa.me/919584940595?text=Hi%20LeoVantage%20Web%20Studio!%20I%20have%20a%20question%20about%20WakeUp%20Bell%20(v1.4.0).',
     themeColor: '#0B0E14',
     appCategory: 'UtilitiesApplication',
     price: '0',
     currency: 'INR',
     seo: {
-      title: 'WakeUp Bell (v1.3.2) — Anti-Cheat QR & Multi-Mission Smart Alarm for Android',
-      description: 'WakeUp Bell is a native Android smart alarm clock with registered QR/Barcode wake missions, mandatory Walk Steps Backup, Math/Shake/Memory tasks, 60s quiet-walk mute, optional Location Guard geofencing, Anti-Cheat shields, and post-alarm app launcher. 100% on-device local storage.',
-      keywords: 'WakeUp Bell, WakeUp Bell Android app, QR alarm clock Android, barcode alarm app, walk steps alarm, math alarm, location guard alarm, anti-cheat alarm clock, com.wakelock.ai, LeoVantage Web Studio',
+      title: 'WakeUp Bell (v1.4.0) — Anti-Cheat QR & Multi-Mission Smart Alarm for Android',
+      description: 'WakeUp Bell is a native Android smart alarm clock with registered QR/Barcode wake missions, anti-shake Walk Steps Backup, Math/Shake/Memory tasks, 30s quiet-walk mute, Anti-Cheat shields, and post-alarm app launcher. 100% on-device local storage.',
+      keywords: 'WakeUp Bell, WakeUp Bell Android app, QR alarm clock Android, barcode alarm app, walk steps alarm, math alarm, anti-cheat alarm clock, com.wakelock.ai, LeoVantage Web Studio',
       privacyTitle: 'Privacy Policy — WakeUp Bell (com.wakelock.ai)',
-      privacyDescription: 'Official Privacy Policy for WakeUp Bell Android smart alarm (com.wakelock.ai). Full disclosure of optional Location Guard (foreground & background location), CameraX/ML Kit scanning, accelerometer missions, optional anti-cheat permissions, and 100% local Room DB storage.',
+      privacyDescription: 'Official Privacy Policy for WakeUp Bell Android smart alarm (com.wakelock.ai). Full disclosure of CameraX/ML Kit scanning, real-time accelerometer missions, Post-Alarm launcher visibility, optional anti-cheat permissions, and 100% local Room DB storage.',
       termsTitle: 'Terms & Conditions — WakeUp Bell (com.wakelock.ai)',
-      termsDescription: 'Official Terms and Conditions for WakeUp Bell Android smart alarm clock (com.wakelock.ai), covering wake-up missions, Location Guard, alarm reliability notice, and optional anti-cheat disclosures.'
+      termsDescription: 'Official Terms and Conditions for WakeUp Bell Android smart alarm clock (com.wakelock.ai), covering wake-up missions, 30-second temporary mute, alarm hardware considerations, and optional anti-cheat disclosures.'
     },
     heroSpecs: [
-      { label: 'Version', value: 'v1.3.2' },
+      { label: 'Version', value: 'v1.4.0' },
       { label: 'Android', value: 'API 26–36' },
       { label: 'Storage', value: '100% Local' },
       { label: 'Cost', value: 'Free · No Ads' }
@@ -58,38 +58,38 @@ export const PRODUCT_SITES = {
       {
         code: '01',
         accent: 'cyan',
-        title: 'Registered QR / Barcode + Always-On Walk Steps Backup',
-        desc: 'Register your toothpaste, coffee jar, desk book, or door QR code via CameraX or gallery upload. Every scan plays a confirmation chime & animated green checkmark, and every QR alarm includes a mandatory Walk Steps Backup if you cannot scan.'
+        title: 'Registered QR / Barcode + Anti-Shake Walk Steps Backup',
+        desc: 'Register your toothpaste, coffee jar, desk book, or door QR code via CameraX or gallery upload. Every scan plays a confirmation chime & animated green checkmark, and every QR alarm includes a mandatory Walk Steps Backup tuned to ignore shaking.'
       },
       {
         code: '02',
         accent: 'amber',
         title: 'Additional Optional Missions: Math, Shake, Walk & Memory',
-        desc: 'Use QR scanning alone or combine/replace it with Math Solving (Easy/Medium/Hard), Phone Shake, standalone Walk Steps, or a glowing 3×3 Memory Pattern Grid—all running strictly on-device.'
+        desc: 'Use QR scanning alone or combine/replace it with Math Solving (Easy/Medium/Hard), Phone Shake, standalone anti-shake Walk Steps, or a glowing 3×3 Memory Pattern Grid—all running strictly on-device.'
       },
       {
         code: '03',
         accent: 'emerald',
-        title: '60-Second Quiet-Walk Mute & Gradual Volume Ramp',
-        desc: 'Tap Mute 60s on the ringing screen to walk quietly without disturbing roommates (auto-resumes if not dismissed in 60s), paired with a 10s–120s volume ramp up to your exact target volume ceiling (10%–100%).'
+        title: '30-Second Quiet-Walk Mute & Gradual Volume Ramp',
+        desc: 'Tap Mute 30s on the ringing screen to walk quietly without disturbing roommates (auto-resumes if not dismissed in 30s), paired with a 10s–120s volume ramp up to your exact target volume ceiling (10%–100%).'
       },
       {
         code: '04',
         accent: 'cyan',
-        title: 'Optional Location Guard (On-Device Geofencing)',
-        desc: 'Restrict hostel or campus QR alarms to a chosen zone radius (50m–2,000m). Location Guard automatically pauses the alarm when you travel away and reactivates it when you return—using 100% on-device geofencing.'
+        title: 'Snooze Penalty & Locked Countdown',
+        desc: 'Cap snoozes at 0–2 with +1 extra mission penalty and an on-screen countdown timer while snoozed so every snooze stays transparent and accounted for.'
       },
       {
         code: '05',
         accent: 'crimson',
-        title: 'Anti-Cheat Shield Suite & Snooze Penalty',
-        desc: 'Cap snoozes at 0–2 with +1 extra mission penalty, plus optional opt-in guards for Volume Lock, Anti-Force Close overlay, No Power-Off protection, and Device Admin uninstall shield.'
+        title: 'Anti-Cheat Shield Suite',
+        desc: 'Optional opt-in guards for Volume Lock, Anti-Force Close overlay, No Power-Off protection, and Device Admin uninstall shield keep missions active until solved.'
       },
       {
         code: '06',
         accent: 'emerald',
         title: 'Post-Alarm Launcher & Offline-First Local Privacy',
-        desc: 'Automatically hand off media volume and launch Spotify, YouTube, or your study app after clearing your mission. Zero user accounts, zero ads, and all alarm/location data stays locally on your device.'
+        desc: 'Automatically hand off media volume and launch Spotify, YouTube, or your study app after clearing your mission. Zero user accounts, zero ads, zero location permissions, and all alarm data stays locally on your device.'
       }
     ],
     missionSteps: [
@@ -97,7 +97,7 @@ export const PRODUCT_SITES = {
         step: '01',
         tag: '06:00 AM · ALARM TRIGGERS',
         title: 'Full-Screen Lock-Screen Wake Takeover',
-        desc: 'Exact alarm wakes your screen over the lock screen with gradual Media3 ExoPlayer audio ramp, optional 60s Quiet-Walk Mute, and Volume Lock active.'
+        desc: 'Exact alarm wakes your screen over the lock screen with gradual Media3 ExoPlayer audio ramp, optional 30s Quiet-Walk Mute, and Volume Lock active.'
       },
       {
         step: '02',
@@ -126,10 +126,6 @@ export const PRODUCT_SITES = {
     ],
     permissions: [
       {
-        name: 'Precise, Approximate & Background Location (Optional — Location Guard)',
-        purpose: 'ACCESS_FINE_LOCATION, ACCESS_COARSE_LOCATION, and optional ACCESS_BACKGROUND_LOCATION ("Allow all the time") are accessed and stored strictly on your device only when you enable Location Guard on an alarm—monitoring on-device geofence zones even when the app is closed so alarms stay active inside your saved area and pause outside it. Never transmitted off-device.'
-      },
-      {
         name: 'Camera (CAMERA)',
         purpose: 'Used strictly on-device by CameraX + ML Kit to register and verify your chosen QR or barcode during an active wake mission. No photos or videos are ever saved or transmitted.'
       },
@@ -139,7 +135,7 @@ export const PRODUCT_SITES = {
       },
       {
         name: 'Motion Sensor (Accelerometer — No Extra Permission)',
-        purpose: 'Used strictly in real time while an alarm is actively ringing for Walk Steps, Walk Steps Backup (on QR alarms), and Phone Shake missions. Does not request ACTIVITY_RECOGNITION and never stores or transmits step or fitness history.'
+        purpose: 'Used strictly in real time while an alarm is actively ringing for Walk Steps, Walk Steps Backup (on QR alarms), and Phone Shake missions with shake-rejection filtering. Does not request ACTIVITY_RECOGNITION and never stores or transmits step or fitness history.'
       },
       {
         name: 'Package Visibility (<queries> — No QUERY_ALL_PACKAGES)',
@@ -156,6 +152,15 @@ export const PRODUCT_SITES = {
     ],
     changelog: [
       {
+        version: 'v1.4.0',
+        date: 'Dec 2026',
+        notes: [
+          'Upgraded Walk Steps and Walk Steps Backup with cadence verification and shake-rejection lockout so shaking the phone no longer counts as steps.',
+          'Updated temporary quiet-walk ringtone mute from 60 seconds to 30 seconds (Mute 30s).',
+          'Removed all Location Guard features and location permissions for an even leaner permission footprint, decoupled boot rescheduling for Android 15+ FGS compliance, and upgraded R8 build optimization.'
+        ]
+      },
+      {
         version: 'v1.3.2',
         date: 'Dec 2026',
         notes: [
@@ -167,16 +172,16 @@ export const PRODUCT_SITES = {
         date: 'Dec 2026',
         notes: [
           'Full Android 15 & Android 16 edge-to-edge compliance, adaptive two-pane landscape & foldable/tablet layouts, and R8 DEX optimization.',
-          'Removed unused camera foreground service permission and hardened Android 15+ boot-rescheduling & alarm service handling.'
+          'Removed unused camera foreground service permission and hardened Android 15+ alarm service handling.'
         ]
       },
       {
         version: 'v1.3.0',
         date: 'Dec 2026',
         notes: [
-          'Added 60-second temporary ringtone mute (Quiet Walk), QR scan confirmation chime + animated checkmark + duplicate cooldown UX.',
+          'Added temporary ringtone mute (Quiet Walk), QR scan confirmation chime + animated checkmark + duplicate cooldown UX.',
           'Added mandatory always-on Walk Steps Backup for every QR alarm, plus optional Math Solving, Phone Shake, standalone Walk Steps, and Memory Pattern Grid missions.',
-          'Added optional Location Guard on-device geofencing and configurable Target Max Alarm Volume ceiling (10%–100%).'
+          'Added configurable Target Max Alarm Volume ceiling (10%–100%).'
         ]
       },
       {
@@ -191,15 +196,15 @@ export const PRODUCT_SITES = {
     faqs: [
       {
         q: 'Does WakeUp Bell work offline without uploading my data?',
-        a: 'Yes, 100%. WakeUp Bell operates offline-first with zero user accounts, zero developer servers, and zero ad or analytics trackers. Alarm schedules, CameraX + ML Kit barcode verification, motion missions, and Location Guard coordinates stay strictly on your device.'
+        a: 'Yes, 100%. WakeUp Bell operates offline-first with zero user accounts, zero developer servers, zero location tracking, and zero ad or analytics trackers. Alarm schedules, CameraX + ML Kit barcode verification, and motion missions stay strictly on your device.'
       },
       {
         q: 'What if I lose or cannot reach the item with my registered QR code?',
-        a: 'Every QR alarm includes a built-in, always-on Walk Steps Backup button on the ringing screen so you can walk your configured step count to dismiss the alarm. You can also register multiple backup QR/barcodes or enable Location Guard so hostel alarms auto-pause when you travel home.'
+        a: 'Every QR alarm includes a built-in, always-on Walk Steps Backup button on the ringing screen so you can walk your configured step count to dismiss the alarm. You can also register multiple backup QR/barcodes so you are never locked out.'
       },
       {
-        q: 'Why does WakeUp Bell ask for Location / Background Location permission?',
-        a: 'Location access is 100% optional and is only requested if you enable Location Guard on an alarm. Foreground and optional background ("Allow all the time") location evaluate on-device geofences so location-linked alarms activate inside your saved zone and pause outside it—even while the app is closed. Coordinates never leave your device.'
+        q: 'Can shaking the phone bypass Walk Steps?',
+        a: 'No. WakeUp Bell’s step detector checks gravity-aligned vertical walking cadence (390ms–1650ms between strides) and locks out rapid oscillations or high-G shakes.'
       },
       {
         q: 'Are Accessibility and Device Admin permissions mandatory?',
@@ -212,13 +217,12 @@ export const PRODUCT_SITES = {
     ],
     privacySections: [
       {
-        title: '1. Data We Access, Collect, and Store Locally',
+        title: '1. Data We Access and Store Locally',
         paragraphs: [
-          'Leovantage Web Studio (founded by Gulesh Patel) built the WakeUp Bell Android application (package com.wakelock.ai) as an offline-first utility app. This Privacy Policy explains how WakeUp Bell accesses, collects, uses, stores, and deletes user and device data—including Precise and Approximate Location data (foreground and optional background location), camera input, installed app lists, and motion sensor data.',
-          'WakeUp Bell accesses and collects only the data strictly required to operate its alarm, wake-up mission, and optional Location Guard features. All stored data remains strictly on your device inside Android Room Database and Jetpack DataStore. WakeUp Bell does not create user accounts, does not transmit or upload personal or location data to external servers, and does not use third-party advertising or analytics SDKs.'
+          'Leovantage Web Studio (founded by Gulesh Patel) built the WakeUp Bell Android application (package com.wakelock.ai) as an offline-first utility app. This Privacy Policy explains how WakeUp Bell accesses, processes, stores, and deletes device data—including camera input, launchable app visibility, and real-time motion sensor data. WakeUp Bell does not request location permissions or collect location data.',
+          'WakeUp Bell accesses only the data strictly required to operate its alarm and wake-up mission features. All stored settings remain strictly on your device inside Android Room Database and Jetpack DataStore. WakeUp Bell does not create user accounts, does not access device location, does not transmit or upload personal data to external servers, and does not use third-party advertising or analytics SDKs.'
         ],
         bullets: [
-          'Location Data (Precise & Approximate — Foreground & Background, Optional): When you enable Location Guard on an alarm, WakeUp Bell accesses and collects your device’s precise GPS and approximate network location coordinates (latitude, longitude, and accuracy) in the foreground and, if you grant background location permission, in the background to monitor geofence entry and exit transitions. Your saved location label, target coordinates, and zone radius are stored locally on your device.',
           'Alarm & Mission Settings: Alarm times, labels, repeat weekdays or specific dates, gradual volume preferences, snooze limits, and configured wake-up missions (QR/barcode, Walk Steps & Walk Steps Backup, Math Solving, Phone Shake, and Memory Pattern Grid).',
           'Registered QR & Barcodes: Barcode/QR string values and custom labels you explicitly save for alarm dismissal.',
           'Camera & Motion Sensor Inputs (Real-Time Only): Camera frames (for QR/barcode scanning) and accelerometer readings (for Walk Steps, Walk Steps Backup, and Phone Shake) are processed solely in memory during active scanning or alarm dismissal and are never saved or uploaded.',
@@ -226,57 +230,43 @@ export const PRODUCT_SITES = {
         ]
       },
       {
-        title: '2. Location Data Access, Collection, Use & Control (Location Guard)',
+        title: '2. Android Permissions and Purpose',
         paragraphs: [
-          'Prominent Location & Background Location Disclosure: WakeUp Bell accesses and collects Precise Location (ACCESS_FINE_LOCATION), Approximate Location (ACCESS_COARSE_LOCATION), and optional Background Location (ACCESS_BACKGROUND_LOCATION) strictly on your device to enable the optional Location Guard feature—even when the app is closed or not in use—so location-linked alarms stay active inside your saved area and automatically pause when you leave. Location data is never used for advertising, analytics, or movement-history tracking and is never sent off your device.'
-        ],
-        bullets: [
-          'What Location Data Is Accessed & Collected: Your device’s current precise GPS and approximate network location (latitude, longitude, and accuracy), along with the target coordinates, radius (50m–2,000m), and place label you choose to save for a Location Guard alarm.',
-          'Foreground Location Use: Used when you capture a location inside the Alarm Editor, test whether you are inside your saved zone, or verify your location at the moment a Location Guard alarm triggers.',
-          'Background Location Use ("Allow all the time" — Optional): Used strictly via on-device Android Geofencing APIs so WakeUp Bell can automatically deactivate a location-linked alarm when you travel outside your saved zone (for example, leaving a hostel where your QR code is placed) and automatically reactivate it when you return—even when the app is closed or not in use.',
-          'Storage & Non-Sharing: Saved coordinates, location labels, and geofence active/paused states remain 100% locally inside your phone’s private Room database. WakeUp Bell never transmits, sells, rents, or shares location data with developer servers or third parties.',
-          'Retention, Revocation & Deletion: Saved location zones are retained on your device only while Location Guard remains enabled on an alarm. You can turn off Location Guard, delete the alarm, clear app storage, uninstall the app, or revoke location permissions at any time in Android Settings → Apps → WakeUp Bell → Permissions → Location.'
-        ]
-      },
-      {
-        title: '3. Android Permissions and Purpose',
-        paragraphs: [
-          'WakeUp Bell requests device permissions strictly to provide alarm, wake-up mission, Location Guard, and optional anti-cheat features on your device:',
+          'WakeUp Bell requests device permissions strictly to provide alarm, wake-up mission, and optional anti-cheat features on your device:',
           'Accessibility Service Disclosure: Enabling Accessibility Service is completely optional. When turned on by you, WakeUp Bell monitors only system window events during an active alarm ring to keep the alarm screen on top. It never collects, logs, or transmits screen text, keystrokes, or personal content.'
         ],
         bullets: [
-          'ACCESS_FINE_LOCATION, ACCESS_COARSE_LOCATION & ACCESS_BACKGROUND_LOCATION (Optional): Accesses precise and approximate location (and background geofence transitions when "Allow all the time" is granted) strictly when you enable Location Guard on an alarm, so alarms ring only inside your saved area (e.g., hostel), auto-pause when you leave, and auto-reactivate when you return—even while the app is closed. On-device only.',
           'CAMERA: Scans QR codes and barcodes in real time via CameraX and on-device Google ML Kit to register items and dismiss ringing alarms. No photos or videos are saved or uploaded. On-device only.',
           'Photo Picker & Audio Picker (SAF): Reads only the specific QR image or local audio file (.mp3, .wav, .m4a, .ogg) that you manually choose. On-device only.',
           'Package Visibility (<queries> — No QUERY_ALL_PACKAGES): Uses standard Android <queries> intent visibility strictly locally to populate your launchable apps list for the optional Post-Alarm App Launcher. On-device only.',
           'BIND_ACCESSIBILITY_SERVICE (Optional): Active only when an alarm is ringing to prevent power-off menus or force-close screens from bypassing a wake-up mission. Does not read messages, passwords, or financial data. On-device only.',
           'BIND_DEVICE_ADMIN (Optional): Optional safeguard to prevent accidental uninstallation while Anti-Cheat protection is enabled. Can be deactivated anytime in Android Settings. On-device only.',
           'Exact Alarms, Foreground Media Playback (FOREGROUND_SERVICE_MEDIA_PLAYBACK), Notifications, Boot Rescheduling, Full-Screen Intent & Overlay: Schedules and reschedules alarms reliably across reboots, plays alarm audio in the foreground, wakes the screen, and keeps the dismissal screen visible over the lock screen. On-device only.',
-          'Motion Sensor (Accelerometer — No Extra Permission): Used strictly in real time while an alarm is actively ringing for Walk Steps, Walk Steps Backup (on QR alarms), and Phone Shake missions. WakeUp Bell does not request ACTIVITY_RECOGNITION and never stores or transmits step or fitness history. On-device only.'
+          'Motion Sensor (Accelerometer — No Extra Permission): Used strictly in real time while an alarm is actively ringing for Walk Steps, Walk Steps Backup (on QR alarms), and Phone Shake missions, with cadence and shake-rejection filtering so shaking does not count as steps. WakeUp Bell does not request ACTIVITY_RECOGNITION and never stores or transmits step or fitness history. On-device only.'
         ]
       },
       {
-        title: '4. Data Sharing, Security, Retention & Deletion',
+        title: '3. Data Sharing, Security, Retention & Deletion',
         paragraphs: [
-          'We never sell, rent, or share your personal or location data with third parties. Because WakeUp Bell operates offline without developer servers, all stored data stays inside Android’s sandboxed private storage on your device. If you enable the Post-Alarm App Launcher, WakeUp Bell simply fires a standard Android launch intent to open the app you selected on your phone.',
-          'You can delete your data (including all saved location coordinates and zones) at any time:'
+          'We never sell, rent, or share your personal data with third parties. Because WakeUp Bell operates offline without developer servers, all stored data stays inside Android’s sandboxed private storage on your device. If you enable the Post-Alarm App Launcher, WakeUp Bell simply fires a standard Android launch intent to open the app you selected on your phone.',
+          'You can delete your data at any time:'
         ],
         bullets: [
-          'Disable Location Guard or remove individual alarms, saved location zones, or registered QR/barcodes directly inside WakeUp Bell.',
-          'Revoke Location, Camera, Accessibility, or any other permission via Android Settings → Apps → WakeUp Bell → Permissions.',
+          'Remove individual alarms or registered QR/barcodes directly inside WakeUp Bell.',
+          'Revoke Camera, Accessibility, or any other permission via Android Settings → Apps → WakeUp Bell → Permissions.',
           'Clear all app data via Android Settings → Apps → WakeUp Bell → Storage → Clear data.',
           'Uninstalling WakeUp Bell permanently deletes all locally stored data from your device.'
         ]
       },
       {
-        title: '5. Children’s Privacy & Changes to This Policy',
+        title: '4. Children’s Privacy & Changes to This Policy',
         paragraphs: [
           'WakeUp Bell is not directed toward children under the age of 13 and does not knowingly collect personal information from children under 13.',
           'If we update WakeUp Bell’s functionality or permissions in future releases, we will update this page and revise the effective date shown at the top.'
         ]
       },
       {
-        title: '6. Contact Developer',
+        title: '5. Contact Developer',
         paragraphs: [
           'Developer: Gulesh Patel · LeoVantage Web Studio. Application: WakeUp Bell (com.wakelock.ai). For privacy questions, data-deletion inquiries, or support, email info@leovantagewebstudio.com or message WhatsApp Only at +91 95849 40595.'
         ]
@@ -292,14 +282,14 @@ export const PRODUCT_SITES = {
       {
         title: '2. Intended Use, Wake-Up Missions & User Responsibility',
         paragraphs: [
-          'WakeUp Bell is a personal alarm and productivity tool. Because alarms may require completing your configured wake-up missions (such as QR/barcode scanning with its built-in Walk Steps Backup, standalone Walk Steps, Math Solving, Phone Shake, or Memory Pattern Grid) before stopping, and optional Location Guard alarms automatically pause when you are outside the configured area, you are responsible for keeping a registered QR/barcode reachable, checking your device battery and GPS/location permissions, and testing your alarm setup before relying on time-sensitive schedules.',
-          'Temporary 60-second mute pauses alarm audio briefly while completing a mission and automatically resumes ringing if the mission is not completed.'
+          'WakeUp Bell is a personal alarm and productivity tool. Because alarms may require completing your configured wake-up missions (such as QR/barcode scanning with its built-in Walk Steps Backup, standalone Walk Steps, Math Solving, Phone Shake, or Memory Pattern Grid) before stopping, you are responsible for keeping a registered QR/barcode reachable, checking your device battery levels, and testing your alarm setup before relying on time-sensitive schedules.',
+          'Temporary 30-second mute pauses alarm audio briefly while completing a mission and automatically resumes ringing if the mission is not completed.'
         ]
       },
       {
         title: '3. Device & Operating System Limitations & Optional Anti-Cheat',
         paragraphs: [
-          'Android manufacturers apply different battery-optimization and background-execution rules. Please verify that required permissions (Exact Alarms, Notifications, Camera, Full-Screen Lock Wake, and Location / Background Location if using Location Guard) are granted in Anti-Cheat Protection for reliable ringing.',
+          'Android manufacturers apply different battery-optimization and background-execution rules. Please verify that required permissions (Exact Alarms, Notifications, Camera, and Full-Screen Lock Wake) are granted in Anti-Cheat Protection for reliable ringing.',
           'Anti-Force Close, Volume Lock, No Power-Off, and Device Admin guards are entirely optional features enabled by your explicit consent and can be disabled anytime in Android Settings when no alarm is active.'
         ]
       },
